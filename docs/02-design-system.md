@@ -1,86 +1,134 @@
-# 02 — Brand Identity & Design System
+# 02 — Design System & UI/UX Architecture
 
-This design system implements the **Eleven Academy Brand Identity System & Launch Blueprint (Master Edition — Gleem Campus, Alexandria)**.
+This specification synthesizes the **Eleven Academy Brand Blueprint**, **`frontend-design`** (intentional aesthetic direction & anti-slop discipline), **`design-system`** (three-layer tokens & component state matrices), and **`ui-ux-pro-max`** (OLED dark-mode `rtl_level: full` patterns, dual density dials, and Priority 1→10 UX quality gates).
 
 ---
 
-## 1. Verbal Identity (Locked)
+## 1. Aesthetic Direction & Anti-Slop Principles
 
-| Attribute | English (LTR) | Arabic (RTL) |
+Eleven Academy is a **physical engineering & robotics studio in Alexandria** with a dark-obsidian hardware/code aesthetic — NOT a generic SaaS template.
+
+### Deliberate Design Choices
+- **Dark-Mode Flagship (OLED, `rtl_level: full`) for Public & Auth:** Deep Jet Obsidian (`#090D10`) surfaces paired with sculpted metallic dividers (`#254748`), crisp white typography, and disciplined Cyber Mint (`#00FEA2`) focal highlights.
+- **High-Clarity Dual-Surface Portals:** Dark Obsidian navigation rail paired with high-contrast Alabaster (`#F7F8F7`) or Dark (`#11181D`) workspace canvases for long reading, grading, and tabular financial work.
+- **Spend Boldness in One Place:** Each view has ONE memorable focal anchor (e.g., the Crossed Cyber-Quills emblem + live cohort status on the Hero; the KPI Strip on Admin; the Installment Progress Bar on Student). Everything around it stays quiet and disciplined.
+
+### Explicit Anti-Patterns (Never Ship)
+1. **No generic AI chrome:** No tracked-out ALL-CAPS eyebrows above every heading, no single-word italic accenting inside headlines, no `A · B · C` metadata spam, and no `→` text arrows hardcoded in copy.
+2. **No uniform SaaS card grids:** Vary visual hierarchy by importance instead of chopping every section into identical rounded boxes with `rgba(0,0,0,.1)` shadows.
+3. **No decorative numbering:** Only use `01 / 02 / 03` for true sequences (e.g., the 7-step Enrollment Flow or weekly syllabus).
+4. **No emojis as UI icons:** Use `lucide-react` SVGs exclusively with `aria-hidden="true"` on decorative icons and `aria-label` on icon-only buttons.
+5. **No scattered entrance animations:** Reserve motion for purposeful state transitions (`150–300ms`) and strictly respect `prefers-reduced-motion`.
+
+---
+
+## 2. Three-Layer Token Architecture (`src/app/globals.css`)
+
+```text
+Layer 1: Primitive Tokens (raw brand hex values)
+   --eleven-obsidian: #090D10  |  --eleven-mint: #00FEA2  |  --eleven-emerald: #059669
+        ↓
+Layer 2: Semantic Tokens (surface & intent aliases — light & dark aware)
+   --background, --foreground, --card, --primary, --muted, --border, --destructive, --ring
+        ↓
+Layer 3: Component Tokens (consistent states across Button, Input, Badge, Table, Sidebar)
+   Button primary (light): bg-eleven-emerald / text-white
+   Button mint (dark):     bg-eleven-mint / text-eleven-obsidian
+   Status badges:          Paid/Present (emerald), Overdue/Absent (red), Pending/Late (gold), Info (track-ai)
+```
+
+---
+
+## 3. Dual Density System (Marketing vs. Portals)
+
+| Dimension | Public Website (`Density 4/10` — Spacious) | Portals: Student / Instructor / Admin (`Density 8/10` — Operational) |
 |---|---|---|
-| **Official Name** | `Eleven Academy` | `أكاديمية إليفن` *(locked spelling)* |
-| **Primary Slogan** | `Level Up to Eleven.` | `ارتقِ إلى المستوى الحادي عشر. (خطوة أبعد من المألوف)` |
-| **Campus** | `Gleem Campus, Alexandria` | `حرم جليم، الإسكندرية` |
-| **Preferred Vocabulary** | Campus, Studio, Track, Cohort, Builder, Capstone, Demo Day, Mastery, Mentor | حرم الأكاديمية، مسار، دفعة، مشروع تخرج، إتقان، موجّه |
-| **Avoid** | Daycare, tutoring center, cheap, easy, hack, kiddie | أي صياغة طفولية أو تسويق رخيص |
+| **Pattern** | Hero + Track Showcase + Social Proof + CTA | App Shell (Sidebar + Filter Bar + KPI Strip + Data Table + Detail Drawer) |
+| **Container Max Width** | `max-w-7xl` (`1280px`) | Full-bleed fluid (`min-w-0 flex-1`) |
+| **Section / Card Padding** | `py-16 lg:py-24`, card `p-6` | `p-4 sm:p-6`, compact card `p-4`, table cell `px-3 py-2.5` |
+| **Line Length** | `< 75ch` for readable descriptions & syllabi | Tabular numbers (`tabular-nums`) for `EGP`, counts, percentages |
+| **Motion** | Subtle purposeful reveals; accessible carousel pause/prev/next | Instant responsive feedback (`150ms`), zero distracting page transitions |
 
 ---
 
-## 2. Official Color Tokens (`src/app/globals.css`)
+## 4. Component State Specification Matrix
 
-| Token | Hex | Tailwind Class | Approved Usage |
-|---|---|---|---|
-| `--eleven-obsidian` | `#090D10` | `bg-eleven-obsidian` / `text-eleven-obsidian` | Primary dark canvas, navbars, sidebars, hero sections |
-| `--eleven-mint` | `#00FEA2` | `bg-eleven-mint` / `text-eleven-mint` | Dark-mode CTAs, active nav highlights, progress bars (**never** body text on light backgrounds) |
-| `--eleven-teal` | `#254748` | `border-eleven-teal` / `bg-eleven-teal` | Dark card borders, structural dividers, subheaders |
-| `--eleven-emerald` | `#059669` | `bg-eleven-emerald` / `text-eleven-emerald` | WCAG AA primary CTA, links, and headings on light backgrounds |
-| `--eleven-silver` | `#CAC8C5` | `text-eleven-silver` | Muted text on dark surfaces, metallic accents |
-| `--eleven-alabaster` | `#F7F8F7` | `bg-eleven-alabaster` | Light-mode page canvas |
-| `--track-ai` | `#0E7490` | `text-track-ai` / `bg-track-ai` | Eleven Robotics & AI faculty accent |
-| `--track-design` | `#8B5CF6` | `text-track-design` / `bg-track-design` | Eleven Design & Media faculty accent |
-| `--eleven-gold` | `#F59E0B` | `text-eleven-gold` / `bg-eleven-gold` | Honors, graduation badges & Founders track |
+All interactive components in `src/components/ui/` must implement every applicable state with visible focus rings and `cursor-pointer`:
 
----
-
-## 3. Bilingual Typography
-
-Loaded via `next/font/google` in `src/app/[locale]/layout.tsx`:
-
-- **English (LTR):** `Plus Jakarta Sans` (`--font-plus-jakarta`) — Display & Body
-- **Arabic (RTL):** `IBM Plex Sans Arabic` (`--font-ibm-arabic`) — Display & Body
-- **Code & Technical IDs:** `JetBrains Mono` (`--font-jetbrains-mono`) — Cohort codes, API keys, code blocks
-
-`src/app/globals.css` automatically switches the active font family based on `html[dir="rtl"]` vs `html[dir="ltr"]`.
+| Component | Default | Hover | Active / Selected | Focus-Visible | Disabled | Error / Locked |
+|---|---|---|---|---|---|---|
+| **Primary Button (Light)** | `bg-eleven-emerald text-white` | `bg-eleven-emerald/90` | `scale-[0.99]` | `ring-2 ring-eleven-emerald ring-offset-2` | `opacity-50 pointer-events-none` | — |
+| **Mint Button (Dark)** | `bg-eleven-mint text-eleven-obsidian` | `bg-eleven-mint/90` | `scale-[0.99]` | `ring-2 ring-eleven-mint ring-offset-2` | `opacity-50 pointer-events-none` | — |
+| **Text Input** | `border-input bg-background` | `border-muted-foreground/50` | — | `border-ring ring-1 ring-ring` | `bg-muted opacity-60` | `border-destructive ring-destructive` + inline error below |
+| **Sidebar Nav Item** | `text-eleven-silver` | `bg-white/5 text-white` | `bg-eleven-mint/15 text-eleven-mint` | `ring-2 ring-eleven-mint` | `opacity-40` | — |
+| **Data Table Row** | `border-b border-border` | `bg-muted/50` | `bg-eleven-emerald/10` | `outline-2 outline-ring` | — | Overdue row: `bg-destructive/5` |
+| **Touch Targets** | Minimum **44×44px** on mobile interactive controls (buttons, icon triggers, checkboxes, pagination) | — | — | — | — | — |
 
 ---
 
-## 4. Official Logo Suite (`public/logos/` & `<BrandLogo />`)
+## 5. Page Layout Wireframes (RTL/LTR Mirrorable)
 
-Always use `<BrandLogo variant="..." />` from `src/components/shared/brand-logo.tsx`:
+### A. Public Landing Page (`/[locale]`)
+```text
++-------------------------------------------------------------------+
+| [Obsidian Sticky Header]  [BrandLogo]   Courses Packages Mentors  |
+|                                         [AR/EN] [Sign In (Mint)]  |
++-------------------------------------------------------------------+
+| [Hero — Obsidian Canvas, Centered / Asymmetric Focal Emblem]      |
+|  Gleem Campus Badge -> Headline -> Subtitle -> [Explore] [Portal] |
++-------------------------------------------------------------------+
+| [Tracks & Featured Courses — Live /api/v1/courses]                |
+|  Eleven Code | Eleven Robotics & AI | Studio Cohorts              |
++-------------------------------------------------------------------+
+| [Campus Gallery — /api/v1/gallery]  (WebP/lazy, reserved aspect)  |
++-------------------------------------------------------------------+
+| [Verified Testimonials — /api/v1/testimonials] (Accessible controls)|
++-------------------------------------------------------------------+
+| [FAQ Accordion — /api/v1/faq] + [Final Enrollment CTA]            |
++-------------------------------------------------------------------+
+| [Obsidian Footer — Campus Address, WhatsApp, Legal]               |
++-------------------------------------------------------------------+
+```
 
-| Variant | File in `public/logos/` | Surface Rule (Blueprint §12) |
+### B. Portal App Shell (`/[locale]/student | /instructor | /admin`)
+```text
++--------------------+----------------------------------------------+
+| [Obsidian Sidebar] | [Sticky Topbar: Mobile Menu | Breadcrumb |   |
+|  start-0, w-64     |  Notifications Bell | LocaleSwitcher]        |
+|  RBAC-filtered nav +----------------------------------------------+
+|  - Dashboard       | [Optional Banner: e.g. 403 Payment Overdue]  |
+|  - Enrollments     +----------------------------------------------+
+|  - Payments        | [KPI / Status Strip — 3–4 compact metrics]   |
+|  - Attendance      +----------------------------------------------+
+|  - Notifications   | [Filter & Search Toolbar + Primary Action]   |
+|                    +----------------------------------------------+
+|  [User Card]       | [Primary Data Table / Workspace Tabs]        |
+|  [Sign Out]        |  + Pagination (PagedResult<T>)               |
++--------------------+----------------------------------------------+
+```
+
+---
+
+## 6. RTL / LTR Logical CSS & Localization Contract
+
+- **Logical properties only:** `ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`, `text-start`, `text-end`, `border-s`, `border-e`, `rounded-s-*`, `rounded-e-*`.
+- **Directional icons:** Mirror arrows/chevrons with `isRtlLocale(locale)`.
+- **Numeric alignment:** Use `tabular-nums` + `dir="ltr"` on phone numbers, currency figures when needed, and cohort codes (`ECODE-S1`).
+- **Formatting:** Always use `formatEGP(amount, locale)` (`EGP`) and `formatCairoDate*` (`Africa/Cairo`).
+
+---
+
+## 7. Priority 1→10 UI/UX Quality Gate (from `ui-ux-pro-max`)
+
+| Priority | Category | Mandatory Requirement |
 |---|---|---|
-| `lockup-dark` | `Logo with Name version.png` | Dark obsidian surfaces only (headers, sidebars, auth) |
-| `wordmark-dark` | `Name version.png` | Compact dark navbars |
-| `mark-color` | `Logo vl4 transperant.png` | 3D metallic Cyber-Quill emblem on light or dark backgrounds |
-| `mark-vector` | `Vector logo version transparent.png` | Small icons (`< 32px`), badges, watermarks |
-| `banner` | `Banner slogan transparent.png` | Hero banners & open-house visuals |
-
-**Logo Don'ts (§12):**
-- Never place white wordmarks on light/white backgrounds.
-- Never stretch, tilt, rotate, recolor outside the palette, or add heavy drop shadows.
-- Maintain clear space around the emblem (≥ 20% of width).
-
----
-
-## 5. RTL / LTR Logical CSS Rules
-
-Every layout and component MUST use **CSS Logical Properties** so Arabic (`rtl`) and English (`ltr`) mirror automatically without `rtl:` overrides:
-
-| Avoid (Physical) | Use Instead (Logical) |
-|---|---|
-| `ml-*` / `mr-*` | `ms-*` / `me-*` |
-| `pl-*` / `pr-*` | `ps-*` / `pe-*` |
-| `left-*` / `right-*` | `start-*` / `end-*` |
-| `text-left` / `text-right` | `text-start` / `text-end` |
-| `border-l` / `border-r` | `border-s` / `border-e` |
-| `rounded-l-*` / `rounded-r-*` | `rounded-s-*` / `rounded-e-*` |
-
-Directional icons (arrows, chevrons) should mirror based on `isRtlLocale(locale)`.
-
----
-
-## 6. Currency & Timezone Formatting
-
-- **Currency (`src/lib/format/currency.ts`):** Always format monetary values with `formatEGP(amount, locale)` → `EGP` (`ج.م` in Arabic, `EGP` in English).
-- **Dates & Times (`src/lib/format/datetime.ts`):** Backend stores UTC ISO 8601 timestamps. Always format with `formatCairoDate`, `formatCairoDateTime`, or `formatCairoTime` (`timeZone: "Africa/Cairo"`).
+| 1 | **Accessibility** | Contrast ≥ 4.5:1 (light & dark), visible keyboard focus rings, `aria-label` on icon buttons, `alt` on images, semantic landmarks |
+| 2 | **Touch & Interaction** | 44×44px min mobile targets, `cursor-pointer`, loading states on buttons/mutations, no hover-only critical actions |
+| 3 | **Performance** | `next/image` with explicit dimensions (CLS < 0.1), lazy-load below-fold gallery/media |
+| 4 | **Style Consistency** | Official Eleven tokens only, `lucide-react` SVGs (zero emojis), Obsidian + Emerald/Mint harmony |
+| 5 | **Responsive & RTL** | Zero horizontal scroll at `375px`, `768px`, `1024px`, `1440px` in both `/ar` (RTL) and `/en` (LTR) |
+| 6 | **Typography & Color** | 16px base body, `1.5` line-height, semantic tokens (no raw hex in components) |
+| 7 | **Animation** | Purposeful `150–300ms` transitions, GPU-composited properties only, `prefers-reduced-motion` respected |
+| 8 | **Forms & Feedback** | Visible `<label>` for every input, field-level `ValidationProblemDetails` errors directly under fields |
+| 9 | **Navigation** | Predictable active states, deep-linkable tabs/filters via URL search params |
+| 10 | **Charts & Data** | Accessible legends, tooltips, never rely on color alone (pair with icons/labels) |

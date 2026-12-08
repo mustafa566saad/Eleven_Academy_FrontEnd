@@ -1,26 +1,108 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Official Eleven Academy Brand Palette (Blueprint §5.2) */
+  --eleven-obsidian: #090d10;
+  --eleven-mint: #00fea2;
+  --eleven-teal: #254748;
+  --eleven-emerald: #059669;
+  --eleven-silver: #cac8c5;
+  --eleven-alabaster: #f7f8f7;
+  --track-ai: #0e7490;
+  --track-design: #8b5cf6;
+  --eleven-gold: #f59e0b;
+
+  /* Semantic Light Surface Tokens (WCAG AA compliant) */
+  --background: var(--eleven-alabaster);
+  --foreground: var(--eleven-obsidian);
+  --card: #ffffff;
+  --card-foreground: var(--eleven-obsidian);
+  --popover: #ffffff;
+  --popover-foreground: var(--eleven-obsidian);
+  --primary: var(--eleven-emerald);
+  --primary-foreground: #ffffff;
+  --secondary: #e8eeec;
+  --secondary-foreground: var(--eleven-obsidian);
+  --muted: #eef1f0;
+  --muted-foreground: #4b5b5c;
+  --accent: var(--eleven-teal);
+  --accent-foreground: #ffffff;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: #d8dfdd;
+  --input: #d8dfdd;
+  --ring: var(--eleven-emerald);
+  --radius: 0.625rem;
+}
+
+.dark {
+  --background: var(--eleven-obsidian);
+  --foreground: var(--eleven-alabaster);
+  --card: #11181d;
+  --card-foreground: var(--eleven-alabaster);
+  --popover: #11181d;
+  --popover-foreground: var(--eleven-alabaster);
+  --primary: var(--eleven-mint);
+  --primary-foreground: var(--eleven-obsidian);
+  --secondary: #182629;
+  --secondary-foreground: var(--eleven-alabaster);
+  --muted: #162226;
+  --muted-foreground: var(--eleven-silver);
+  --accent: var(--eleven-teal);
+  --accent-foreground: var(--eleven-alabaster);
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --border: var(--eleven-teal);
+  --input: #1e3538;
+  --ring: var(--eleven-mint);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-eleven-obsidian: var(--eleven-obsidian);
+  --color-eleven-mint: var(--eleven-mint);
+  --color-eleven-teal: var(--eleven-teal);
+  --color-eleven-emerald: var(--eleven-emerald);
+  --color-eleven-silver: var(--eleven-silver);
+  --color-eleven-alabaster: var(--eleven-alabaster);
+  --color-track-ai: var(--track-ai);
+  --color-track-design: var(--track-design);
+  --color-eleven-gold: var(--eleven-gold);
+
+  --font-sans: var(--font-plus-jakarta), var(--font-ibm-arabic), system-ui, sans-serif;
+  --font-arabic: var(--font-ibm-arabic), var(--font-plus-jakarta), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Automatic font family switching for Arabic RTL vs English LTR */
+html[dir="rtl"] body {
+  font-family: var(--font-ibm-arabic), var(--font-plus-jakarta), system-ui, sans-serif;
+}
+
+html[dir="ltr"] body {
+  font-family: var(--font-plus-jakarta), var(--font-ibm-arabic), system-ui, sans-serif;
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
 }

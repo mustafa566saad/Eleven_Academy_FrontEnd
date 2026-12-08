@@ -1,0 +1,236 @@
+import type { AuthResponseDto } from "@/types/auth";
+import { parseProblemDetails } from "./errors";
+import { tokenStore } from "@/lib/auth/token-store";
+
+const RAW_BASE_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, "") ||
+  "http://localhost:5000";
+
+export const API_BASE_URL = RAW_BASE_URL;
+export const API_V1_PREFIX = `${API_BASE_URL}/api/v1`;
+
+let currentClientLocale: "ar" | "en" = "ar";
+let onSessionExpiredCallback: (() => void) | null = null;
+let refreshPromise: Promise<AuthResponseDto | null> | null = null;
+
+export function setApiClientLocale(locale: "ar" | "en"): void {
+  currentClientLocale = locale;
+}
+
+export function setSessionExpiredHandler(handler: (() => void) | null): void {
+  onSessionExpiredCallback = handler;
+}
+
+export function buildFileUrl(keyOrUrl: string | null | undefined): string | null {
+  if (!keyOrUrl) return null;
+  if (/^https?:\/\//i.test(keyOrUrl)) return keyOrUrl;
+  if (keyOrUrl.startsWith("/api/")) return `${API_BASE_URL}${keyOrUrl}`;
+  return `${API_V1_PREFIX}/files/${keyOrUrl.replace(/^\/+/, "")}`;
+}
+
+function buildUrl(
+  path: string,
+  params?: Record<string, string | number | boolean | undefined | null>,
+  locale?: "ar" | "en"
+): string {
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  const url = new URL(`${API_V1_PREFIX}${normalizedPath}`);
+
+  const resolvedLocale = locale ?? currentClientLocale;
+  url.searchParams.set("lang", resolvedLocale);
+
+  if (params) {
+    for (const [key, value] of Object.entries(params)) {
+      if (value !== undefined && value !== null && value !== "") {
+        url.searchParams.set(key, String(value));
+      }
+    }
+  }
+
+  return url.toString();
+}
+
+/**
+ * Single-flight queued refresh: concurrent 401 responses await the same
+ * POST /api/v1/Auth/refresh call so rotating refresh tokens are never reused twice.
+ */
+export async function refreshAccessToken(): Promise<AuthResponseDto | null> {
+  if (refreshPromise) return refreshPromise;
+
+  const refreshToken = tokenStore.getRefreshToken();
+  if (!refreshToken) {
+    tokenStore.clearSession();
+    return null;
+  }
+
+  refreshPromise = (async () => {
+    try {
+      const response = await fetch(`${API_V1_PREFIX}/Auth/refresh`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept-Language": currentClientLocale,
+        },
+        body: JSON.stringify({ refreshToken }),
+      });
+
+      if (!response.ok) {
+        tokenStore.clearSession();
+        onSessionExpiredCallback?.();
+        return null;
+      }
+
+      const data = (await response.json()) as AuthResponseDto;
+      tokenStore.setSession(data);
+      return data;
+    } catch {
+      return null;
+    } finally {
+      refreshPromise = null;
+    }
+  })();
+
+  return refreshPromise;
+}
+
+export interface ApiRequestOptions
+  extends Omit<RequestInit, "body" | "headers"> {
+  params?: Record<string, string | number | boolean | undefined | null>;
+  body?: unknown;
+  headers?: Record<string, string>;
+  locale?: "ar" | "en";
+  /** Skip attaching Bearer token & 401 refresh retry (e.g. public/auth endpoints) */
+  skipAuth?: boolean;
+  /** Return raw Blob instead of JSON */
+  responseType?: "json" | "text" | "blob" | "void";
+}
+
+async function executeFetch(
+  url: string,
+  options: ApiRequestOptions,
+  accessToken: string | null
+): Promise<Response> {
+  const { body, headers: customHeaders, locale, skipAuth, ...rest } = options;
+  const resolvedLocale = locale ?? currentClientLocale;
+
+  const headers = new Headers(customHeaders);
+  headers.set("Accept-Language", resolvedLocale);
+
+  if (!skipAuth && accessToken) {
+    headers.set("Authorization", `Bearer ${accessToken}`);
+  }
+
+  let serializedBody: BodyInit | undefined;
+  if (body instanceof FormData) {
+    // Let the browser set the multipart/form-data boundary automatically
+    headers.delete("Content-Type");
+    serializedBody = body;
+  } else if (body !== undefined && body !== null) {
+    if (!headers.has("Content-Type")) {
+      headers.set("Content-Type", "application/json");
+    }
+    serializedBody =
+      typeof body === "string" ? body : JSON.stringify(body);
+  }
+
+  return fetch(url, {
+    ...rest,
+    headers,
+    body: serializedBody,
+  });
+}
+
+export async function apiFetch<T>(
+  path: string,
+  options: ApiRequestOptions = {}
+): Promise<T> {
+  const url = buildUrl(path, options.params, options.locale);
+  const accessToken = options.skipAuth ? null : tokenStore.getAccessToken();
+
+  let response = await executeFetch(url, options, accessToken);
+
+  // On 401, attempt a single queued refresh and retry once
+  if (
+    response.status === 401 &&
+    !options.skipAuth &&
+    typeof window !== "undefined"
+  ) {
+    const refreshed = await refreshAccessToken();
+    if (refreshed?.accessToken) {
+      response = await executeFetch(url, options, refreshed.accessToken);
+    }
+  }
+
+  if (!response.ok) {
+    throw await parseProblemDetails(response);
+  }
+
+  if (response.status === 204 || options.responseType === "void") {
+    return undefined as T;
+  }
+
+  if (options.responseType === "blob") {
+    return (await response.blob()) as T;
+  }
+
+  if (options.responseType === "text") {
+    return (await response.text()) as T;
+  }
+
+  const contentType = response.headers.get("content-type") ?? "";
+  if (contentType.includes("application/json")) {
+    return (await response.json()) as T;
+  }
+
+  return (await response.text()) as T;
+}
+
+export const apiClient = {
+  get<T>(path: string, options?: Omit<ApiRequestOptions, "method" | "body">) {
+    return apiFetch<T>(path, { ...options, method: "GET" });
+  },
+  post<T>(
+    path: string,
+    body?: unknown,
+    options?: Omit<ApiRequestOptions, "method" | "body">
+  ) {
+    return apiFetch<T>(path, { ...options, method: "POST", body });
+  },
+  put<T>(
+    path: string,
+    body?: unknown,
+    options?: Omit<ApiRequestOptions, "method" | "body">
+  ) {
+    return apiFetch<T>(path, { ...options, method: "PUT", body });
+  },
+  patch<T>(
+    path: string,
+    body?: unknown,
+    options?: Omit<ApiRequestOptions, "method" | "body">
+  ) {
+    return apiFetch<T>(path, { ...options, method: "PATCH", body });
+  },
+  delete<T = void>(
+    path: string,
+    options?: Omit<ApiRequestOptions, "method" | "body">
+  ) {
+    return apiFetch<T>(path, { ...options, method: "DELETE" });
+  },
+  upload<T>(
+    path: string,
+    formData: FormData,
+    options?: Omit<ApiRequestOptions, "method" | "body">
+  ) {
+    return apiFetch<T>(path, { ...options, method: "POST", body: formData });
+  },
+  downloadBlob(
+    path: string,
+    options?: Omit<ApiRequestOptions, "method" | "responseType">
+  ) {
+    return apiFetch<Blob>(path, {
+      ...options,
+      method: "GET",
+      responseType: "blob",
+    });
+  },
+};

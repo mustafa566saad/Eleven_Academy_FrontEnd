@@ -1,0 +1,240 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
+import {
+  Bell,
+  BookOpen,
+  CalendarCheck,
+  CreditCard,
+  FileText,
+  GraduationCap,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  ShieldCheck,
+  Users,
+  X,
+} from "lucide-react";
+import { Link, usePathname } from "@/i18n/navigation";
+import { useAuth } from "@/lib/auth/auth-context";
+import { canAccessAdmin, PERMISSIONS, ROLES } from "@/lib/auth/rbac";
+import { BrandLogo } from "@/components/shared/brand-logo";
+import { LocaleSwitcher } from "@/components/shared/locale-switcher";
+import { cn } from "@/lib/utils";
+
+interface NavItem {
+  href: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  visible: boolean;
+}
+
+export default function PortalLayout({ children }: { children: ReactNode }) {
+  const { user, logout, hasRole, hasPermission, hasAnyPermission } = useAuth();
+  const pathname = usePathname();
+  const tNav = useTranslations("nav");
+  const tStudent = useTranslations("portal.student");
+  const tInstructor = useTranslations("portal.instructor");
+  const tAdmin = useTranslations("portal.admin");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const isAdmin = canAccessAdmin(user);
+  const isInstructor = hasRole(ROLES.INSTRUCTOR);
+  const isStudent = hasRole(ROLES.STUDENT) || (!isAdmin && !isInstructor);
+
+  const navItems: NavItem[] = [
+    // Student navigation
+    {
+      href: "/student",
+      label: tStudent("dashboard"),
+      icon: LayoutDashboard,
+      visible: isStudent,
+    },
+    {
+      href: "/student/enrollments",
+      label: tStudent("enrollments"),
+      icon: BookOpen,
+      visible: isStudent,
+    },
+    {
+      href: "/student/payments",
+      label: tStudent("payments"),
+      icon: CreditCard,
+      visible: isStudent,
+    },
+    {
+      href: "/student/attendance",
+      label: tStudent("attendance"),
+      icon: CalendarCheck,
+      visible: isStudent,
+    },
+    {
+      href: "/student/notifications",
+      label: tStudent("notifications"),
+      icon: Bell,
+      visible: isStudent,
+    },
+
+    // Instructor navigation
+    {
+      href: "/instructor",
+      label: tInstructor("dashboard"),
+      icon: GraduationCap,
+      visible: isInstructor,
+    },
+
+    // Admin navigation (permission-gated)
+    {
+      href: "/admin",
+      label: tAdmin("dashboard"),
+      icon: LayoutDashboard,
+      visible: isAdmin,
+    },
+    {
+      href: "/admin/users",
+      label: tAdmin("users"),
+      icon: Users,
+      visible: hasAnyPermission([
+        PERMISSIONS.USERS_READ,
+        PERMISSIONS.ROLES_MANAGE,
+      ]),
+    },
+    {
+      href: "/admin/catalog/courses",
+      label: tAdmin("courses"),
+      icon: BookOpen,
+      visible: hasPermission(PERMISSIONS.COURSES_READ),
+    },
+    {
+      href: "/admin/enrollments",
+      label: tAdmin("enrollments"),
+      icon: CreditCard,
+      visible: hasAnyPermission([
+        PERMISSIONS.ENROLLMENTS_READ,
+        PERMISSIONS.PAYMENTS_READ,
+      ]),
+    },
+    {
+      href: "/admin/cms",
+      label: tAdmin("cms"),
+      icon: FileText,
+      visible: hasAnyPermission([
+        PERMISSIONS.SITE_SETTINGS_MANAGE,
+        PERMISSIONS.FAQ_MANAGE,
+        PERMISSIONS.TESTIMONIALS_MANAGE,
+        PERMISSIONS.GALLERY_MANAGE,
+      ]),
+    },
+    {
+      href: "/admin/audit-logs",
+      label: tAdmin("auditLogs"),
+      icon: ShieldCheck,
+      visible: hasPermission(PERMISSIONS.AUDIT_LOGS_READ),
+    },
+  ].filter((item) => item.visible);
+
+  return (
+    <div className="flex min-h-screen bg-background text-foreground">
+      {/* Mobile backdrop */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 z-30 bg-black/50 lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      {/* Logical-positioned sidebar (start-0 mirrors automatically for RTL/LTR) */}
+      <aside
+        className={cn(
+          "fixed inset-y-0 start-0 z-40 flex w-64 flex-col border-e border-eleven-teal/60 bg-eleven-obsidian text-eleven-alabaster transition-transform lg:static lg:translate-x-0",
+          sidebarOpen
+            ? "translate-x-0"
+            : "-translate-x-full rtl:translate-x-full"
+        )}
+      >
+        <div className="flex h-16 items-center justify-between border-b border-eleven-teal/50 px-4">
+          <Link href="/" className="flex items-center gap-2">
+            <BrandLogo variant="lockup-dark" className="h-9 w-auto" />
+          </Link>
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(false)}
+            className="rounded-md p-1.5 text-eleven-silver hover:text-white lg:hidden"
+            aria-label="Close navigation"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        <nav className="flex-1 space-y-1 overflow-y-auto p-3">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const active =
+              pathname === item.href ||
+              (item.href !== "/student" &&
+                item.href !== "/instructor" &&
+                item.href !== "/admin" &&
+                pathname.startsWith(`${item.href}/`));
+
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setSidebarOpen(false)}
+                className={cn(
+                  "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                  active
+                    ? "bg-eleven-mint/15 text-eleven-mint"
+                    : "text-eleven-silver hover:bg-white/5 hover:text-white"
+                )}
+              >
+                <Icon className="h-4 w-4 shrink-0" />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="border-t border-eleven-teal/50 p-3">
+          {user && (
+            <div className="mb-3 rounded-lg bg-white/5 px-3 py-2">
+              <p className="truncate text-sm font-semibold text-white">
+                {user.firstName} {user.lastName}
+              </p>
+              <p className="truncate text-xs text-eleven-silver">{user.email}</p>
+            </div>
+          )}
+          <button
+            type="button"
+            onClick={() => void logout()}
+            className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-red-300 transition hover:bg-red-500/10 hover:text-red-200 cursor-pointer"
+          >
+            <LogOut className="h-4 w-4 shrink-0" />
+            <span>{tNav("logout")}</span>
+          </button>
+        </div>
+      </aside>
+
+      {/* Main content area */}
+      <div className="flex flex-1 flex-col min-w-0">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-border bg-card px-4 sm:px-6">
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(true)}
+            className="rounded-lg p-2 text-foreground hover:bg-muted lg:hidden"
+            aria-label="Open navigation"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+
+          <div className="ms-auto flex items-center gap-3">
+            <LocaleSwitcher className="border-border text-foreground hover:border-eleven-emerald hover:text-eleven-emerald" />
+          </div>
+        </header>
+
+        <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
+      </div>
+    </div>
+  );
+}

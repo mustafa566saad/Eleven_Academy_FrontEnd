@@ -1,0 +1,89 @@
+{
+  "brand": {
+    "name": "Eleven Academy",
+    "nameAr": "أكاديمية إليفن",
+    "slogan": "Level Up to Eleven.",
+    "tagline": "One Step Beyond",
+    "campus": "Gleem Campus, Alexandria"
+  },
+  "nav": {
+    "home": "Home",
+    "courses": "Courses",
+    "packages": "Packages & Pricing",
+    "instructors": "Mentors",
+    "login": "Sign In",
+    "register": "Create Account",
+    "logout": "Sign Out",
+    "studentPortal": "Student Portal",
+    "instructorPortal": "Instructor Portal",
+    "adminDashboard": "Admin Dashboard",
+    "switchLanguage": "العربية"
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "Something went wrong",
+    "retry": "Try again",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "search": "Search...",
+    "noResults": "No results found",
+    "currency": "EGP",
+    "backHome": "Back to Home"
+  },
+  "auth": {
+    "loginTitle": "Sign In",
+    "loginSubtitle": "Access your Eleven Academy campus portal",
+    "registerTitle": "Create Student Account",
+    "email": "Email address",
+    "password": "Password",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "phone": "Phone number",
+    "forgotPassword": "Forgot password?",
+    "noAccount": "Don't have an account?",
+    "hasAccount": "Already have an account?",
+    "submitLogin": "Sign In",
+    "submitRegister": "Create Account"
+  },
+  "portal": {
+    "student": {
+      "dashboard": "Student Dashboard",
+      "enrollments": "Enrollments & Installments",
+      "payments": "Payment History",
+      "attendance": "Attendance History",
+      "progress": "Evaluations & Progress",
+      "notifications": "Notifications & Announcements",
+      "paymentOverdueTitle": "Content access is locked due to an overdue installment",
+      "paymentOverdueBody": "Please settle your overdue balance to unlock learning materials and session recordings."
+    },
+    "instructor": {
+      "dashboard": "Assigned Cohorts",
+      "sessions": "Sessions & Attendance",
+      "materials": "Materials & Recordings",
+      "assignments": "Assignments & Grading",
+      "evaluations": "Student Evaluations",
+      "announcements": "Cohort Announcements"
+    },
+    "admin": {
+      "dashboard": "Analytics & Reports",
+      "users": "Users & Roles",
+      "courses": "Courses",
+      "instructors": "Instructors",
+      "cohorts": "Cohorts & Sessions",
+      "pricing": "Pricing, Packages & Discounts",
+      "enrollments": "Enrollments & Payments",
+      "cms": "Site Content (CMS)",
+      "announcements": "Announcements",
+      "auditLogs": "Audit Logs"
+    }
+  },
+  "hero": {
+    "badge": "Gleem Campus, Alexandria • Jan 2027 Cohorts",
+    "title": "Don't Just Code.. Level Up to Software Engineering & Robotics.",
+    "subtitle": "In-person mentor-led studios turning learners from kids to professionals into real builders.",
+    "primaryCta": "Explore Courses",
+    "secondaryCta": "Student Portal"
+  }
+}

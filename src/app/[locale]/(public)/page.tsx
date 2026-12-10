@@ -235,15 +235,15 @@ export default async function HomePage({
         </section>
       )}
 
-      {/* 5. Verified Testimonials (Light Alabaster surface for visual rhythm) */}
+      {/* 5. Verified Testimonials (Unified Obsidian Dark Surface) */}
       {testimonials.length > 0 && (
-        <section className="border-t border-border bg-eleven-alabaster py-16 text-foreground lg:py-24">
+        <section className="border-t border-eleven-teal/40 bg-eleven-obsidian py-16 text-foreground lg:py-24">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <Reveal className="mx-auto mb-10 max-w-2xl text-center">
-              <h2 className="text-2xl font-bold text-foreground sm:text-3xl">
+              <h2 className="text-2xl font-bold text-white sm:text-3xl">
                 {tTestimonials("heading")}
               </h2>
-              <p className="mt-2 text-base text-muted-foreground">
+              <p className="mt-2 text-base text-eleven-silver">
                 {tTestimonials("subheading")}
               </p>
             </Reveal>
@@ -254,15 +254,15 @@ export default async function HomePage({
         </section>
       )}
 
-      {/* 6. FAQ Accordion (when published) */}
+      {/* 6. FAQ Accordion (Unified Obsidian Dark Surface) */}
       {faqItems.length > 0 && (
-        <section className="border-t border-border bg-background py-16 text-foreground lg:py-24">
+        <section className="border-t border-eleven-teal/40 bg-[#0d1317] py-16 text-foreground lg:py-24">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <Reveal className="mx-auto mb-10 max-w-2xl text-center">
-              <h2 className="text-2xl font-bold text-foreground sm:text-3xl">
+              <h2 className="text-2xl font-bold text-white sm:text-3xl">
                 {tFaq("heading")}
               </h2>
-              <p className="mt-2 text-base text-muted-foreground">
+              <p className="mt-2 text-base text-eleven-silver">
                 {tFaq("subheading")}
               </p>
             </Reveal>

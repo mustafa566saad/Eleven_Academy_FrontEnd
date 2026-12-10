@@ -12,39 +12,17 @@
   --track-design: #8b5cf6;
   --eleven-gold: #f59e0b;
 
-  /* Semantic Light Surface Tokens (WCAG AA compliant) */
-  --background: var(--eleven-alabaster);
-  --foreground: var(--eleven-obsidian);
-  --card: #ffffff;
-  --card-foreground: var(--eleven-obsidian);
-  --popover: #ffffff;
-  --popover-foreground: var(--eleven-obsidian);
-  --primary: var(--eleven-emerald);
-  --primary-foreground: #ffffff;
-  --secondary: #e8eeec;
-  --secondary-foreground: var(--eleven-obsidian);
-  --muted: #eef1f0;
-  --muted-foreground: #4b5b5c;
-  --accent: var(--eleven-teal);
-  --accent-foreground: #ffffff;
-  --destructive: #dc2626;
-  --destructive-foreground: #ffffff;
-  --border: #d8dfdd;
-  --input: #d8dfdd;
-  --ring: var(--eleven-emerald);
-  --radius: 0.625rem;
-}
-
-.dark {
+  /* Unified Jet Obsidian Dark Surface Tokens across Public, Auth & Portals */
+  color-scheme: dark;
   --background: var(--eleven-obsidian);
   --foreground: var(--eleven-alabaster);
   --card: #11181d;
   --card-foreground: var(--eleven-alabaster);
   --popover: #11181d;
   --popover-foreground: var(--eleven-alabaster);
-  --primary: var(--eleven-mint);
-  --primary-foreground: var(--eleven-obsidian);
-  --secondary: #182629;
+  --primary: var(--eleven-emerald);
+  --primary-foreground: #ffffff;
+  --secondary: #162226;
   --secondary-foreground: var(--eleven-alabaster);
   --muted: #162226;
   --muted-foreground: var(--eleven-silver);
@@ -52,9 +30,10 @@
   --accent-foreground: var(--eleven-alabaster);
   --destructive: #ef4444;
   --destructive-foreground: #ffffff;
-  --border: var(--eleven-teal);
-  --input: #1e3538;
+  --border: #254748;
+  --input: #254748;
   --ring: var(--eleven-mint);
+  --radius: 0.625rem;
 }
 
 @theme inline {

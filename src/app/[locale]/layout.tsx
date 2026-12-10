@@ -77,7 +77,7 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       dir={dir}
-      className={`${plusJakarta.variable} ${ibmPlexArabic.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`dark ${plusJakarta.variable} ${ibmPlexArabic.variable} ${jetbrainsMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">

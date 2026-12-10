@@ -267,7 +267,7 @@ export default function PortalLayout({ children }: { children: ReactNode }) {
           </button>
 
           <div className="ms-auto flex items-center gap-3">
-            <LocaleSwitcher className="border-border text-foreground hover:border-eleven-emerald hover:text-eleven-emerald" />
+            <LocaleSwitcher />
           </div>
         </header>
 

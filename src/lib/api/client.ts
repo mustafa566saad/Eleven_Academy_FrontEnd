@@ -3,11 +3,21 @@ import { parseProblemDetails } from "./errors";
 import { tokenStore } from "@/lib/auth/token-store";
 
 const RAW_BASE_URL =
+  process.env.BACKEND_API_URL?.replace(/\/+$/, "") ||
   process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, "") ||
-  "http://localhost:5000";
+  "http://elevenacademy.runasp.net";
 
 export const API_BASE_URL = RAW_BASE_URL;
 export const API_V1_PREFIX = `${API_BASE_URL}/api/v1`;
+
+function getEffectiveApiPrefix(): string {
+  // In the browser, route through Next.js same-origin rewrite (/api/v1/*)
+  // to avoid CORS and HTTPS->HTTP mixed-content blocks.
+  if (typeof window !== "undefined") {
+    return `${window.location.origin}/api/v1`;
+  }
+  return API_V1_PREFIX;
+}
 
 let currentClientLocale: "ar" | "en" = "ar";
 let onSessionExpiredCallback: (() => void) | null = null;
@@ -34,7 +44,7 @@ function buildUrl(
   locale?: "ar" | "en"
 ): string {
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-  const url = new URL(`${API_V1_PREFIX}${normalizedPath}`);
+  const url = new URL(`${getEffectiveApiPrefix()}${normalizedPath}`);
 
   const resolvedLocale = locale ?? currentClientLocale;
   url.searchParams.set("lang", resolvedLocale);
@@ -65,7 +75,7 @@ export async function refreshAccessToken(): Promise<AuthResponseDto | null> {
 
   refreshPromise = (async () => {
     try {
-      const response = await fetch(`${API_V1_PREFIX}/Auth/refresh`, {
+      const response = await fetch(`${getEffectiveApiPrefix()}/Auth/refresh`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

@@ -9,11 +9,15 @@ import {
   CreditCard,
   FileText,
   GraduationCap,
+  Layers,
   LayoutDashboard,
   LogOut,
+  Megaphone,
   Menu,
   ShieldCheck,
+  Tag,
   TrendingUp,
+  UserCheck,
   Users,
   X,
 } from "lucide-react";
@@ -114,6 +118,24 @@ export default function PortalLayout({ children }: { children: ReactNode }) {
       visible: hasPermission(PERMISSIONS.COURSES_READ),
     },
     {
+      href: "/admin/catalog/instructors",
+      label: tAdmin("instructors"),
+      icon: UserCheck,
+      visible: hasPermission(PERMISSIONS.INSTRUCTORS_READ),
+    },
+    {
+      href: "/admin/catalog/cohorts",
+      label: tAdmin("cohorts"),
+      icon: Layers,
+      visible: hasPermission(PERMISSIONS.COHORTS_READ),
+    },
+    {
+      href: "/admin/catalog/pricing",
+      label: tAdmin("pricing"),
+      icon: Tag,
+      visible: hasPermission(PERMISSIONS.PRICING_READ),
+    },
+    {
       href: "/admin/enrollments",
       label: tAdmin("enrollments"),
       icon: CreditCard,
@@ -131,6 +153,15 @@ export default function PortalLayout({ children }: { children: ReactNode }) {
         PERMISSIONS.FAQ_MANAGE,
         PERMISSIONS.TESTIMONIALS_MANAGE,
         PERMISSIONS.GALLERY_MANAGE,
+      ]),
+    },
+    {
+      href: "/admin/announcements",
+      label: tAdmin("announcements"),
+      icon: Megaphone,
+      visible: hasAnyPermission([
+        PERMISSIONS.ANNOUNCEMENTS_READ,
+        PERMISSIONS.ANNOUNCEMENTS_WRITE,
       ]),
     },
     {

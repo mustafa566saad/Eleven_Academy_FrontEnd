@@ -413,5 +413,89 @@
       "emptyInbox": "لا توجد إشعارات حالياً.",
       "emptyAnnouncements": "لا توجد إعلانات منشورة حالياً."
     }
+  },
+  "admin": {
+    "dashboard": {
+      "title": "لوحة التحليلات والتقارير",
+      "activeStudents": "الطلاب النشطون",
+      "activeEnrollments": "التسجيلات النشطة",
+      "revenueCollected": "الإيرادات المحصّلة",
+      "outstandingBalance": "الأرصدة المستحقة",
+      "overdueInstallments": "أقساط متأخرة",
+      "fillRates": "نسبة امتلاء الدفعات النشطة",
+      "overdueQueue": "الأقساط المتأخرة (تقرير التحصيل)",
+      "revenuePeriods": "الإيرادات الشهرية"
+    },
+    "users": {
+      "title": "المستخدمون والأدوار والصلاحيات",
+      "usersTab": "المستخدمون",
+      "rolesTab": "الأدوار والصلاحيات",
+      "createUser": "إضافة مستخدم",
+      "createRole": "إنشاء دور مخصص",
+      "activate": "تفعيل",
+      "deactivate": "إيقاف",
+      "activeBadge": "نشط",
+      "inactiveBadge": "موقوف",
+      "systemRole": "دور نظامي"
+    },
+    "catalog": {
+      "coursesTitle": "إدارة الدورات (ثنائية اللغة)",
+      "createCourse": "إضافة دورة جديدة",
+      "slug": "الرابط (Slug)",
+      "titleAr": "العنوان (عربي — مطلوب)",
+      "titleEn": "العنوان (إنجليزي — اختياري)",
+      "published": "منشور",
+      "draft": "مسودة",
+      "uploadThumbnail": "رفع صورة الغلاف",
+      "instructorsTitle": "إدارة المدربين والموجهين",
+      "createInstructor": "إضافة مدرب",
+      "nameAr": "الاسم (عربي — مطلوب)",
+      "nameEn": "الاسم (إنجليزي — اختياري)",
+      "specAr": "التخصص (عربي)",
+      "uploadPhoto": "رفع صورة",
+      "cohortsTitle": "إدارة الدفعات والجلسات",
+      "createCohort": "إنشاء دفعة جديدة",
+      "createSession": "إضافة جلسة للدفعة",
+      "pricingTitle": "الخطط والخصومات وحاسبة الأسعار",
+      "createPlan": "إضافة خطة سعرية",
+      "createDiscount": "إضافة كود خصم",
+      "calculator": "حاسبة معاينة السعر"
+    },
+    "enrollments": {
+      "title": "إدارة التسجيلات والمدفوعات النقدية",
+      "createEnrollment": "تسجيل طالب في دفعة",
+      "recordPayment": "تسجيل دفعة كاش",
+      "amountEgp": "المبلغ (ج.م)",
+      "notes": "ملاحظات",
+      "statusAction": "تغيير الحالة"
+    },
+    "cms": {
+      "title": "إدارة محتوى الموقع (CMS)",
+      "settingsTab": "إعدادات الموقع",
+      "faqTab": "الأسئلة الشائعة",
+      "testimonialsTab": "آراء العملاء",
+      "galleryTab": "معرض الصور",
+      "uploadImage": "رفع صورة للمعرض"
+    },
+    "announcements": {
+      "title": "إدارة ونشر الإعلانات",
+      "create": "إنشاء إعلان جديد",
+      "publish": "نشر الإعلان",
+      "published": "منشور",
+      "draft": "مسودة",
+      "sentTo": "تم الإرسال إلى {count} مستلم"
+    },
+    "auditLogs": {
+      "title": "سجل التدقيق والعمليات (Audit Logs)",
+      "entity": "الكيان",
+      "action": "الإجراء",
+      "actor": "بواسطة",
+      "date": "الوقت (القاهرة)",
+      "actions": {
+        "0": "إنشاء",
+        "1": "تعديل",
+        "2": "حذف"
+      }
+    }
   }
 }

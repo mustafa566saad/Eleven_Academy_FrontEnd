@@ -8,8 +8,8 @@
 | **Phase 1** | Public Website (SSR/SEO) + Complete Auth Flows | Spacious (`4/10`) | **Completed** |
 | **Phase 2** | Student Portal (`/me/...`) | Operational (`8/10`) | **Completed** |
 | **Phase 3** | Instructor Portal (`/instructor/...`) | Operational (`8/10`) | **Completed** |
-| **Phase 4** | Admin Dashboard (`/admin/...`) | Operational (`8/10`) | Next |
-| **Phase 5** | QA, RTL/LTR & Priority 1→10 UI/UX Hardening | Full Audit | Planned |
+| **Phase 4** | Admin Dashboard (`/admin/...`) | Operational (`8/10`) | **Completed** |
+| **Phase 5** | QA, RTL/LTR & Priority 1→10 UI/UX Hardening | Full Audit | Next |
 
 ---
 

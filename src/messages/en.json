@@ -413,5 +413,89 @@
       "emptyInbox": "No notifications right now.",
       "emptyAnnouncements": "No announcements published yet."
     }
+  },
+  "admin": {
+    "dashboard": {
+      "title": "Analytics & Reports Dashboard",
+      "activeStudents": "Active Students",
+      "activeEnrollments": "Active Enrollments",
+      "revenueCollected": "Revenue Collected",
+      "outstandingBalance": "Outstanding Balance",
+      "overdueInstallments": "Overdue Installments",
+      "fillRates": "Active Cohort Fill Rates",
+      "overdueQueue": "Overdue Installments Report",
+      "revenuePeriods": "Monthly Revenue"
+    },
+    "users": {
+      "title": "Users, Roles & Permissions",
+      "usersTab": "Users",
+      "rolesTab": "Roles & Permissions",
+      "createUser": "Create User",
+      "createRole": "Create Custom Role",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "activeBadge": "Active",
+      "inactiveBadge": "Inactive",
+      "systemRole": "System Role"
+    },
+    "catalog": {
+      "coursesTitle": "Courses Management (Bilingual)",
+      "createCourse": "New Course",
+      "slug": "Slug",
+      "titleAr": "Title (Arabic — required)",
+      "titleEn": "Title (English — optional)",
+      "published": "Published",
+      "draft": "Draft",
+      "uploadThumbnail": "Upload Thumbnail",
+      "instructorsTitle": "Instructors & Mentors",
+      "createInstructor": "New Instructor",
+      "nameAr": "Name (Arabic — required)",
+      "nameEn": "Name (English — optional)",
+      "specAr": "Specialization (Arabic)",
+      "uploadPhoto": "Upload Photo",
+      "cohortsTitle": "Cohorts & Sessions",
+      "createCohort": "New Cohort",
+      "createSession": "Add Session",
+      "pricingTitle": "Pricing Plans, Discounts & Preview Calculator",
+      "createPlan": "New Pricing Plan",
+      "createDiscount": "New Discount",
+      "calculator": "Price Preview Calculator"
+    },
+    "enrollments": {
+      "title": "Enrollments & Cash Payments",
+      "createEnrollment": "Create Enrollment",
+      "recordPayment": "Record Cash Payment",
+      "amountEgp": "Amount (EGP)",
+      "notes": "Notes",
+      "statusAction": "Status Action"
+    },
+    "cms": {
+      "title": "Site Content Management (CMS)",
+      "settingsTab": "Site Settings",
+      "faqTab": "FAQ",
+      "testimonialsTab": "Testimonials",
+      "galleryTab": "Campus Gallery",
+      "uploadImage": "Upload Gallery Image"
+    },
+    "announcements": {
+      "title": "Announcements Publishing",
+      "create": "New Announcement",
+      "publish": "Publish",
+      "published": "Published",
+      "draft": "Draft",
+      "sentTo": "Sent to {count} recipients"
+    },
+    "auditLogs": {
+      "title": "System Audit Logs",
+      "entity": "Entity",
+      "action": "Action",
+      "actor": "Changed By",
+      "date": "Occurred At (Cairo)",
+      "actions": {
+        "0": "Created",
+        "1": "Updated",
+        "2": "Deleted"
+      }
+    }
   }
 }

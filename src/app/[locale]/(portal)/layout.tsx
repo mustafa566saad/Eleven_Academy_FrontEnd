@@ -13,6 +13,7 @@ import {
   LogOut,
   Menu,
   ShieldCheck,
+  TrendingUp,
   Users,
   X,
 } from "lucide-react";
@@ -67,6 +68,12 @@ export default function PortalLayout({ children }: { children: ReactNode }) {
       href: "/student/attendance",
       label: tStudent("attendance"),
       icon: CalendarCheck,
+      visible: isStudent,
+    },
+    {
+      href: "/student/progress",
+      label: tStudent("progress"),
+      icon: TrendingUp,
       visible: isStudent,
     },
     {

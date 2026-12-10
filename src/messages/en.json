@@ -311,5 +311,107 @@
       "conflictError": "This evaluation was modified elsewhere (rowVersion conflict). Reload and try again.",
       "emptyTitle": "No evaluations recorded for this cohort yet."
     }
+  },
+  "student": {
+    "welcome": "Welcome, {name}",
+    "dashboardSubtitle": "Overview of your active enrollments, installment balance, upcoming sessions, and notifications.",
+    "activeEnrollments": "Active Enrollments",
+    "outstandingBalance": "Outstanding Balance",
+    "unreadNotifications": "Unread Notifications",
+    "openCohortWorkspace": "Open Cohort Workspace",
+    "viewAssignments": "Assignments",
+    "noEnrollmentsTitle": "No active enrollments yet",
+    "noEnrollmentsDesc": "Explore Eleven Academy tracks or contact Gleem Campus admissions to activate your enrollment.",
+    "browseCourses": "Explore Courses",
+    "enrollmentsTitle": "My Enrollments & Installment Schedule",
+    "totalAmount": "Total",
+    "paidAmount": "Paid",
+    "remainingAmount": "Remaining",
+    "overdueAmount": "Overdue",
+    "installments": "Installment Schedule",
+    "installmentSeq": "Installment",
+    "dueDate": "Due Date",
+    "status": "Status",
+    "enrollmentStatuses": {
+      "0": "Active",
+      "1": "Suspended",
+      "2": "Completed",
+      "3": "Cancelled"
+    },
+    "installmentStatuses": {
+      "0": "Pending",
+      "1": "Partially Paid",
+      "2": "Paid",
+      "3": "Overdue"
+    },
+    "paymentsTitle": "Payment History",
+    "paymentDate": "Received At",
+    "paymentMethod": "Method",
+    "amount": "Amount",
+    "noPayments": "No payments recorded yet.",
+    "paymentMethods": {
+      "0": "Cash",
+      "1": "Transfer / InstaPay"
+    },
+    "paymentStatuses": {
+      "0": "Completed",
+      "1": "Refunded"
+    },
+    "cohortWorkspace": {
+      "sessionsTab": "Sessions & Schedule",
+      "materialsTab": "Learning Materials",
+      "assignmentsTab": "Assignments & Submissions",
+      "joinMeeting": "Join Meeting",
+      "room": "Room",
+      "noSessions": "No sessions scheduled for this cohort yet.",
+      "noMaterials": "No learning materials published for this cohort yet.",
+      "download": "Download file",
+      "sessionTypes": {
+        "0": "In-Person",
+        "1": "Online",
+        "2": "Hybrid"
+      }
+    },
+    "assignments": {
+      "title": "Cohort Assignments",
+      "dueDate": "Due Date",
+      "maxScore": "Max Score",
+      "attempts": "Attempts",
+      "unlimited": "Unlimited",
+      "submitWork": "Submit Assignment",
+      "resubmitWork": "Submit New Attempt",
+      "responseText": "Response text or project link",
+      "attachFiles": "Attach files (multiple allowed)",
+      "sendSubmission": "Send Submission",
+      "history": "My Attempt History",
+      "noAssignments": "No assignments published for this cohort yet.",
+      "submittedSuccess": "Your submission has been received."
+    },
+    "attendance": {
+      "title": "Attendance History",
+      "selectCohort": "Select Cohort",
+      "attendanceRate": "Attendance Rate",
+      "session": "Session",
+      "date": "Date",
+      "noRecords": "No attendance records logged for this cohort yet."
+    },
+    "progress": {
+      "title": "Rubric Evaluations & Progress",
+      "chartsHeading": "Criterion Progress Over Time",
+      "evaluationsHeading": "Published Evaluation Reports",
+      "viewBreakdown": "View breakdown",
+      "evaluator": "Mentor",
+      "noEvaluations": "No published evaluations yet."
+    },
+    "notifications": {
+      "title": "Notifications & Announcements",
+      "inboxTab": "Notifications",
+      "announcementsTab": "Announcements",
+      "unreadOnly": "Unread only",
+      "markAllRead": "Mark all as read",
+      "markRead": "Mark read",
+      "emptyInbox": "No notifications right now.",
+      "emptyAnnouncements": "No announcements published yet."
+    }
   }
 }

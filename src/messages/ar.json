@@ -311,5 +311,107 @@
       "conflictError": "تم تعديل هذا التقييم من جلسة أخرى (تعارض rowVersion). يرجى إعادة التحميل والمحاولة مجدداً.",
       "emptyTitle": "لا توجد تقييمات مسجلة لهذه الدفعة بعد."
     }
+  },
+  "student": {
+    "welcome": "مرحباً، {name}",
+    "dashboardSubtitle": "ملخص تسجيلاتك النشطة، حالة الأقساط، الجلسات القادمة، والإشعارات.",
+    "activeEnrollments": "التسجيلات النشطة",
+    "outstandingBalance": "الرصيد المتبقي",
+    "unreadNotifications": "إشعارات غير مقروءة",
+    "openCohortWorkspace": "دخول مساحة الدفعة",
+    "viewAssignments": "الواجبات",
+    "noEnrollmentsTitle": "لا توجد تسجيلات نشطة بعد",
+    "noEnrollmentsDesc": "تصفح برامج أكاديمية إليفن أو تواصل مع القبول في حرم جليم لتفعيل تسجيلك.",
+    "browseCourses": "استكشف الدورات",
+    "enrollmentsTitle": "تسجيلاتي وجدول الأقساط",
+    "totalAmount": "الإجمالي",
+    "paidAmount": "المدفوع",
+    "remainingAmount": "المتبقي",
+    "overdueAmount": "المتأخر",
+    "installments": "جدول الأقساط",
+    "installmentSeq": "القسط",
+    "dueDate": "تاريخ الاستحقاق",
+    "status": "الحالة",
+    "enrollmentStatuses": {
+      "0": "نشط",
+      "1": "موقوف مؤقتاً",
+      "2": "مكتمل",
+      "3": "ملغي"
+    },
+    "installmentStatuses": {
+      "0": "قيد الانتظار",
+      "1": "مدفوع جزئياً",
+      "2": "مدفوع",
+      "3": "متأخر"
+    },
+    "paymentsTitle": "سجل المدفوعات",
+    "paymentDate": "تاريخ الدفع",
+    "paymentMethod": "طريقة الدفع",
+    "amount": "المبلغ",
+    "noPayments": "لا توجد مدفوعات مسجلة بعد.",
+    "paymentMethods": {
+      "0": "نقدي (كاش)",
+      "1": "تحويل بنكي / InstaPay"
+    },
+    "paymentStatuses": {
+      "0": "مكتمل",
+      "1": "مسترد"
+    },
+    "cohortWorkspace": {
+      "sessionsTab": "الجلسات والجدول",
+      "materialsTab": "المواد التعليمية",
+      "assignmentsTab": "الواجبات والتسليم",
+      "joinMeeting": "رابط الجلسة",
+      "room": "القاعة",
+      "noSessions": "لا توجد جلسات مجدولة لهذه الدفعة بعد.",
+      "noMaterials": "لا توجد مواد تعليمية منشورة لهذه الدفعة بعد.",
+      "download": "تنزيل الملف",
+      "sessionTypes": {
+        "0": "حضوري",
+        "1": "أونلاين",
+        "2": "هجين"
+      }
+    },
+    "assignments": {
+      "title": "واجبات الدفعة",
+      "dueDate": "الموعد النهائي",
+      "maxScore": "الدرجة القصوى",
+      "attempts": "المحاولات",
+      "unlimited": "غير محدود",
+      "submitWork": "تسليم الواجب",
+      "resubmitWork": "تسليم محاولة جديدة",
+      "responseText": "نص الإجابة أو رابط المشروع",
+      "attachFiles": "إرفاق ملفات (يمكن اختيار أكثر من ملف)",
+      "sendSubmission": "إرسال التسليم",
+      "history": "سجل محاولاتي",
+      "noAssignments": "لا توجد واجبات منشورة لهذه الدفعة بعد.",
+      "submittedSuccess": "تم استلام تسليمك بنجاح."
+    },
+    "attendance": {
+      "title": "سجل الحضور",
+      "selectCohort": "اختر الدفعة",
+      "attendanceRate": "نسبة الحضور",
+      "session": "الجلسة",
+      "date": "التاريخ",
+      "noRecords": "لا توجد سجلات حضور مسجلة لهذه الدفعة بعد."
+    },
+    "progress": {
+      "title": "التقييمات ومنحنى التقدم",
+      "chartsHeading": "تطور الأداء حسب المعايير",
+      "evaluationsHeading": "تقارير التقييم المنشورة",
+      "viewBreakdown": "عرض التفاصيل",
+      "evaluator": "الموجّه",
+      "noEvaluations": "لا توجد تقييمات منشورة بعد."
+    },
+    "notifications": {
+      "title": "الإشعارات والإعلانات",
+      "inboxTab": "الإشعارات",
+      "announcementsTab": "الإعلانات",
+      "unreadOnly": "غير المقروءة فقط",
+      "markAllRead": "تحديد الكل كمقروء",
+      "markRead": "تحديد كمقروء",
+      "emptyInbox": "لا توجد إشعارات حالياً.",
+      "emptyAnnouncements": "لا توجد إعلانات منشورة حالياً."
+    }
   }
 }

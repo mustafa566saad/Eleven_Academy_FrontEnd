@@ -7,6 +7,11 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       {
+        protocol: "http",
+        hostname: "elevenacademy.runasp.net",
+        pathname: "/api/v1/files/**",
+      },
+      {
         protocol: "https",
         hostname: "elevenacademy.runasp.net",
         pathname: "/api/v1/files/**",

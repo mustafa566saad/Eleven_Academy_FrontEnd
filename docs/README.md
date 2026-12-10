@@ -27,7 +27,7 @@ Copy `.env.example` to `.env.local`:
 
 ```env
 # Production .NET 10 API
-NEXT_PUBLIC_API_BASE_URL=https://elevenacademy.runasp.net
+NEXT_PUBLIC_API_BASE_URL=http://elevenacademy.runasp.net
 
 # Local .NET 10 API
 # NEXT_PUBLIC_API_BASE_URL=http://localhost:5000

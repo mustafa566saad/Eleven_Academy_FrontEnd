@@ -4,6 +4,8 @@ import { Check, Tag } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { isRtlLocale, type AppLocale } from "@/i18n/routing";
 import { formatEGP } from "@/lib/format/currency";
+import { Reveal, StaggerGrid, StaggerItem } from "@/components/motion/reveal";
+import { SpotlightCard } from "@/components/motion/spotlight-card";
 
 export async function generateMetadata({
   params,
@@ -135,115 +137,134 @@ export default async function PackagesPage({
         </div>
 
         {/* Pricing Tiers */}
-        <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <StaggerGrid className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3">
           {packages.map((pkg) => (
-            <div
-              key={pkg.name}
-              className={`flex flex-col rounded-2xl border p-6 text-start ${
-                pkg.featured
-                  ? "border-eleven-mint bg-[#111c20]"
-                  : "border-eleven-teal/70 bg-[#11181d]"
-              }`}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="text-lg font-bold text-white">{pkg.name}</h2>
-                <span
-                  className={`rounded-md px-2.5 py-1 text-xs font-semibold ${
-                    pkg.featured
-                      ? "bg-eleven-mint text-eleven-obsidian"
-                      : "bg-eleven-teal/40 text-eleven-mint"
-                  }`}
-                >
-                  {pkg.badge}
-                </span>
-              </div>
-
-              <div className="mt-6 flex items-baseline gap-1.5 tabular-nums">
-                <span className="text-3xl font-extrabold text-white">
-                  {pkg.price === 0
-                    ? t("freeLabel")
-                    : formatEGP(pkg.price, appLocale)}
-                </span>
-                {pkg.price > 0 && (
-                  <span className="text-sm text-eleven-silver">
-                    {t("perMonth")}
-                  </span>
-                )}
-              </div>
-
-              <ul className="mt-6 flex-1 space-y-3 border-t border-eleven-teal/40 pt-6">
-                {pkg.features.map((feat) => (
-                  <li
-                    key={feat}
-                    className="flex items-start gap-2.5 text-sm text-eleven-alabaster"
+            <StaggerItem key={pkg.name} className="h-full">
+              <SpotlightCard
+                spotlightColor={
+                  pkg.featured
+                    ? "rgba(0, 254, 162, 0.22)"
+                    : "rgba(14, 116, 144, 0.22)"
+                }
+                className={`h-full rounded-2xl border p-6 text-start ${
+                  pkg.featured
+                    ? "border-eleven-mint bg-[#111c20] shadow-[0_0_32px_rgba(0,254,162,0.12)]"
+                    : "border-eleven-teal/70 bg-[#11181d]"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-lg font-bold text-white">{pkg.name}</h2>
+                  <span
+                    className={`rounded-md px-2.5 py-1 text-xs font-semibold ${
+                      pkg.featured
+                        ? "bg-eleven-mint text-eleven-obsidian"
+                        : "bg-eleven-teal/40 text-eleven-mint"
+                    }`}
                   >
-                    <Check
-                      className="mt-0.5 h-4 w-4 shrink-0 text-eleven-mint"
-                      aria-hidden="true"
-                    />
-                    <span>{feat}</span>
-                  </li>
-                ))}
-              </ul>
+                    {pkg.badge}
+                  </span>
+                </div>
 
-              <div className="mt-8">
-                <Link
-                  href="/register"
-                  className={`flex h-11 w-full items-center justify-center rounded-xl text-sm font-bold transition ${
-                    pkg.featured
-                      ? "bg-eleven-mint text-eleven-obsidian hover:bg-eleven-mint/90"
-                      : "border border-eleven-teal text-white hover:border-eleven-mint hover:text-eleven-mint"
-                  }`}
-                >
-                  {t("startEnrollment")}
-                </Link>
-              </div>
-            </div>
+                <div className="mt-6 flex items-baseline gap-1.5 tabular-nums">
+                  <span className="text-3xl font-extrabold text-white">
+                    {pkg.price === 0
+                      ? t("freeLabel")
+                      : formatEGP(pkg.price, appLocale)}
+                  </span>
+                  {pkg.price > 0 && (
+                    <span className="text-sm text-eleven-silver">
+                      {t("perMonth")}
+                    </span>
+                  )}
+                </div>
+
+                <ul className="mt-6 flex-1 space-y-3 border-t border-eleven-teal/40 pt-6">
+                  {pkg.features.map((feat) => (
+                    <li
+                      key={feat}
+                      className="flex items-start gap-2.5 text-sm text-eleven-alabaster"
+                    >
+                      <Check
+                        className="mt-0.5 h-4 w-4 shrink-0 text-eleven-mint"
+                        aria-hidden="true"
+                      />
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="mt-8">
+                  <Link
+                    href="/register"
+                    className={`relative flex h-11 w-full items-center justify-center overflow-hidden rounded-xl text-sm font-bold transition ${
+                      pkg.featured
+                        ? "bg-eleven-mint text-eleven-obsidian hover:bg-eleven-mint/90"
+                        : "border border-eleven-teal text-white hover:border-eleven-mint hover:text-eleven-mint"
+                    }`}
+                  >
+                    {pkg.featured && (
+                      <span className="shimmer-sweep pointer-events-none absolute inset-0" />
+                    )}
+                    <span className="relative z-10">
+                      {t("startEnrollment")}
+                    </span>
+                  </Link>
+                </div>
+              </SpotlightCard>
+            </StaggerItem>
           ))}
-        </div>
+        </StaggerGrid>
 
         {/* Active Discounts */}
         <section className="mt-16 text-start">
-          <h2 className="text-2xl font-bold text-white">
-            {t("discountsHeading")}
-          </h2>
-          <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+          <Reveal>
+            <h2 className="text-2xl font-bold text-white">
+              {t("discountsHeading")}
+            </h2>
+          </Reveal>
+          <StaggerGrid className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
             {discounts.map((d) => (
-              <div
-                key={d.title}
-                className="rounded-xl border border-eleven-teal/60 bg-[#11181d] p-5"
-              >
-                <div className="flex items-center gap-2 text-eleven-gold">
-                  <Tag className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span className="text-sm font-bold">{d.value}</span>
-                </div>
-                <h3 className="mt-2 font-bold text-white">{d.title}</h3>
-                <p className="mt-1 text-sm text-eleven-silver">{d.rule}</p>
-              </div>
+              <StaggerItem key={d.title} className="h-full">
+                <SpotlightCard
+                  spotlightColor="rgba(245, 158, 11, 0.2)"
+                  className="h-full rounded-xl border border-eleven-teal/60 bg-[#11181d] p-5"
+                >
+                  <div className="flex items-center gap-2 text-eleven-gold">
+                    <Tag className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span className="text-sm font-bold">{d.value}</span>
+                  </div>
+                  <h3 className="mt-2 font-bold text-white">{d.title}</h3>
+                  <p className="mt-1 text-sm text-eleven-silver">{d.rule}</p>
+                </SpotlightCard>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerGrid>
         </section>
 
         {/* True Sequential Enrollment Flow (7 Steps) */}
         <section className="mt-16 border-t border-eleven-teal/40 pt-14 text-start">
-          <h2 className="text-2xl font-bold text-white">
-            {t("enrollmentStepsHeading")}
-          </h2>
-          <ol className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Reveal>
+            <h2 className="text-2xl font-bold text-white">
+              {t("enrollmentStepsHeading")}
+            </h2>
+          </Reveal>
+          <StaggerGrid
+            staggerDelay={0.05}
+            className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+          >
             {enrollmentSteps.map((step, i) => (
-              <li
-                key={step}
-                className="rounded-xl border border-eleven-teal/60 bg-[#11181d] p-5"
-              >
-                <span className="font-mono text-xs font-semibold text-eleven-mint">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <p className="mt-2 text-sm leading-relaxed text-eleven-alabaster">
-                  {step}
-                </p>
-              </li>
+              <StaggerItem key={step} className="h-full">
+                <SpotlightCard className="h-full rounded-xl border border-eleven-teal/60 bg-[#11181d] p-5">
+                  <span className="font-mono text-xs font-semibold text-eleven-mint">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <p className="mt-2 text-sm leading-relaxed text-eleven-alabaster">
+                    {step}
+                  </p>
+                </SpotlightCard>
+              </StaggerItem>
             ))}
-          </ol>
+          </StaggerGrid>
         </section>
       </div>
     </div>

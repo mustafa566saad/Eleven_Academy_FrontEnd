@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ChevronLeft,
   ChevronRight,
@@ -23,18 +24,24 @@ export function TestimonialsCarousel({ items }: TestimonialsCarouselProps) {
   const locale = useLocale();
   const rtl = isRtlLocale(locale);
 
-  const [index, setIndex] = useState(0);
+  const [state, setState] = useState({ index: 0, direction: 1 });
   const [isPaused, setIsPaused] = useState(false);
   const [isHoveredOrFocused, setIsHoveredOrFocused] = useState(false);
 
   const total = items.length;
 
   const goNext = useCallback(() => {
-    setIndex((prev) => (prev + 1) % total);
+    setState((prev) => ({
+      index: (prev.index + 1) % total,
+      direction: 1,
+    }));
   }, [total]);
 
   const goPrev = useCallback(() => {
-    setIndex((prev) => (prev - 1 + total) % total);
+    setState((prev) => ({
+      index: (prev.index - 1 + total) % total,
+      direction: -1,
+    }));
   }, [total]);
 
   useEffect(() => {
@@ -50,10 +57,11 @@ export function TestimonialsCarousel({ items }: TestimonialsCarouselProps) {
 
   if (total === 0) return null;
 
-  const current = items[index];
+  const current = items[state.index];
   const photo = buildFileUrl(current.photoUrl ?? current.photoStorageKey);
   const PrevIcon = rtl ? ChevronRight : ChevronLeft;
   const NextIcon = rtl ? ChevronLeft : ChevronRight;
+  const slideOffset = (rtl ? -1 : 1) * state.direction * 36;
 
   return (
     <div
@@ -74,7 +82,7 @@ export function TestimonialsCarousel({ items }: TestimonialsCarouselProps) {
           else goPrev();
         }
       }}
-      className="mx-auto max-w-3xl rounded-2xl border border-border bg-card p-6 sm:p-10 shadow-sm"
+      className="mx-auto max-w-3xl overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-md sm:p-10"
     >
       <div className="flex items-start justify-between gap-4">
         <Quote
@@ -85,50 +93,87 @@ export function TestimonialsCarousel({ items }: TestimonialsCarouselProps) {
           aria-live="polite"
           className="text-xs font-medium text-muted-foreground tabular-nums"
         >
-          {t("slideStatus", { current: index + 1, total })}
+          {t("slideStatus", { current: state.index + 1, total })}
         </span>
       </div>
 
-      <blockquote className="mt-6 text-lg leading-relaxed text-foreground sm:text-xl">
-        &ldquo;{current.content}&rdquo;
-      </blockquote>
+      <div className="relative mt-6 min-h-[140px]">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={current.id}
+            initial={{ opacity: 0, x: slideOffset }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -slideOffset }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <blockquote className="text-lg leading-relaxed text-foreground sm:text-xl">
+              &ldquo;{current.content}&rdquo;
+            </blockquote>
 
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6">
-        <div className="flex items-center gap-3.5">
-          {photo ? (
-            <Image
-              src={photo}
-              alt={current.authorName ?? "Community member"}
-              width={48}
-              height={48}
-              className="h-12 w-12 rounded-full object-cover border border-border"
-            />
-          ) : (
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-eleven-obsidian text-sm font-bold text-eleven-mint">
-              {(current.authorName ?? "E").slice(0, 1).toUpperCase()}
+            <div className="mt-8 flex items-center gap-3.5">
+              {photo ? (
+                <Image
+                  src={photo}
+                  alt={current.authorName ?? "Community member"}
+                  width={48}
+                  height={48}
+                  className="h-12 w-12 rounded-full border border-border object-cover"
+                />
+              ) : (
+                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-eleven-obsidian text-sm font-bold text-eleven-mint">
+                  {(current.authorName ?? "E").slice(0, 1).toUpperCase()}
+                </div>
+              )}
+              <div className="text-start">
+                <p className="font-bold text-foreground">
+                  {current.authorName}
+                </p>
+                {current.authorTitle && (
+                  <p className="text-sm text-muted-foreground">
+                    {current.authorTitle}
+                  </p>
+                )}
+              </div>
             </div>
-          )}
-          <div className="text-start">
-            <p className="font-bold text-foreground">{current.authorName}</p>
-            {current.authorTitle && (
-              <p className="text-sm text-muted-foreground">
-                {current.authorTitle}
-              </p>
-            )}
-          </div>
-        </div>
+          </motion.div>
+        </AnimatePresence>
+      </div>
 
-        {total > 1 && (
+      {total > 1 && (
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-5">
+          <div className="flex items-center gap-1.5">
+            {items.map((item, i) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() =>
+                  setState({
+                    index: i,
+                    direction: i >= state.index ? 1 : -1,
+                  })
+                }
+                aria-label={t("slideStatus", { current: i + 1, total })}
+                className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                  i === state.index
+                    ? "w-7 bg-eleven-emerald"
+                    : "w-2 bg-border hover:bg-muted-foreground/50"
+                }`}
+              />
+            ))}
+          </div>
+
           <div className="flex items-center gap-2">
-            <button
+            <motion.button
+              whileTap={{ scale: 0.94 }}
               type="button"
               onClick={goPrev}
               aria-label={t("previous")}
               className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-background text-foreground transition hover:border-eleven-emerald hover:text-eleven-emerald focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-eleven-emerald cursor-pointer"
             >
               <PrevIcon className="h-5 w-5" aria-hidden="true" />
-            </button>
-            <button
+            </motion.button>
+            <motion.button
+              whileTap={{ scale: 0.94 }}
               type="button"
               onClick={() => setIsPaused((p) => !p)}
               aria-label={isPaused ? t("play") : t("pause")}
@@ -139,18 +184,19 @@ export function TestimonialsCarousel({ items }: TestimonialsCarouselProps) {
               ) : (
                 <Pause className="h-4 w-4" aria-hidden="true" />
               )}
-            </button>
-            <button
+            </motion.button>
+            <motion.button
+              whileTap={{ scale: 0.94 }}
               type="button"
               onClick={goNext}
               aria-label={t("next")}
               className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-background text-foreground transition hover:border-eleven-emerald hover:text-eleven-emerald focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-eleven-emerald cursor-pointer"
             >
               <NextIcon className="h-5 w-5" aria-hidden="true" />
-            </button>
+            </motion.button>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

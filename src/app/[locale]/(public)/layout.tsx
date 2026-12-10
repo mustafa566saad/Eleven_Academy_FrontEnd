@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { BrandLogo } from "@/components/shared/brand-logo";
 import { PublicHeader } from "@/components/public/public-header";
+import { ScrollProgressBar } from "@/components/motion/scroll-progress-bar";
 
 export default async function PublicLayout({
   children,
@@ -14,6 +15,7 @@ export default async function PublicLayout({
 
   return (
     <div className="flex min-h-screen flex-col">
+      <ScrollProgressBar />
       <PublicHeader />
 
       <main className="flex-1">{children}</main>

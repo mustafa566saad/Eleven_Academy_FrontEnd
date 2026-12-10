@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { useAuth } from "@/lib/auth/auth-context";
@@ -26,7 +27,7 @@ export function PublicHeader() {
   const portalHref = getDefaultPortalPath(user);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-eleven-teal/60 bg-eleven-obsidian/95 text-eleven-alabaster backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-eleven-teal/60 bg-eleven-obsidian/90 text-eleven-alabaster backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
@@ -37,7 +38,7 @@ export function PublicHeader() {
 
         <nav
           aria-label="Primary"
-          className="hidden md:flex items-center gap-6 text-sm font-medium"
+          className="hidden md:flex items-center gap-1 text-sm font-medium"
         >
           {navLinks.map((item) => {
             const active =
@@ -50,12 +51,19 @@ export function PublicHeader() {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-eleven-mint rounded",
+                  "relative rounded-lg px-3.5 py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-eleven-mint",
                   active
                     ? "text-eleven-mint"
                     : "text-eleven-silver hover:text-white"
                 )}
               >
+                {active && (
+                  <motion.span
+                    layoutId="public-nav-pill"
+                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                    className="absolute inset-0 -z-10 rounded-lg border border-eleven-mint/30 bg-eleven-mint/10"
+                  />
+                )}
                 {item.label}
               </Link>
             );
@@ -64,21 +72,14 @@ export function PublicHeader() {
 
         <div className="hidden md:flex items-center gap-3">
           <LocaleSwitcher />
-          {isAuthenticated ? (
+          <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
             <Link
-              href={portalHref}
-              className="inline-flex h-10 items-center justify-center rounded-lg bg-eleven-mint px-4 text-sm font-bold text-eleven-obsidian transition hover:bg-eleven-mint/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-eleven-mint focus-visible:ring-offset-2 focus-visible:ring-offset-eleven-obsidian"
+              href={isAuthenticated ? portalHref : "/login"}
+              className="inline-flex h-10 items-center justify-center rounded-lg bg-eleven-mint px-4 text-sm font-bold text-eleven-obsidian shadow-[0_0_16px_rgba(0,254,162,0.22)] transition hover:bg-eleven-mint/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-eleven-mint focus-visible:ring-offset-2 focus-visible:ring-offset-eleven-obsidian"
             >
-              {tNav("studentPortal")}
+              {isAuthenticated ? tNav("studentPortal") : tNav("login")}
             </Link>
-          ) : (
-            <Link
-              href="/login"
-              className="inline-flex h-10 items-center justify-center rounded-lg bg-eleven-mint px-4 text-sm font-bold text-eleven-obsidian transition hover:bg-eleven-mint/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-eleven-mint focus-visible:ring-offset-2 focus-visible:ring-offset-eleven-obsidian"
-            >
-              {tNav("login")}
-            </Link>
-          )}
+          </motion.div>
         </div>
 
         {/* Mobile controls (44x44px minimum touch target) */}
@@ -100,53 +101,64 @@ export function PublicHeader() {
         </div>
       </div>
 
-      {/* Mobile navigation drawer */}
-      {mobileOpen && (
-        <div className="border-t border-eleven-teal/60 bg-eleven-obsidian px-4 pb-6 pt-3 md:hidden">
-          <nav aria-label="Mobile Primary" className="flex flex-col gap-1">
-            {navLinks.map((item) => {
-              const active =
-                item.href === "/"
-                  ? pathname === "/"
-                  : pathname === item.href ||
-                    pathname.startsWith(`${item.href}/`);
-              return (
+      {/* Animated Mobile navigation drawer */}
+      <AnimatePresence initial={false}>
+        {mobileOpen && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            className="overflow-hidden border-t border-eleven-teal/60 bg-eleven-obsidian md:hidden"
+          >
+            <nav
+              aria-label="Mobile Primary"
+              className="flex flex-col gap-1 px-4 pb-6 pt-3"
+            >
+              {navLinks.map((item) => {
+                const active =
+                  item.href === "/"
+                    ? pathname === "/"
+                    : pathname === item.href ||
+                      pathname.startsWith(`${item.href}/`);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileOpen(false)}
+                    className={cn(
+                      "flex h-11 items-center rounded-lg px-3 text-base font-medium transition-colors",
+                      active
+                        ? "bg-eleven-mint/15 text-eleven-mint"
+                        : "text-eleven-silver hover:bg-white/5 hover:text-white"
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+              <div className="mt-3 flex flex-col gap-2 border-t border-eleven-teal/50 pt-3">
                 <Link
-                  key={item.href}
-                  href={item.href}
+                  href={isAuthenticated ? portalHref : "/login"}
                   onClick={() => setMobileOpen(false)}
-                  className={cn(
-                    "flex h-11 items-center rounded-lg px-3 text-base font-medium transition-colors",
-                    active
-                      ? "bg-eleven-mint/15 text-eleven-mint"
-                      : "text-eleven-silver hover:bg-white/5 hover:text-white"
-                  )}
+                  className="flex h-11 items-center justify-center rounded-lg bg-eleven-mint px-4 text-sm font-bold text-eleven-obsidian"
                 >
-                  {item.label}
+                  {isAuthenticated ? tNav("studentPortal") : tNav("login")}
                 </Link>
-              );
-            })}
-            <div className="mt-3 pt-3 border-t border-eleven-teal/50 flex flex-col gap-2">
-              <Link
-                href={isAuthenticated ? portalHref : "/login"}
-                onClick={() => setMobileOpen(false)}
-                className="flex h-11 items-center justify-center rounded-lg bg-eleven-mint px-4 text-sm font-bold text-eleven-obsidian"
-              >
-                {isAuthenticated ? tNav("studentPortal") : tNav("login")}
-              </Link>
-              {!isAuthenticated && (
-                <Link
-                  href="/register"
-                  onClick={() => setMobileOpen(false)}
-                  className="flex h-11 items-center justify-center rounded-lg border border-eleven-teal px-4 text-sm font-semibold text-eleven-alabaster"
-                >
-                  {tNav("register")}
-                </Link>
-              )}
-            </div>
-          </nav>
-        </div>
-      )}
+                {!isAuthenticated && (
+                  <Link
+                    href="/register"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex h-11 items-center justify-center rounded-lg border border-eleven-teal px-4 text-sm font-semibold text-eleven-alabaster"
+                  >
+                    {tNav("register")}
+                  </Link>
+                )}
+              </div>
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { FaqItemDto } from "@/types/public";
@@ -15,7 +16,7 @@ export function FaqAccordion({ items }: FaqAccordionProps) {
   if (items.length === 0) return null;
 
   return (
-    <div className="mx-auto max-w-3xl divide-y divide-border rounded-2xl border border-border bg-card">
+    <div className="mx-auto max-w-3xl divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
       {items.map((item) => {
         const isOpen = openId === item.id;
         return (
@@ -29,17 +30,27 @@ export function FaqAccordion({ items }: FaqAccordionProps) {
               <span>{item.question}</span>
               <ChevronDown
                 className={cn(
-                  "h-5 w-5 shrink-0 text-muted-foreground transition-transform duration-200",
+                  "h-5 w-5 shrink-0 text-muted-foreground transition-transform duration-300",
                   isOpen && "rotate-180 text-eleven-emerald"
                 )}
                 aria-hidden="true"
               />
             </button>
-            {isOpen && (
-              <div className="px-6 pb-5 text-sm leading-relaxed text-muted-foreground">
-                {item.answer}
-              </div>
-            )}
+            <AnimatePresence initial={false}>
+              {isOpen && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                  className="overflow-hidden"
+                >
+                  <div className="px-6 pb-5 text-sm leading-relaxed text-muted-foreground">
+                    {item.answer}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         );
       })}

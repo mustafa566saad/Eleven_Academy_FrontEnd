@@ -106,3 +106,39 @@ body {
   background-color: var(--background);
   color: var(--foreground);
 }
+
+/* Eleven Academy Motion & Surface Utilities */
+.cyber-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(37, 71, 72, 0.28) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(37, 71, 72, 0.28) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 55%, transparent 100%);
+}
+
+@keyframes eleven-shimmer {
+  0% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-20deg);
+  }
+}
+
+.shimmer-sweep {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.42) 50%,
+    transparent 100%
+  );
+  width: 55%;
+  animation: eleven-shimmer 3.2s infinite ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer-sweep {
+    animation: none;
+    display: none;
+  }
+}

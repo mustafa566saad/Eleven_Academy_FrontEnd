@@ -4,6 +4,7 @@ import { Search, X } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { CourseCard } from "@/components/public/course-card";
+import { Reveal, StaggerGrid, StaggerItem } from "@/components/motion/reveal";
 import {
   getPublicCourses,
   getPublicInstructors,
@@ -62,12 +63,12 @@ export default async function CoursesPage({
   return (
     <div className="min-h-[70vh] bg-eleven-obsidian text-eleven-alabaster">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-        <div className="max-w-3xl text-start">
+        <Reveal className="max-w-3xl text-start">
           <h1 className="text-3xl font-extrabold text-white sm:text-4xl">
             {t("title")}
           </h1>
           <p className="mt-3 text-base text-eleven-silver">{t("subtitle")}</p>
-        </div>
+        </Reveal>
 
         {/* Filter & Search Bar (URL-synced SSR form) */}
         <form
@@ -135,16 +136,17 @@ export default async function CoursesPage({
         {/* Results Grid */}
         {coursesPage.items.length > 0 ? (
           <>
-            <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <StaggerGrid className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
               {coursesPage.items.map((course) => (
-                <CourseCard
-                  key={course.id}
-                  course={course}
-                  locale={appLocale}
-                  ctaLabel={tCommon("learnMore")}
-                />
+                <StaggerItem key={course.id} className="h-full">
+                  <CourseCard
+                    course={course}
+                    locale={appLocale}
+                    ctaLabel={tCommon("learnMore")}
+                  />
+                </StaggerItem>
               ))}
-            </div>
+            </StaggerGrid>
 
             {coursesPage.totalPages > 1 && (
               <nav

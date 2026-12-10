@@ -1,0 +1,121 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { ArrowLeft, ArrowRight, UserRound } from "lucide-react";
+import { Link } from "@/i18n/navigation";
+import { isRtlLocale, type AppLocale } from "@/i18n/routing";
+import { buildFileUrl } from "@/lib/api/client";
+import { getPublicInstructors } from "@/lib/api/endpoints/public";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({
+    locale,
+    namespace: "public.instructorsPage",
+  });
+  return {
+    title: t("title"),
+    description: t("subtitle"),
+  };
+}
+
+export default async function InstructorsPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  const appLocale = locale as AppLocale;
+  setRequestLocale(appLocale);
+
+  const [t, instructorsPage] = await Promise.all([
+    getTranslations("public.instructorsPage"),
+    getPublicInstructors(appLocale, 1, 50),
+  ]);
+
+  const rtl = isRtlLocale(appLocale);
+  const ArrowIcon = rtl ? ArrowLeft : ArrowRight;
+
+  return (
+    <div className="min-h-[70vh] bg-eleven-obsidian text-eleven-alabaster">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+        <div className="max-w-3xl text-start">
+          <h1 className="text-3xl font-extrabold text-white sm:text-4xl">
+            {t("title")}
+          </h1>
+          <p className="mt-3 text-base text-eleven-silver">{t("subtitle")}</p>
+        </div>
+
+        {instructorsPage.items.length > 0 ? (
+          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {instructorsPage.items.map((inst) => {
+              const photo = buildFileUrl(inst.photoUrl);
+              return (
+                <article
+                  key={inst.id}
+                  className="flex flex-col rounded-xl border border-eleven-teal/70 bg-[#11181d] p-6 text-start"
+                >
+                  <div className="flex items-center gap-4">
+                    {photo ? (
+                      <Image
+                        src={photo}
+                        alt={inst.name ?? "Eleven Academy Mentor"}
+                        width={64}
+                        height={64}
+                        className="h-16 w-16 shrink-0 rounded-full object-cover border border-eleven-teal"
+                      />
+                    ) : (
+                      <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-eleven-teal bg-eleven-obsidian text-eleven-mint">
+                        <UserRound className="h-7 w-7" aria-hidden="true" />
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <h2 className="truncate text-lg font-bold text-white">
+                        {inst.name}
+                      </h2>
+                      {inst.specialization && (
+                        <p className="mt-0.5 text-sm font-medium text-eleven-mint">
+                          {inst.specialization}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {inst.bio && (
+                    <p className="mt-4 flex-1 text-sm leading-relaxed text-eleven-silver">
+                      {inst.bio}
+                    </p>
+                  )}
+
+                  <div className="mt-5 border-t border-eleven-teal/40 pt-4">
+                    <Link
+                      href={`/courses?instructorId=${inst.id}`}
+                      className="inline-flex items-center gap-2 text-sm font-semibold text-eleven-mint hover:text-white"
+                    >
+                      <span>{t("viewCourses")}</span>
+                      <ArrowIcon
+                        className="h-4 w-4 shrink-0"
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="mt-12 rounded-2xl border border-eleven-teal/60 bg-[#11181d] p-10 text-center">
+            <h2 className="text-lg font-bold text-white">{t("emptyTitle")}</h2>
+            <p className="mx-auto mt-2 max-w-md text-sm text-eleven-silver">
+              {t("emptyDesc")}
+            </p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

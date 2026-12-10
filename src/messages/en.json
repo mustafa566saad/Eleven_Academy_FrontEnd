@@ -17,7 +17,9 @@
     "studentPortal": "Student Portal",
     "instructorPortal": "Instructor Portal",
     "adminDashboard": "Admin Dashboard",
-    "switchLanguage": "العربية"
+    "switchLanguage": "العربية",
+    "openMenu": "Open navigation",
+    "closeMenu": "Close navigation"
   },
   "common": {
     "loading": "Loading...",
@@ -27,25 +29,141 @@
     "cancel": "Cancel",
     "delete": "Delete",
     "edit": "Edit",
-    "search": "Search...",
-    "noResults": "No results found",
+    "search": "Search courses or tracks...",
+    "clearFilter": "Clear filter",
+    "noResults": "No matching results found",
     "currency": "EGP",
-    "backHome": "Back to Home"
+    "backHome": "Back to Home",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {page} of {total}",
+    "viewAll": "View all",
+    "learnMore": "View details"
   },
   "auth": {
     "loginTitle": "Sign In",
     "loginSubtitle": "Access your Eleven Academy campus portal",
     "registerTitle": "Create Student Account",
+    "registerSubtitle": "Register your account to join Gleem Campus tracks and cohorts",
+    "confirmEmailTitle": "Confirm Your Email",
+    "confirmEmailChecking": "Verifying your confirmation link...",
+    "confirmEmailSuccess": "Your email address is confirmed. You can sign in now.",
+    "confirmEmailMissing": "This confirmation link is incomplete or expired. Request a fresh link below.",
+    "resendConfirmationTitle": "Resend confirmation link",
+    "resendConfirmationButton": "Send confirmation link",
+    "resendConfirmationSent": "If an account exists for that email, a new confirmation link has been sent.",
+    "forgotPasswordTitle": "Reset Your Password",
+    "forgotPasswordSubtitle": "Enter your account email and we will send password reset instructions.",
+    "forgotPasswordButton": "Send reset link",
+    "forgotPasswordSent": "Password reset instructions have been sent to your email address.",
+    "resetPasswordTitle": "Set a New Password",
+    "resetPasswordSubtitle": "Choose a strong new password for your Eleven Academy account.",
+    "resetPasswordButton": "Save new password",
+    "resetPasswordSuccess": "Your password has been updated. You can now sign in.",
     "email": "Email address",
     "password": "Password",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm new password",
     "firstName": "First name",
     "lastName": "Last name",
-    "phone": "Phone number",
+    "phone": "Phone number (optional)",
     "forgotPassword": "Forgot password?",
     "noAccount": "Don't have an account?",
     "hasAccount": "Already have an account?",
-    "submitLogin": "Sign In",
-    "submitRegister": "Create Account"
+    "backToLogin": "Back to sign in",
+    "submitLogin": "Sign In to Portal",
+    "submitRegister": "Create Account",
+    "passwordMismatch": "Passwords do not match"
+  },
+  "public": {
+    "hero": {
+      "badge": "Gleem Campus, Alexandria • Jan 2027 Cohorts",
+      "title": "Don't Just Code.. Level Up to Software Engineering & Robotics.",
+      "subtitle": "In-person small studio cohorts (5–10 learners) led by vetted mentors turning kids, teens, and adults into real builders.",
+      "primaryCta": "Explore Courses",
+      "secondaryCta": "Student Portal",
+      "statCohort": "5–10 learners per studio",
+      "statRatio": "Dedicated mentor per group",
+      "statModel": "1,000 EGP / month"
+    },
+    "tracks": {
+      "heading": "Eleven Academy Faculties",
+      "subheading": "Four modular tracks engineered to take builders from fundamentals to live Demo Day capstones.",
+      "codeTitle": "Eleven Code",
+      "codeDesc": "AI-Native programming and software engineering from Scratch and Python to full-stack web applications.",
+      "codeTiers": "Juniors (6–11) • Teens (12–17) • Pro Studio (18+)",
+      "roboticsTitle": "Eleven Robotics & AI",
+      "roboticsDesc": "Hands-on autonomous robotics with LEGO SPIKE, micro:bit, Arduino, and applied AI labs.",
+      "roboticsTiers": "Robot Builders (8–13) • AI Detectives (11–16)",
+      "designTitle": "Eleven Design & Media",
+      "designDesc": "UI/UX design, visual identity, filmmaking, and creator production in our Gleem studio.",
+      "designTiers": "UI/UX Track • Creator & Media Bootcamps",
+      "foundersTitle": "Eleven Founders",
+      "foundersDesc": "Product management, entrepreneurship, and live MVP pitching in front of mentors and parents.",
+      "foundersTiers": "Mini Founders (13–17) • Startup Incubator (18+)"
+    },
+    "featuredCourses": {
+      "heading": "Available Courses",
+      "subheading": "Browse published in-person programs open for enrollment at Gleem Campus.",
+      "emptyTitle": "New cohorts are opening soon",
+      "emptyDesc": "Create your portal account or visit Gleem Campus to reserve a seat in our upcoming free bootcamps.",
+      "viewCatalog": "Browse all courses"
+    },
+    "gallery": {
+      "heading": "Inside Gleem Campus",
+      "subheading": "Real moments from our robotics labs, coding studios, and live Demo Days."
+    },
+    "testimonials": {
+      "heading": "Voices from Our Community",
+      "subheading": "Verified feedback from parents, students, and builders at Eleven Academy.",
+      "previous": "Previous testimonial",
+      "next": "Next testimonial",
+      "pause": "Pause automatic rotation",
+      "play": "Resume automatic rotation",
+      "slideStatus": "Testimonial {current} of {total}"
+    },
+    "faq": {
+      "heading": "Frequently Asked Questions",
+      "subheading": "Clear answers on enrollment, campus structure, and monthly installments."
+    },
+    "cta": {
+      "heading": "Ready to Level Up to Eleven?",
+      "subheading": "Book a Gleem Campus tour or create your portal account to enroll in the next cohort.",
+      "primary": "Create Student Account",
+      "secondary": "View Packages & Pricing"
+    },
+    "coursesPage": {
+      "title": "Courses & Studio Programs",
+      "subtitle": "Structured in-person tracks designed for measurable progression across every age tier.",
+      "searchPlaceholder": "Search by course title or track...",
+      "allInstructors": "All mentors",
+      "filterButton": "Search",
+      "emptyTitle": "No courses matched your search",
+      "emptyDesc": "Try a different keyword or clear filters to browse all published programs.",
+      "backToCourses": "Back to all courses",
+      "whatYouLearn": "What You Will Build & Master",
+      "courseInstructors": "Assigned Mentors",
+      "primaryInstructor": "Lead Mentor",
+      "enrollCta": "Enroll via Student Portal",
+      "pricingCta": "View Packages & Discounts"
+    },
+    "instructorsPage": {
+      "title": "Mentors & Instructors",
+      "subtitle": "Vetted software engineers, robotics specialists, and track leads guiding every hands-on studio.",
+      "emptyTitle": "Mentor directory is being updated",
+      "emptyDesc": "Published mentor profiles will appear here as cohorts launch.",
+      "viewCourses": "View assigned courses"
+    },
+    "packagesPage": {
+      "title": "Packages & Pricing",
+      "subtitle": "Flexible year-round monthly model with zero upfront registration fee (4 in-person 2-hour sessions/month, printed workbook, and full Eleven Portal access).",
+      "perMonth": "/ month",
+      "freeLabel": "100% Free",
+      "noRegistrationFee": "Registration fee: 0 EGP • Free campus tour & hands-on placement session",
+      "discountsHeading": "Active Discounts & Offers",
+      "enrollmentStepsHeading": "Enrollment Flow: First Inquiry to First Session",
+      "startEnrollment": "Start Enrollment"
+    }
   },
   "portal": {
     "student": {
@@ -78,12 +196,5 @@
       "announcements": "Announcements",
       "auditLogs": "Audit Logs"
     }
-  },
-  "hero": {
-    "badge": "Gleem Campus, Alexandria • Jan 2027 Cohorts",
-    "title": "Don't Just Code.. Level Up to Software Engineering & Robotics.",
-    "subtitle": "In-person mentor-led studios turning learners from kids to professionals into real builders.",
-    "primaryCta": "Explore Courses",
-    "secondaryCta": "Student Portal"
   }
 }

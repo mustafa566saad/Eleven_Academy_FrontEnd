@@ -1,0 +1,152 @@
+"use client";
+
+import { useState } from "react";
+import { useTranslations } from "next-intl";
+import { Menu, X } from "lucide-react";
+import { Link, usePathname } from "@/i18n/navigation";
+import { useAuth } from "@/lib/auth/auth-context";
+import { getDefaultPortalPath } from "@/lib/auth/rbac";
+import { BrandLogo } from "@/components/shared/brand-logo";
+import { LocaleSwitcher } from "@/components/shared/locale-switcher";
+import { cn } from "@/lib/utils";
+
+export function PublicHeader() {
+  const tNav = useTranslations("nav");
+  const pathname = usePathname();
+  const { user, isAuthenticated } = useAuth();
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const navLinks = [
+    { href: "/", label: tNav("home") },
+    { href: "/courses", label: tNav("courses") },
+    { href: "/packages", label: tNav("packages") },
+    { href: "/instructors", label: tNav("instructors") },
+  ];
+
+  const portalHref = getDefaultPortalPath(user);
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-eleven-teal/60 bg-eleven-obsidian/95 text-eleven-alabaster backdrop-blur">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <Link
+          href="/"
+          className="flex items-center gap-3 shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-eleven-mint"
+        >
+          <BrandLogo variant="lockup-dark" className="h-10 w-auto" priority />
+        </Link>
+
+        <nav
+          aria-label="Primary"
+          className="hidden md:flex items-center gap-6 text-sm font-medium"
+        >
+          {navLinks.map((item) => {
+            const active =
+              item.href === "/"
+                ? pathname === "/"
+                : pathname === item.href ||
+                  pathname.startsWith(`${item.href}/`);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-eleven-mint rounded",
+                  active
+                    ? "text-eleven-mint"
+                    : "text-eleven-silver hover:text-white"
+                )}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="hidden md:flex items-center gap-3">
+          <LocaleSwitcher />
+          {isAuthenticated ? (
+            <Link
+              href={portalHref}
+              className="inline-flex h-10 items-center justify-center rounded-lg bg-eleven-mint px-4 text-sm font-bold text-eleven-obsidian transition hover:bg-eleven-mint/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-eleven-mint focus-visible:ring-offset-2 focus-visible:ring-offset-eleven-obsidian"
+            >
+              {tNav("studentPortal")}
+            </Link>
+          ) : (
+            <Link
+              href="/login"
+              className="inline-flex h-10 items-center justify-center rounded-lg bg-eleven-mint px-4 text-sm font-bold text-eleven-obsidian transition hover:bg-eleven-mint/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-eleven-mint focus-visible:ring-offset-2 focus-visible:ring-offset-eleven-obsidian"
+            >
+              {tNav("login")}
+            </Link>
+          )}
+        </div>
+
+        {/* Mobile controls (44x44px minimum touch target) */}
+        <div className="flex items-center gap-2 md:hidden">
+          <LocaleSwitcher className="h-11 px-3" />
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-expanded={mobileOpen}
+            aria-label={mobileOpen ? tNav("closeMenu") : tNav("openMenu")}
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-eleven-teal/70 text-eleven-alabaster transition hover:border-eleven-mint hover:text-eleven-mint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-eleven-mint cursor-pointer"
+          >
+            {mobileOpen ? (
+              <X className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile navigation drawer */}
+      {mobileOpen && (
+        <div className="border-t border-eleven-teal/60 bg-eleven-obsidian px-4 pb-6 pt-3 md:hidden">
+          <nav aria-label="Mobile Primary" className="flex flex-col gap-1">
+            {navLinks.map((item) => {
+              const active =
+                item.href === "/"
+                  ? pathname === "/"
+                  : pathname === item.href ||
+                    pathname.startsWith(`${item.href}/`);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className={cn(
+                    "flex h-11 items-center rounded-lg px-3 text-base font-medium transition-colors",
+                    active
+                      ? "bg-eleven-mint/15 text-eleven-mint"
+                      : "text-eleven-silver hover:bg-white/5 hover:text-white"
+                  )}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+            <div className="mt-3 pt-3 border-t border-eleven-teal/50 flex flex-col gap-2">
+              <Link
+                href={isAuthenticated ? portalHref : "/login"}
+                onClick={() => setMobileOpen(false)}
+                className="flex h-11 items-center justify-center rounded-lg bg-eleven-mint px-4 text-sm font-bold text-eleven-obsidian"
+              >
+                {isAuthenticated ? tNav("studentPortal") : tNav("login")}
+              </Link>
+              {!isAuthenticated && (
+                <Link
+                  href="/register"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex h-11 items-center justify-center rounded-lg border border-eleven-teal px-4 text-sm font-semibold text-eleven-alabaster"
+                >
+                  {tNav("register")}
+                </Link>
+              )}
+            </div>
+          </nav>
+        </div>
+      )}
+    </header>
+  );
+}

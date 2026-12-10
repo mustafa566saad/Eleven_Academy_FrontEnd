@@ -20,6 +20,7 @@ import {
 } from "@/lib/api/endpoints/admin";
 import { buildFileUrl } from "@/lib/api/client";
 import { isApiRequestError } from "@/lib/api/errors";
+import { validateImageUpload } from "@/lib/validation/files";
 import { Button } from "@/components/ui/button";
 
 export default function AdminCmsPage() {
@@ -406,7 +407,15 @@ export default function AdminCmsPage() {
               className="sr-only"
               onChange={(e) => {
                 const f = e.target.files?.[0];
-                if (f) uploadGalleryMutation.mutate(f);
+                if (f) {
+                  const err = validateImageUpload(f, true);
+                  if (err) {
+                    setErrorBanner(err);
+                  } else {
+                    setErrorBanner(null);
+                    uploadGalleryMutation.mutate(f);
+                  }
+                }
                 e.target.value = "";
               }}
             />

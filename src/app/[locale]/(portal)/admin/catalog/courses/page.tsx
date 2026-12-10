@@ -13,6 +13,7 @@ import {
   uploadCourseThumbnail,
 } from "@/lib/api/endpoints/admin";
 import { isApiRequestError } from "@/lib/api/errors";
+import { validateImageUpload } from "@/lib/validation/files";
 import { PERMISSIONS } from "@/lib/auth/rbac";
 import { PermissionGate } from "@/components/shared/permission-gate";
 import { Button } from "@/components/ui/button";
@@ -261,7 +262,15 @@ export default function AdminCoursesPage() {
                             className="sr-only"
                             onChange={(e) => {
                               const f = e.target.files?.[0];
-                              if (f) thumbMutation.mutate({ id: c.id, file: f });
+                              if (f) {
+                                const err = validateImageUpload(f);
+                                if (err) {
+                                  setErrorBanner(err);
+                                } else {
+                                  setErrorBanner(null);
+                                  thumbMutation.mutate({ id: c.id, file: f });
+                                }
+                              }
                               e.target.value = "";
                             }}
                           />

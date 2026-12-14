@@ -14,6 +14,8 @@ export type BrandLogoVariant =
   | "wordmark-dark"
   | "mark-color"
   | "mark-vector"
+  | "hero-mark"
+  | "hero-lockup"
   | "banner";
 
 const LOGO_ASSETS: Record<
@@ -37,6 +39,18 @@ const LOGO_ASSETS: Record<
     width: 80,
     height: 80,
     alt: "Eleven Academy Cyber-Quills Emblem",
+  },
+  "hero-mark": {
+    src: "/logos/Logo vl4 transperant.png",
+    width: 300,
+    height: 304,
+    alt: "Eleven Academy Cyber-Quills Emblem",
+  },
+  "hero-lockup": {
+    src: "/logos/Logo with Name version.png",
+    width: 320,
+    height: 360,
+    alt: "Eleven Academy — أكاديمية إليفن",
   },
   "mark-vector": {
     src: "/logos/Vector logo version transparent.png",

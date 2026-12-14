@@ -1,31 +1,43 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useTranslations } from "next-intl";
+import { Eye, EyeOff, Loader2, Lock, Mail, Phone, User } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { useAuth } from "@/lib/auth/auth-context";
 import { getDefaultPortalPath } from "@/lib/auth/rbac";
 import { applyValidationErrorsToForm } from "@/lib/api/errors";
 import { Button } from "@/components/ui/button";
 
-const registerSchema = z.object({
-  firstName: z.string().min(2),
-  lastName: z.string().min(2),
-  email: z.string().email(),
-  phone: z.string().optional(),
-  password: z.string().min(8),
-});
-
-type RegisterFormValues = z.infer<typeof registerSchema>;
+type RegisterFormValues = {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone?: string;
+  password: string;
+};
 
 export default function RegisterPage() {
   const t = useTranslations("auth");
   const { register: registerAccount } = useAuth();
   const router = useRouter();
   const [serverError, setServerError] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
+
+  const registerSchema = useMemo(
+    () =>
+      z.object({
+        firstName: z.string().trim().min(2, t("validation.firstNameMin")),
+        lastName: z.string().trim().min(2, t("validation.lastNameMin")),
+        email: z.string().email(t("validation.emailInvalid")),
+        phone: z.string().optional(),
+        password: z.string().min(8, t("validation.passwordMinRegister")),
+      }),
+    [t],
+  );
 
   const {
     register,
@@ -62,9 +74,34 @@ export default function RegisterPage() {
 
   return (
     <div className="text-start">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-white">{t("registerTitle")}</h1>
-        <p className="mt-1 text-sm text-eleven-silver">
+      {/* Mode Switcher */}
+      <div
+        role="tablist"
+        aria-label={t("registerTitle")}
+        className="mb-8 grid grid-cols-2 rounded-xl border border-eleven-teal/55 bg-[#11181d] p-1"
+      >
+        <Link
+          href="/login"
+          role="tab"
+          aria-selected="false"
+          className="rounded-lg px-3 py-2 text-center text-sm font-medium text-eleven-silver transition hover:text-white"
+        >
+          {t("tabLogin")}
+        </Link>
+        <span
+          role="tab"
+          aria-selected="true"
+          className="rounded-lg bg-eleven-mint px-3 py-2 text-center text-sm font-bold text-eleven-obsidian"
+        >
+          {t("tabRegister")}
+        </span>
+      </div>
+
+      <div className="mb-7">
+        <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+          {t("registerTitle")}
+        </h1>
+        <p className="mt-2 text-sm leading-relaxed text-eleven-silver">
           {t("registerSubtitle")}
         </p>
       </div>
@@ -72,7 +109,7 @@ export default function RegisterPage() {
       {serverError && (
         <div
           role="alert"
-          className="mb-4 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200"
+          className="mb-5 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200"
         >
           {serverError}
         </div>
@@ -83,19 +120,26 @@ export default function RegisterPage() {
           <div>
             <label
               htmlFor="firstName"
-              className="mb-1.5 block text-sm font-medium text-eleven-alabaster"
+              className="mb-2 block text-sm font-medium text-eleven-alabaster"
             >
               {t("firstName")}
             </label>
-            <input
-              id="firstName"
-              type="text"
-              autoComplete="given-name"
-              {...register("firstName")}
-              className="h-11 w-full rounded-lg border border-eleven-teal bg-eleven-obsidian px-3.5 text-sm text-white focus:border-eleven-mint focus:outline-none focus:ring-1 focus:ring-eleven-mint"
-            />
+            <div className="relative">
+              <User
+                className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-eleven-silver/70"
+                aria-hidden="true"
+              />
+              <input
+                id="firstName"
+                type="text"
+                autoComplete="given-name"
+                placeholder={t("firstNamePlaceholder")}
+                {...register("firstName")}
+                className="h-12 w-full rounded-xl border border-eleven-teal/70 bg-[#11181d] pe-3.5 ps-10 text-sm text-white placeholder:text-eleven-silver/45 transition focus:border-eleven-mint focus:outline-none focus:ring-1 focus:ring-eleven-mint"
+              />
+            </div>
             {errors.firstName && (
-              <p className="mt-1 text-xs text-red-400">
+              <p className="mt-1.5 text-xs text-red-400">
                 {errors.firstName.message}
               </p>
             )}
@@ -104,7 +148,7 @@ export default function RegisterPage() {
           <div>
             <label
               htmlFor="lastName"
-              className="mb-1.5 block text-sm font-medium text-eleven-alabaster"
+              className="mb-2 block text-sm font-medium text-eleven-alabaster"
             >
               {t("lastName")}
             </label>
@@ -112,11 +156,12 @@ export default function RegisterPage() {
               id="lastName"
               type="text"
               autoComplete="family-name"
+              placeholder={t("lastNamePlaceholder")}
               {...register("lastName")}
-              className="h-11 w-full rounded-lg border border-eleven-teal bg-eleven-obsidian px-3.5 text-sm text-white focus:border-eleven-mint focus:outline-none focus:ring-1 focus:ring-eleven-mint"
+              className="h-12 w-full rounded-xl border border-eleven-teal/70 bg-[#11181d] px-4 text-sm text-white placeholder:text-eleven-silver/45 transition focus:border-eleven-mint focus:outline-none focus:ring-1 focus:ring-eleven-mint"
             />
             {errors.lastName && (
-              <p className="mt-1 text-xs text-red-400">
+              <p className="mt-1.5 text-xs text-red-400">
                 {errors.lastName.message}
               </p>
             )}
@@ -126,59 +171,103 @@ export default function RegisterPage() {
         <div>
           <label
             htmlFor="email"
-            className="mb-1.5 block text-sm font-medium text-eleven-alabaster"
+            className="mb-2 block text-sm font-medium text-eleven-alabaster"
           >
             {t("email")}
           </label>
-          <input
-            id="email"
-            type="email"
-            autoComplete="email"
-            {...register("email")}
-            className="h-11 w-full rounded-lg border border-eleven-teal bg-eleven-obsidian px-3.5 text-sm text-white focus:border-eleven-mint focus:outline-none focus:ring-1 focus:ring-eleven-mint"
-          />
+          <div className="relative">
+            <Mail
+              className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-eleven-silver/70"
+              aria-hidden="true"
+            />
+            <input
+              id="email"
+              type="email"
+              dir="ltr"
+              autoComplete="email"
+              placeholder={t("emailPlaceholder")}
+              {...register("email")}
+              className="h-12 w-full rounded-xl border border-eleven-teal/70 bg-[#11181d] pe-4 ps-10 text-sm text-white placeholder:text-eleven-silver/45 transition focus:border-eleven-mint focus:outline-none focus:ring-1 focus:ring-eleven-mint"
+            />
+          </div>
           {errors.email && (
-            <p className="mt-1 text-xs text-red-400">{errors.email.message}</p>
+            <p className="mt-1.5 text-xs text-red-400">
+              {errors.email.message}
+            </p>
           )}
         </div>
 
         <div>
           <label
             htmlFor="phone"
-            className="mb-1.5 block text-sm font-medium text-eleven-alabaster"
+            className="mb-2 block text-sm font-medium text-eleven-alabaster"
           >
             {t("phone")}
           </label>
-          <input
-            id="phone"
-            type="tel"
-            dir="ltr"
-            autoComplete="tel"
-            {...register("phone")}
-            className="h-11 w-full rounded-lg border border-eleven-teal bg-eleven-obsidian px-3.5 text-sm text-white focus:border-eleven-mint focus:outline-none focus:ring-1 focus:ring-eleven-mint"
-          />
+          <div className="relative">
+            <Phone
+              className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-eleven-silver/70"
+              aria-hidden="true"
+            />
+            <input
+              id="phone"
+              type="tel"
+              dir="ltr"
+              autoComplete="tel"
+              placeholder={t("phonePlaceholder")}
+              {...register("phone")}
+              className="h-12 w-full rounded-xl border border-eleven-teal/70 bg-[#11181d] pe-4 ps-10 text-sm text-white placeholder:text-eleven-silver/45 transition focus:border-eleven-mint focus:outline-none focus:ring-1 focus:ring-eleven-mint"
+            />
+          </div>
           {errors.phone && (
-            <p className="mt-1 text-xs text-red-400">{errors.phone.message}</p>
+            <p className="mt-1.5 text-xs text-red-400">
+              {errors.phone.message}
+            </p>
           )}
         </div>
 
         <div>
           <label
             htmlFor="password"
-            className="mb-1.5 block text-sm font-medium text-eleven-alabaster"
+            className="mb-2 block text-sm font-medium text-eleven-alabaster"
           >
             {t("password")}
           </label>
-          <input
-            id="password"
-            type="password"
-            autoComplete="new-password"
-            {...register("password")}
-            className="h-11 w-full rounded-lg border border-eleven-teal bg-eleven-obsidian px-3.5 text-sm text-white focus:border-eleven-mint focus:outline-none focus:ring-1 focus:ring-eleven-mint"
-          />
-          {errors.password && (
-            <p className="mt-1 text-xs text-red-400">
+          <div className="relative">
+            <Lock
+              className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-eleven-silver/70"
+              aria-hidden="true"
+            />
+            <input
+              id="password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="new-password"
+              placeholder={t("passwordPlaceholder")}
+              {...register("password")}
+              className="h-12 w-full rounded-xl border border-eleven-teal/70 bg-[#11181d] pe-11 ps-10 text-sm text-white placeholder:text-eleven-silver/45 transition focus:border-eleven-mint focus:outline-none focus:ring-1 focus:ring-eleven-mint"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={
+                showPassword ? t("hidePassword") : t("showPassword")
+              }
+              className="absolute end-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-eleven-silver/75 transition hover:text-eleven-mint focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-eleven-mint"
+            >
+              {showPassword ? (
+                <EyeOff className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Eye className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+          </div>
+          {errors.password ? (
+            <p className="mt-1.5 text-xs text-red-400">
               {errors.password.message}
+            </p>
+          ) : (
+            <p className="mt-1.5 text-xs text-eleven-silver/75">
+              {t("passwordHint")}
             </p>
           )}
         </div>
@@ -188,13 +277,17 @@ export default function RegisterPage() {
           variant="mint"
           size="lg"
           disabled={isSubmitting}
-          className="w-full"
+          className="mt-2 h-12 w-full rounded-xl text-base font-bold"
         >
-          {isSubmitting ? "..." : t("submitRegister")}
+          {isSubmitting ? (
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+          ) : (
+            t("submitRegister")
+          )}
         </Button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-eleven-silver">
+      <p className="mt-7 border-t border-eleven-teal/25 pt-6 text-center text-sm text-eleven-silver">
         {t("hasAccount")}{" "}
         <Link
           href="/login"

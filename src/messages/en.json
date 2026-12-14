@@ -87,11 +87,40 @@
     "backToLogin": "Back to sign in",
     "submitLogin": "Sign In to Portal",
     "submitRegister": "Create Account",
-    "passwordMismatch": "Passwords do not match"
+    "passwordMismatch": "Passwords do not match",
+    "backToHome": "Back to Home",
+    "tabLogin": "Sign In",
+    "tabRegister": "Create Account",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "emailPlaceholder": "name@example.com",
+    "passwordPlaceholder": "••••••••",
+    "firstNamePlaceholder": "e.g. Omar",
+    "lastNamePlaceholder": "e.g. Hassan",
+    "phonePlaceholder": "+20 100 000 0000",
+    "passwordHint": "Use at least 8 characters to protect your account",
+    "validation": {
+      "emailInvalid": "Please enter a valid email address",
+      "passwordMinLogin": "Password must be at least 6 characters",
+      "passwordMinRegister": "Password must be at least 8 characters",
+      "firstNameMin": "First name must be at least 2 characters",
+      "lastNameMin": "Last name must be at least 2 characters"
+    },
+    "showcase": {
+      "campus": "Gleem Campus, Alexandria",
+      "headline": "Your Eleven Academy Learning & Studio Portal",
+      "description": "Track your in-person studio schedule, mentor rubric feedback, weekly projects, and installment status in one workspace.",
+      "point1Title": "Small Studio Cohorts (5–10 learners)",
+      "point1Desc": "Direct hands-on guidance from a dedicated mentor every session.",
+      "point2Title": "Structured Materials & Rubrics",
+      "point2Desc": "Access session recordings, assignments, and transparent grading.",
+      "point3Title": "Attendance & Payment Clarity",
+      "point3Desc": "View attendance logs, installment schedules, and receipts anytime."
+    }
   },
   "public": {
     "hero": {
-      "badge": "Gleem Campus, Alexandria • Jan 2027 Cohorts",
+      "badge": "Gleem Campus, Alexandria",
       "title": "Don't Just Code.. Level Up to Software Engineering & Robotics.",
       "subtitle": "In-person small studio cohorts (5–10 learners) led by vetted mentors turning kids, teens, and adults into real builders.",
       "primaryCta": "Explore Courses",

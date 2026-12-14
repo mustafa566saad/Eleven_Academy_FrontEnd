@@ -29,6 +29,7 @@ import {
 } from "@/lib/api/endpoints/instructor";
 import { isApiRequestError } from "@/lib/api/errors";
 import { formatCairoDateTime } from "@/lib/format/datetime";
+import { validateDocumentUpload } from "@/lib/validation/files";
 import { useFileDownload } from "@/hooks/use-file-download";
 import { LatePolicy, SubmissionStatus } from "@/types/enums";
 import type { AssignmentSummaryDto } from "@/types/instructor";
@@ -555,10 +556,16 @@ export default function InstructorAssignmentsPage() {
                       onChange={(e) => {
                         const f = e.target.files?.[0];
                         if (f) {
-                          attachMutation.mutate({
-                            id: selectedAssignmentId,
-                            file: f,
-                          });
+                          const err = validateDocumentUpload(f);
+                          if (err) {
+                            setErrorBanner(err);
+                          } else {
+                            setErrorBanner(null);
+                            attachMutation.mutate({
+                              id: selectedAssignmentId,
+                              file: f,
+                            });
+                          }
                         }
                         e.target.value = "";
                       }}

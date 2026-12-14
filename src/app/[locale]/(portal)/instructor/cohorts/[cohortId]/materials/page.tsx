@@ -24,6 +24,7 @@ import {
 } from "@/lib/api/endpoints/instructor";
 import { isApiRequestError } from "@/lib/api/errors";
 import { formatCairoDateTime } from "@/lib/format/datetime";
+import { validateDocumentUpload } from "@/lib/validation/files";
 import { useFileDownload } from "@/hooks/use-file-download";
 import { MaterialType } from "@/types/enums";
 import type { MaterialDto } from "@/types/instructor";
@@ -41,12 +42,13 @@ export default function InstructorMaterialsPage() {
   const tCommon = useTranslations("common");
   const locale = useLocale();
   const queryClient = useQueryClient();
-  const { downloadFile, downloadingUrl } = useFileDownload();
-
   const [page, setPage] = useState(1);
   const [showUpload, setShowUpload] = useState(false);
   const [editing, setEditing] = useState<MaterialDto | null>(null);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
+  const { downloadFile, downloadingUrl } = useFileDownload((err) => {
+    setErrorBanner(isApiRequestError(err) ? err.message : tCommon("error"));
+  });
 
   // Upload form state
   const [title, setTitle] = useState("");
@@ -254,7 +256,20 @@ export default function InstructorMaterialsPage() {
               id="mat-file"
               type="file"
               required
-              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+              onChange={(e) => {
+                const f = e.target.files?.[0] ?? null;
+                if (f) {
+                  const err = validateDocumentUpload(f);
+                  if (err) {
+                    setErrorBanner(err);
+                    setFile(null);
+                    e.target.value = "";
+                    return;
+                  }
+                  setErrorBanner(null);
+                }
+                setFile(f);
+              }}
               className="block w-full text-sm text-muted-foreground file:me-3 file:rounded-lg file:border-0 file:bg-eleven-emerald file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-eleven-emerald/90"
             />
           </div>

@@ -41,10 +41,17 @@ export default function LoginPage() {
     try {
       const res = await login(values);
       const redirectTo = searchParams.get("redirect");
-      if (redirectTo && redirectTo.startsWith("/")) {
+      if (
+        redirectTo &&
+        redirectTo.startsWith("/") &&
+        !redirectTo.startsWith("//") &&
+        !redirectTo.includes("\\")
+      ) {
         const stripped = redirectTo.replace(/^\/(ar|en)(?=\/|$)/, "") || "/";
-        router.replace(stripped);
-        return;
+        if (stripped.startsWith("/") && !stripped.startsWith("//")) {
+          router.replace(stripped);
+          return;
+        }
       }
       router.replace(getDefaultPortalPath(res.user));
     } catch (err) {

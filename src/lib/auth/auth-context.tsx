@@ -6,9 +6,11 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useLocale } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import {
@@ -50,18 +52,41 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const locale = useLocale() as "ar" | "en";
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [user, setUser] = useState<UserDto | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const prevLocaleRef = useRef<"ar" | "en">(locale);
+
+  // Sync apiClient locale synchronously before child queries mount
+  setApiClientLocale(locale);
 
   useEffect(() => {
     setApiClientLocale(locale);
-  }, [locale]);
+    if (prevLocaleRef.current !== locale) {
+      prevLocaleRef.current = locale;
+      void queryClient.invalidateQueries();
+    }
+  }, [locale, queryClient]);
 
   useEffect(() => {
     setSessionExpiredHandler(() => {
+      queryClient.clear();
       setUser(null);
       router.replace("/login");
     });
+
+    function handleStorageSync(event: StorageEvent) {
+      if (
+        (event.key === "eleven_refresh_token" && !event.newValue) ||
+        event.key === null
+      ) {
+        tokenStore.clearSession();
+        queryClient.clear();
+        setUser(null);
+        router.replace("/login");
+      }
+    }
+    window.addEventListener("storage", handleStorageSync);
 
     let active = true;
     async function hydrateSession() {
@@ -69,6 +94,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const hasRefresh = Boolean(tokenStore.getRefreshToken());
 
       if (!hasRefresh) {
+        tokenStore.clearSession();
         if (active) {
           setUser(null);
           setIsLoading(false);
@@ -92,28 +118,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
       setSessionExpiredHandler(null);
+      window.removeEventListener("storage", handleStorageSync);
     };
-  }, [router]);
+  }, [router, queryClient]);
 
-  const login = useCallback(async (payload: LoginRequest) => {
-    const res = await apiClient.post<AuthResponseDto>("/Auth/login", payload, {
-      skipAuth: true,
-    });
-    tokenStore.setSession(res);
-    setUser(res.user);
-    return res;
-  }, []);
+  const login = useCallback(
+    async (payload: LoginRequest) => {
+      const res = await apiClient.post<AuthResponseDto>(
+        "/Auth/login",
+        payload,
+        { skipAuth: true }
+      );
+      queryClient.clear();
+      tokenStore.setSession(res);
+      setUser(res.user);
+      return res;
+    },
+    [queryClient]
+  );
 
-  const register = useCallback(async (payload: RegisterRequest) => {
-    const res = await apiClient.post<AuthResponseDto>(
-      "/Auth/register",
-      payload,
-      { skipAuth: true }
-    );
-    tokenStore.setSession(res);
-    setUser(res.user);
-    return res;
-  }, []);
+  const register = useCallback(
+    async (payload: RegisterRequest) => {
+      const res = await apiClient.post<AuthResponseDto>(
+        "/Auth/register",
+        payload,
+        { skipAuth: true }
+      );
+      queryClient.clear();
+      tokenStore.setSession(res);
+      setUser(res.user);
+      return res;
+    },
+    [queryClient]
+  );
 
   const logout = useCallback(async () => {
     const refreshToken = tokenStore.getRefreshToken();
@@ -129,10 +166,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Clear local session regardless of network errors
     } finally {
       tokenStore.clearSession();
+      queryClient.clear();
       setUser(null);
       router.replace("/login");
     }
-  }, [router]);
+  }, [router, queryClient]);
 
   const value = useMemo<AuthContextValue>(
     () => ({

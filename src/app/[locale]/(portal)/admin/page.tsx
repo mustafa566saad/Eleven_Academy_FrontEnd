@@ -10,6 +10,8 @@ import {
   Wallet,
 } from "lucide-react";
 import { queryKeys } from "@/lib/api/query-keys";
+import { useAuth } from "@/lib/auth/auth-context";
+import { PERMISSIONS } from "@/lib/auth/rbac";
 import {
   getAdminDashboard,
   getOverdueReport,
@@ -21,20 +23,25 @@ import { formatCairoDate } from "@/lib/format/datetime";
 export default function AdminDashboardPage() {
   const t = useTranslations("admin.dashboard");
   const locale = useLocale();
+  const { hasPermission } = useAuth();
+  const canReadReports = hasPermission(PERMISSIONS.REPORTS_READ);
 
   const dashQuery = useQuery({
     queryKey: queryKeys.admin.dashboard(),
     queryFn: getAdminDashboard,
+    enabled: canReadReports,
   });
 
   const revenueQuery = useQuery({
     queryKey: ["admin", "reports", "revenue"],
     queryFn: () => getRevenueReport({ groupBy: "month" }),
+    enabled: canReadReports,
   });
 
   const overdueQuery = useQuery({
     queryKey: ["admin", "reports", "overdue"],
     queryFn: () => getOverdueReport(1, 10),
+    enabled: canReadReports,
   });
 
   const data = dashQuery.data;

@@ -12,8 +12,11 @@ import {
 } from "@/lib/api/endpoints/admin";
 import { isApiRequestError } from "@/lib/api/errors";
 import { formatEGP } from "@/lib/format/currency";
+import { useAuth } from "@/lib/auth/auth-context";
+import { PERMISSIONS } from "@/lib/auth/rbac";
 import { DiscountScope, DiscountType, StackingPolicy } from "@/types/enums";
 import type { PriceBreakdown } from "@/types/admin";
+import { PermissionGate } from "@/components/shared/permission-gate";
 import { Button } from "@/components/ui/button";
 
 export default function AdminPricingPage() {
@@ -21,6 +24,8 @@ export default function AdminPricingPage() {
   const tCommon = useTranslations("common");
   const locale = useLocale();
   const queryClient = useQueryClient();
+  const { hasPermission } = useAuth();
+  const canReadPricing = hasPermission(PERMISSIONS.PRICING_READ);
 
   const [planId, setPlanId] = useState("");
   const [couponCode, setCouponCode] = useState("");
@@ -34,11 +39,13 @@ export default function AdminPricingPage() {
   const plansQuery = useQuery({
     queryKey: ["admin", "pricing-plans"],
     queryFn: () => listAdminPricingPlans(1, 50),
+    enabled: canReadPricing,
   });
 
   const discountsQuery = useQuery({
     queryKey: ["admin", "discounts"],
     queryFn: () => listAdminDiscounts(1, 50),
+    enabled: canReadPricing,
   });
 
   const calcMutation = useMutation({
@@ -168,45 +175,47 @@ export default function AdminPricingPage() {
 
       {/* Create Discount */}
       <section className="space-y-4 rounded-xl border border-border bg-card p-5">
-        <h2 className="text-base font-bold text-foreground">
-          {t("createDiscount")}
-        </h2>
-        <form
-          onSubmit={handleCreateDiscount}
-          className="grid grid-cols-1 gap-3 sm:grid-cols-4"
-        >
-          <input
-            type="text"
-            dir="ltr"
-            placeholder="Code (e.g. SIBLING40)"
-            value={discCode}
-            onChange={(e) => setDiscCode(e.target.value)}
-            className="h-10 rounded-lg border border-input bg-background px-3 font-mono text-sm"
-          />
-          <input
-            type="text"
-            required
-            placeholder="Discount name"
-            value={discName}
-            onChange={(e) => setDiscName(e.target.value)}
-            className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
-          />
-          <input
-            type="number"
-            min={1}
-            max={100}
-            value={discValue}
-            onChange={(e) => setDiscValue(e.target.value)}
-            className="h-10 rounded-lg border border-input bg-background px-3 text-sm tabular-nums"
-          />
-          <Button
-            type="submit"
-            variant="primary"
-            disabled={createDiscountMutation.isPending}
+        <PermissionGate permission={PERMISSIONS.PRICING_WRITE}>
+          <h2 className="text-base font-bold text-foreground">
+            {t("createDiscount")}
+          </h2>
+          <form
+            onSubmit={handleCreateDiscount}
+            className="grid grid-cols-1 gap-3 sm:grid-cols-4"
           >
-            {tCommon("save")}
-          </Button>
-        </form>
+            <input
+              type="text"
+              dir="ltr"
+              placeholder="Code (e.g. SIBLING40)"
+              value={discCode}
+              onChange={(e) => setDiscCode(e.target.value)}
+              className="h-10 rounded-lg border border-input bg-background px-3 font-mono text-sm"
+            />
+            <input
+              type="text"
+              required
+              placeholder="Discount name"
+              value={discName}
+              onChange={(e) => setDiscName(e.target.value)}
+              className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
+            />
+            <input
+              type="number"
+              min={1}
+              max={100}
+              value={discValue}
+              onChange={(e) => setDiscValue(e.target.value)}
+              className="h-10 rounded-lg border border-input bg-background px-3 text-sm tabular-nums"
+            />
+            <Button
+              type="submit"
+              variant="primary"
+              disabled={createDiscountMutation.isPending}
+            >
+              {tCommon("save")}
+            </Button>
+          </form>
+        </PermissionGate>
 
         <div className="divide-y divide-border pt-2 text-sm">
           {(discountsQuery.data?.items ?? []).map((d) => (

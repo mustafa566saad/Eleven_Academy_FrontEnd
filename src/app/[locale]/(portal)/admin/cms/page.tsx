@@ -20,13 +20,22 @@ import {
 } from "@/lib/api/endpoints/admin";
 import { buildFileUrl } from "@/lib/api/client";
 import { isApiRequestError } from "@/lib/api/errors";
+import { useAuth } from "@/lib/auth/auth-context";
+import { PERMISSIONS } from "@/lib/auth/rbac";
 import { validateImageUpload } from "@/lib/validation/files";
+import { PermissionGate } from "@/components/shared/permission-gate";
 import { Button } from "@/components/ui/button";
 
 export default function AdminCmsPage() {
   const t = useTranslations("admin.cms");
   const tCommon = useTranslations("common");
   const queryClient = useQueryClient();
+  const { hasPermission } = useAuth();
+
+  const canManageSettings = hasPermission(PERMISSIONS.SITE_SETTINGS_MANAGE);
+  const canManageFaq = hasPermission(PERMISSIONS.FAQ_MANAGE);
+  const canManageTestimonials = hasPermission(PERMISSIONS.TESTIMONIALS_MANAGE);
+  const canManageGallery = hasPermission(PERMISSIONS.GALLERY_MANAGE);
 
   const [tab, setTab] = useState<"settings" | "faq" | "testimonials" | "gallery">(
     "settings"
@@ -52,22 +61,22 @@ export default function AdminCmsPage() {
   const settingsQuery = useQuery({
     queryKey: ["admin", "cms", "settings"],
     queryFn: listAdminSiteSettings,
-    enabled: tab === "settings",
+    enabled: tab === "settings" && canManageSettings,
   });
   const faqQuery = useQuery({
     queryKey: ["admin", "cms", "faq"],
     queryFn: listAdminFaq,
-    enabled: tab === "faq",
+    enabled: tab === "faq" && canManageFaq,
   });
   const testimonialsQuery = useQuery({
     queryKey: ["admin", "cms", "testimonials"],
     queryFn: listAdminTestimonials,
-    enabled: tab === "testimonials",
+    enabled: tab === "testimonials" && canManageTestimonials,
   });
   const galleryQuery = useQuery({
     queryKey: ["admin", "cms", "gallery"],
     queryFn: listAdminGallery,
-    enabled: tab === "gallery",
+    enabled: tab === "gallery" && canManageGallery,
   });
 
   const addSettingMutation = useMutation({
@@ -204,253 +213,277 @@ export default function AdminCmsPage() {
 
       {/* Site Settings */}
       {tab === "settings" && (
-        <div className="space-y-4">
-          <form
-            onSubmit={(e: FormEvent) => {
-              e.preventDefault();
-              addSettingMutation.mutate();
-            }}
-            className="grid grid-cols-1 gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-4"
-          >
-            <input
-              type="text"
-              required
-              dir="ltr"
-              placeholder="Key (e.g. hero.title)"
-              value={settingKey}
-              onChange={(e) => setSettingKey(e.target.value)}
-              className="h-10 rounded-lg border border-input bg-background px-3 font-mono text-xs"
-            />
-            <input
-              type="text"
-              required
-              placeholder="Arabic value"
-              value={settingAr}
-              onChange={(e) => setSettingAr(e.target.value)}
-              className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
-            />
-            <input
-              type="text"
-              placeholder="English value (optional)"
-              value={settingEn}
-              onChange={(e) => setSettingEn(e.target.value)}
-              className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
-            />
-            <Button type="submit" variant="primary">
-              {tCommon("save")}
-            </Button>
-          </form>
+        <PermissionGate permission={PERMISSIONS.SITE_SETTINGS_MANAGE}>
+          <div className="space-y-4">
+            <form
+              onSubmit={(e: FormEvent) => {
+                e.preventDefault();
+                addSettingMutation.mutate();
+              }}
+              className="grid grid-cols-1 gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-4"
+            >
+              <input
+                type="text"
+                required
+                dir="ltr"
+                placeholder="Key (e.g. hero.title)"
+                value={settingKey}
+                onChange={(e) => setSettingKey(e.target.value)}
+                className="h-10 rounded-lg border border-input bg-background px-3 font-mono text-xs"
+              />
+              <input
+                type="text"
+                required
+                placeholder="Arabic value"
+                value={settingAr}
+                onChange={(e) => setSettingAr(e.target.value)}
+                className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
+              />
+              <input
+                type="text"
+                placeholder="English value (optional)"
+                value={settingEn}
+                onChange={(e) => setSettingEn(e.target.value)}
+                className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
+              />
+              <Button
+                type="submit"
+                variant="primary"
+                disabled={addSettingMutation.isPending}
+              >
+                {tCommon("save")}
+              </Button>
+            </form>
 
-          <div className="divide-y divide-border rounded-xl border border-border bg-card">
-            {(settingsQuery.data ?? []).map((s) => (
-              <div key={s.id} className="p-4 text-xs">
-                <span className="font-mono font-bold text-eleven-emerald">
-                  {s.key}
-                </span>
-                <p className="mt-1 text-foreground">
-                  {s.translations?.map((tr) => `${tr.languageCode}: ${tr.value}`).join(" | ")}
-                </p>
-              </div>
-            ))}
+            <div className="divide-y divide-border rounded-xl border border-border bg-card">
+              {(settingsQuery.data ?? []).map((s) => (
+                <div key={s.id} className="p-4 text-xs">
+                  <span className="font-mono font-bold text-eleven-emerald">
+                    {s.key}
+                  </span>
+                  <p className="mt-1 text-foreground">
+                    {s.translations?.map((tr) => `${tr.languageCode}: ${tr.value}`).join(" | ")}
+                  </p>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
+        </PermissionGate>
       )}
 
       {/* FAQ */}
       {tab === "faq" && (
-        <div className="space-y-4">
-          <form
-            onSubmit={(e: FormEvent) => {
-              e.preventDefault();
-              addFaqMutation.mutate();
-            }}
-            className="grid grid-cols-1 gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-2"
-          >
-            <input
-              type="text"
-              required
-              placeholder="Question (AR)"
-              value={faqQAr}
-              onChange={(e) => setFaqQAr(e.target.value)}
-              className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
-            />
-            <input
-              type="text"
-              placeholder="Question (EN)"
-              value={faqQEn}
-              onChange={(e) => setFaqQEn(e.target.value)}
-              className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
-            />
-            <textarea
-              required
-              rows={2}
-              placeholder="Answer (AR)"
-              value={faqAAr}
-              onChange={(e) => setFaqAAr(e.target.value)}
-              className="rounded-lg border border-input bg-background px-3 py-2 text-sm"
-            />
-            <textarea
-              rows={2}
-              placeholder="Answer (EN)"
-              value={faqAEn}
-              onChange={(e) => setFaqAEn(e.target.value)}
-              className="rounded-lg border border-input bg-background px-3 py-2 text-sm"
-            />
-            <div className="sm:col-span-2 flex justify-end">
-              <Button type="submit" variant="primary">
-                {tCommon("save")}
-              </Button>
-            </div>
-          </form>
-
-          <div className="divide-y divide-border rounded-xl border border-border bg-card">
-            {(faqQuery.data ?? []).map((item) => (
-              <div
-                key={item.id}
-                className="flex items-start justify-between gap-3 p-4 text-sm"
-              >
-                <div>
-                  <p className="font-bold text-foreground">{item.question}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {item.answer}
-                  </p>
-                </div>
+        <PermissionGate permission={PERMISSIONS.FAQ_MANAGE}>
+          <div className="space-y-4">
+            <form
+              onSubmit={(e: FormEvent) => {
+                e.preventDefault();
+                addFaqMutation.mutate();
+              }}
+              className="grid grid-cols-1 gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-2"
+            >
+              <input
+                type="text"
+                required
+                placeholder="Question (AR)"
+                value={faqQAr}
+                onChange={(e) => setFaqQAr(e.target.value)}
+                className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
+              />
+              <input
+                type="text"
+                placeholder="Question (EN)"
+                value={faqQEn}
+                onChange={(e) => setFaqQEn(e.target.value)}
+                className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
+              />
+              <textarea
+                required
+                rows={2}
+                placeholder="Answer (AR)"
+                value={faqAAr}
+                onChange={(e) => setFaqAAr(e.target.value)}
+                className="rounded-lg border border-input bg-background px-3 py-2 text-sm"
+              />
+              <textarea
+                rows={2}
+                placeholder="Answer (EN)"
+                value={faqAEn}
+                onChange={(e) => setFaqAEn(e.target.value)}
+                className="rounded-lg border border-input bg-background px-3 py-2 text-sm"
+              />
+              <div className="sm:col-span-2 flex justify-end">
                 <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => delFaqMutation.mutate(item.id)}
+                  type="submit"
+                  variant="primary"
+                  disabled={addFaqMutation.isPending}
                 >
-                  <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                  {tCommon("save")}
                 </Button>
               </div>
-            ))}
+            </form>
+
+            <div className="divide-y divide-border rounded-xl border border-border bg-card">
+              {(faqQuery.data ?? []).map((item) => (
+                <div
+                  key={item.id}
+                  className="flex items-start justify-between gap-3 p-4 text-sm"
+                >
+                  <div>
+                    <p className="font-bold text-foreground">{item.question}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {item.answer}
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    disabled={delFaqMutation.isPending}
+                    onClick={() => delFaqMutation.mutate(item.id)}
+                  >
+                    <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                  </Button>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
+        </PermissionGate>
       )}
 
       {/* Testimonials */}
       {tab === "testimonials" && (
-        <div className="space-y-4">
-          <form
-            onSubmit={(e: FormEvent) => {
-              e.preventDefault();
-              addTestimonialMutation.mutate();
-            }}
-            className="grid grid-cols-1 gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-3"
-          >
-            <input
-              type="text"
-              required
-              placeholder="Author Name"
-              value={authorName}
-              onChange={(e) => setAuthorName(e.target.value)}
-              className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
-            />
-            <input
-              type="text"
-              required
-              placeholder="Review (AR)"
-              value={reviewAr}
-              onChange={(e) => setReviewAr(e.target.value)}
-              className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
-            />
-            <div className="flex gap-2">
+        <PermissionGate permission={PERMISSIONS.TESTIMONIALS_MANAGE}>
+          <div className="space-y-4">
+            <form
+              onSubmit={(e: FormEvent) => {
+                e.preventDefault();
+                addTestimonialMutation.mutate();
+              }}
+              className="grid grid-cols-1 gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-3"
+            >
               <input
                 type="text"
-                placeholder="Review (EN)"
-                value={reviewEn}
-                onChange={(e) => setReviewEn(e.target.value)}
-                className="h-10 flex-1 rounded-lg border border-input bg-background px-3 text-sm"
+                required
+                placeholder="Author Name"
+                value={authorName}
+                onChange={(e) => setAuthorName(e.target.value)}
+                className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
               />
-              <Button type="submit" variant="primary">
-                {tCommon("save")}
-              </Button>
-            </div>
-          </form>
-
-          <div className="divide-y divide-border rounded-xl border border-border bg-card">
-            {(testimonialsQuery.data ?? []).map((item) => (
-              <div
-                key={item.id}
-                className="flex items-start justify-between gap-3 p-4 text-sm"
-              >
-                <div>
-                  <p className="font-bold text-foreground">{item.authorName}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {item.content}
-                  </p>
-                </div>
+              <input
+                type="text"
+                required
+                placeholder="Review (AR)"
+                value={reviewAr}
+                onChange={(e) => setReviewAr(e.target.value)}
+                className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
+              />
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  placeholder="Review (EN)"
+                  value={reviewEn}
+                  onChange={(e) => setReviewEn(e.target.value)}
+                  className="h-10 flex-1 rounded-lg border border-input bg-background px-3 text-sm"
+                />
                 <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => delTestimonialMutation.mutate(item.id)}
+                  type="submit"
+                  variant="primary"
+                  disabled={addTestimonialMutation.isPending}
                 >
-                  <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                  {tCommon("save")}
                 </Button>
               </div>
-            ))}
+            </form>
+
+            <div className="divide-y divide-border rounded-xl border border-border bg-card">
+              {(testimonialsQuery.data ?? []).map((item) => (
+                <div
+                  key={item.id}
+                  className="flex items-start justify-between gap-3 p-4 text-sm"
+                >
+                  <div>
+                    <p className="font-bold text-foreground">{item.authorName}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {item.content}
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    disabled={delTestimonialMutation.isPending}
+                    onClick={() => delTestimonialMutation.mutate(item.id)}
+                  >
+                    <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                  </Button>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
+        </PermissionGate>
       )}
 
       {/* Gallery */}
       {tab === "gallery" && (
-        <div className="space-y-4">
-          <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg bg-eleven-emerald px-4 text-sm font-bold text-white hover:bg-eleven-emerald/90">
-            <ImagePlus className="h-4 w-4" />
-            <span>{t("uploadImage")}</span>
-            <input
-              type="file"
-              accept=".jpg,.jpeg,.png,.webp,.gif"
-              className="sr-only"
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) {
-                  const err = validateImageUpload(f, true);
-                  if (err) {
-                    setErrorBanner(err);
-                  } else {
-                    setErrorBanner(null);
-                    uploadGalleryMutation.mutate(f);
+        <PermissionGate permission={PERMISSIONS.GALLERY_MANAGE}>
+          <div className="space-y-4">
+            <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg bg-eleven-emerald px-4 text-sm font-bold text-white hover:bg-eleven-emerald/90">
+              <ImagePlus className="h-4 w-4" />
+              <span>{t("uploadImage")}</span>
+              <input
+                type="file"
+                accept=".jpg,.jpeg,.png,.webp,.gif"
+                className="sr-only"
+                disabled={uploadGalleryMutation.isPending}
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) {
+                    const err = validateImageUpload(f, true);
+                    if (err) {
+                      setErrorBanner(err);
+                    } else {
+                      setErrorBanner(null);
+                      uploadGalleryMutation.mutate(f);
+                    }
                   }
-                }
-                e.target.value = "";
-              }}
-            />
-          </label>
+                  e.target.value = "";
+                }}
+              />
+            </label>
 
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-            {(galleryQuery.data ?? []).map((g) => {
-              const src = buildFileUrl(g.url ?? g.fileKey);
-              return (
-                <div
-                  key={g.id}
-                  className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-border bg-card"
-                >
-                  {src && (
-                    <Image
-                      src={src}
-                      alt="Gallery item"
-                      fill
-                      sizes="25vw"
-                      className="object-cover"
-                    />
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => delGalleryMutation.mutate(g.id)}
-                    aria-label={tCommon("delete")}
-                    className="absolute end-2 top-2 rounded-lg bg-black/70 p-2 text-white hover:bg-destructive cursor-pointer"
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+              {(galleryQuery.data ?? []).map((g) => {
+                const src = buildFileUrl(g.url ?? g.fileKey);
+                return (
+                  <div
+                    key={g.id}
+                    className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-border bg-card"
                   >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
-              );
-            })}
+                    {src && (
+                      <Image
+                        src={src}
+                        alt="Gallery item"
+                        fill
+                        sizes="25vw"
+                        className="object-cover"
+                      />
+                    )}
+                    <button
+                      type="button"
+                      disabled={delGalleryMutation.isPending}
+                      onClick={() => delGalleryMutation.mutate(g.id)}
+                      aria-label={tCommon("delete")}
+                      className="absolute end-2 top-2 rounded-lg bg-black/70 p-2 text-white hover:bg-destructive cursor-pointer"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        </PermissionGate>
       )}
     </div>
   );

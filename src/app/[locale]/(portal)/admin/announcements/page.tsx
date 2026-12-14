@@ -12,7 +12,10 @@ import {
 } from "@/lib/api/endpoints/admin";
 import { isApiRequestError } from "@/lib/api/errors";
 import { formatCairoDateTime } from "@/lib/format/datetime";
+import { useAuth } from "@/lib/auth/auth-context";
+import { PERMISSIONS } from "@/lib/auth/rbac";
 import { AnnouncementAudienceType } from "@/types/enums";
+import { PermissionGate } from "@/components/shared/permission-gate";
 import { Button } from "@/components/ui/button";
 
 export default function AdminAnnouncementsPage() {
@@ -20,6 +23,11 @@ export default function AdminAnnouncementsPage() {
   const tCommon = useTranslations("common");
   const locale = useLocale();
   const queryClient = useQueryClient();
+  const { hasAnyPermission } = useAuth();
+  const canReadAnnouncements = hasAnyPermission([
+    PERMISSIONS.ANNOUNCEMENTS_READ,
+    PERMISSIONS.ANNOUNCEMENTS_WRITE,
+  ]);
 
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
@@ -32,6 +40,7 @@ export default function AdminAnnouncementsPage() {
   const listQuery = useQuery({
     queryKey: ["admin", "announcements"],
     queryFn: () => listAdminAnnouncements(1, 30),
+    enabled: canReadAnnouncements,
   });
 
   const createMutation = useMutation({
@@ -87,56 +96,58 @@ export default function AdminAnnouncementsPage() {
         </div>
       )}
 
-      <form
-        onSubmit={(e: FormEvent) => {
-          e.preventDefault();
-          if (!title.trim() || !body.trim()) return;
-          createMutation.mutate();
-        }}
-        className="space-y-3 rounded-xl border border-border bg-card p-5"
-      >
-        <h2 className="text-base font-bold text-foreground">{t("create")}</h2>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <input
-            type="text"
+      <PermissionGate permission={PERMISSIONS.ANNOUNCEMENTS_WRITE}>
+        <form
+          onSubmit={(e: FormEvent) => {
+            e.preventDefault();
+            if (!title.trim() || !body.trim()) return;
+            createMutation.mutate();
+          }}
+          className="space-y-3 rounded-xl border border-border bg-card p-5"
+        >
+          <h2 className="text-base font-bold text-foreground">{t("create")}</h2>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <input
+              type="text"
+              required
+              placeholder="Title"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className="h-10 rounded-lg border border-input bg-background px-3 text-sm sm:col-span-2"
+            />
+            <select
+              value={audienceType}
+              onChange={(e) =>
+                setAudienceType(
+                  Number(e.target.value) as AnnouncementAudienceType
+                )
+              }
+              className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
+            >
+              <option value={AnnouncementAudienceType.All}>All Users</option>
+              <option value={AnnouncementAudienceType.Cohort}>Cohort</option>
+              <option value={AnnouncementAudienceType.Role}>Role</option>
+            </select>
+          </div>
+          <textarea
             required
-            placeholder="Title"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            className="h-10 rounded-lg border border-input bg-background px-3 text-sm sm:col-span-2"
+            rows={3}
+            placeholder="Announcement body"
+            value={body}
+            onChange={(e) => setBody(e.target.value)}
+            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
           />
-          <select
-            value={audienceType}
-            onChange={(e) =>
-              setAudienceType(
-                Number(e.target.value) as AnnouncementAudienceType
-              )
-            }
-            className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
-          >
-            <option value={AnnouncementAudienceType.All}>All Users</option>
-            <option value={AnnouncementAudienceType.Cohort}>Cohort</option>
-            <option value={AnnouncementAudienceType.Role}>Role</option>
-          </select>
-        </div>
-        <textarea
-          required
-          rows={3}
-          placeholder="Announcement body"
-          value={body}
-          onChange={(e) => setBody(e.target.value)}
-          className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
-        />
-        <div className="flex justify-end">
-          <Button
-            type="submit"
-            variant="primary"
-            disabled={createMutation.isPending}
-          >
-            {tCommon("save")}
-          </Button>
-        </div>
-      </form>
+          <div className="flex justify-end">
+            <Button
+              type="submit"
+              variant="primary"
+              disabled={createMutation.isPending}
+            >
+              {tCommon("save")}
+            </Button>
+          </div>
+        </form>
+      </PermissionGate>
 
       <div className="space-y-3">
         {(listQuery.data?.items ?? []).map((ann) => (
@@ -163,28 +174,31 @@ export default function AdminAnnouncementsPage() {
               </p>
             </div>
 
-            <div className="flex items-center gap-2">
-              {!ann.isPublished && (
+            <PermissionGate permission={PERMISSIONS.ANNOUNCEMENTS_WRITE}>
+              <div className="flex items-center gap-2">
+                {!ann.isPublished && (
+                  <Button
+                    type="button"
+                    variant="primary"
+                    size="sm"
+                    disabled={publishMutation.isPending}
+                    onClick={() => publishMutation.mutate(ann.id)}
+                  >
+                    <Send className="h-3.5 w-3.5 rtl:scale-x-[-1]" />
+                    <span>{t("publish")}</span>
+                  </Button>
+                )}
                 <Button
                   type="button"
-                  variant="primary"
+                  variant="ghost"
                   size="sm"
-                  disabled={publishMutation.isPending}
-                  onClick={() => publishMutation.mutate(ann.id)}
+                  disabled={deleteMutation.isPending}
+                  onClick={() => deleteMutation.mutate(ann.id)}
                 >
-                  <Send className="h-3.5 w-3.5" />
-                  <span>{t("publish")}</span>
+                  <Trash2 className="h-3.5 w-3.5 text-destructive" />
                 </Button>
-              )}
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => deleteMutation.mutate(ann.id)}
-              >
-                <Trash2 className="h-3.5 w-3.5 text-destructive" />
-              </Button>
-            </div>
+              </div>
+            </PermissionGate>
           </div>
         ))}
       </div>

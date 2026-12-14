@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { queryKeys } from "@/lib/api/query-keys";
+import { useAuth } from "@/lib/auth/auth-context";
+import { PERMISSIONS } from "@/lib/auth/rbac";
 import { listAdminAuditLogs } from "@/lib/api/endpoints/admin";
 import { formatCairoDateTime } from "@/lib/format/datetime";
 import { Button } from "@/components/ui/button";
@@ -12,6 +14,8 @@ export default function AdminAuditLogsPage() {
   const t = useTranslations("admin.auditLogs");
   const tCommon = useTranslations("common");
   const locale = useLocale();
+  const { hasPermission } = useAuth();
+  const canReadAudit = hasPermission(PERMISSIONS.AUDIT_LOGS_READ);
 
   const [entityName, setEntityName] = useState("");
   const [page, setPage] = useState(1);
@@ -24,6 +28,7 @@ export default function AdminAuditLogsPage() {
         page,
         pageSize: 25,
       }),
+    enabled: canReadAudit,
   });
 
   return (

@@ -34,8 +34,12 @@ export function setSessionExpiredHandler(handler: (() => void) | null): void {
 export function buildFileUrl(keyOrUrl: string | null | undefined): string | null {
   if (!keyOrUrl) return null;
   if (/^https?:\/\//i.test(keyOrUrl)) return keyOrUrl;
-  if (keyOrUrl.startsWith("/api/")) return `${API_BASE_URL}${keyOrUrl}`;
-  return `${API_V1_PREFIX}/files/${keyOrUrl.replace(/^\/+/, "")}`;
+  const isClient = typeof window !== "undefined";
+  if (keyOrUrl.startsWith("/api/")) {
+    return isClient ? keyOrUrl : `${API_BASE_URL}${keyOrUrl}`;
+  }
+  const cleanKey = keyOrUrl.replace(/^\/+/, "");
+  return isClient ? `/api/v1/files/${cleanKey}` : `${API_V1_PREFIX}/files/${cleanKey}`;
 }
 
 function buildUrl(
@@ -61,40 +65,65 @@ function buildUrl(
 }
 
 /**
- * Single-flight queued refresh: concurrent 401 responses await the same
- * POST /api/v1/Auth/refresh call so rotating refresh tokens are never reused twice.
+ * Single-flight queued refresh (with cross-tab Web Locks coordination when available):
+ * concurrent 401 responses await the same POST /api/v1/Auth/refresh call so rotating
+ * refresh tokens are never reused twice across tabs.
  */
-export async function refreshAccessToken(): Promise<AuthResponseDto | null> {
-  if (refreshPromise) return refreshPromise;
-
+async function performRefreshRequest(): Promise<AuthResponseDto | null> {
   const refreshToken = tokenStore.getRefreshToken();
   if (!refreshToken) {
     tokenStore.clearSession();
+    onSessionExpiredCallback?.();
     return null;
   }
 
-  refreshPromise = (async () => {
-    try {
-      const response = await fetch(`${getEffectiveApiPrefix()}/Auth/refresh`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Accept-Language": currentClientLocale,
-        },
-        body: JSON.stringify({ refreshToken }),
-      });
+  try {
+    const response = await fetch(`${getEffectiveApiPrefix()}/Auth/refresh`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept-Language": currentClientLocale,
+      },
+      body: JSON.stringify({ refreshToken }),
+    });
 
-      if (!response.ok) {
+    if (!response.ok) {
+      // Only wipe session on explicit auth rejections, not transient 5xx outages
+      if (
+        response.status === 400 ||
+        response.status === 401 ||
+        response.status === 403
+      ) {
         tokenStore.clearSession();
         onSessionExpiredCallback?.();
-        return null;
       }
-
-      const data = (await response.json()) as AuthResponseDto;
-      tokenStore.setSession(data);
-      return data;
-    } catch {
       return null;
+    }
+
+    const data = (await response.json()) as AuthResponseDto;
+    tokenStore.setSession(data);
+    return data;
+  } catch {
+    return null;
+  }
+}
+
+export async function refreshAccessToken(): Promise<AuthResponseDto | null> {
+  if (refreshPromise) return refreshPromise;
+
+  refreshPromise = (async () => {
+    try {
+      if (
+        typeof navigator !== "undefined" &&
+        "locks" in navigator &&
+        typeof navigator.locks?.request === "function"
+      ) {
+        return await navigator.locks.request(
+          "eleven_auth_refresh",
+          () => performRefreshRequest()
+        );
+      }
+      return await performRefreshRequest();
     } finally {
       refreshPromise = null;
     }

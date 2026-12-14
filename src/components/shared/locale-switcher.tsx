@@ -18,7 +18,8 @@ export function LocaleSwitcher({ className }: LocaleSwitcherProps) {
   const nextLocale = locale === "ar" ? "en" : "ar";
 
   function handleSwitch() {
-    router.replace(pathname, { locale: nextLocale });
+    const qs = typeof window !== "undefined" ? window.location.search : "";
+    router.replace(qs ? `${pathname}${qs}` : pathname, { locale: nextLocale });
   }
 
   return (

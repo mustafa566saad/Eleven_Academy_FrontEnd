@@ -20,6 +20,7 @@ import {
 } from "@/lib/api/endpoints/student";
 import { isApiRequestError } from "@/lib/api/errors";
 import { formatCairoDateTime } from "@/lib/format/datetime";
+import { validateDocumentUpload } from "@/lib/validation/files";
 import { useFileDownload } from "@/hooks/use-file-download";
 import { PaymentOverdueBanner } from "@/components/portal/payment-overdue-banner";
 import { Button } from "@/components/ui/button";
@@ -31,8 +32,6 @@ export default function StudentCohortAssignmentsPage() {
   const tCommon = useTranslations("common");
   const locale = useLocale();
   const queryClient = useQueryClient();
-  const { downloadFile, downloadingUrl } = useFileDownload();
-
   const [activeAssignmentId, setActiveAssignmentId] = useState<string | null>(
     null
   );
@@ -40,6 +39,10 @@ export default function StudentCohortAssignmentsPage() {
   const [files, setFiles] = useState<File[]>([]);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const { downloadFile, downloadingUrl } = useFileDownload((err) => {
+    setErrorMsg(isApiRequestError(err) ? err.message : tCommon("error"));
+  });
 
   const assignmentsQuery = useQuery({
     queryKey: queryKeys.student.cohortAssignments(cohortId, 1),
@@ -252,9 +255,19 @@ export default function StudentCohortAssignmentsPage() {
                               id={`files-${asg.id}`}
                               type="file"
                               multiple
-                              onChange={(e) =>
-                                setFiles(Array.from(e.target.files ?? []))
-                              }
+                              onChange={(e) => {
+                                const picked = Array.from(e.target.files ?? []);
+                                for (const f of picked) {
+                                  const err = validateDocumentUpload(f);
+                                  if (err) {
+                                    setErrorMsg(err);
+                                    e.target.value = "";
+                                    return;
+                                  }
+                                }
+                                setErrorMsg(null);
+                                setFiles(picked);
+                              }}
                               className="block w-full text-xs text-muted-foreground file:me-3 file:rounded-lg file:border-0 file:bg-eleven-emerald file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white"
                             />
                           </div>

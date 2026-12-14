@@ -15,6 +15,7 @@ import {
   toggleAdminUserStatus,
 } from "@/lib/api/endpoints/admin";
 import { isApiRequestError } from "@/lib/api/errors";
+import { useAuth } from "@/lib/auth/auth-context";
 import { PERMISSIONS } from "@/lib/auth/rbac";
 import { PermissionGate } from "@/components/shared/permission-gate";
 import { Button } from "@/components/ui/button";
@@ -23,6 +24,13 @@ export default function AdminUsersAndRolesPage() {
   const t = useTranslations("admin.users");
   const tCommon = useTranslations("common");
   const queryClient = useQueryClient();
+  const { hasPermission, hasAnyPermission } = useAuth();
+  const canReadUsers = hasPermission(PERMISSIONS.USERS_READ);
+  const canReadRoles = hasAnyPermission([
+    PERMISSIONS.ROLES_MANAGE,
+    PERMISSIONS.USERS_WRITE,
+  ]);
+  const canManageRoles = hasPermission(PERMISSIONS.ROLES_MANAGE);
 
   const [tab, setTab] = useState<"users" | "roles">("users");
   const [search, setSearch] = useState("");
@@ -45,18 +53,19 @@ export default function AdminUsersAndRolesPage() {
   const usersQuery = useQuery({
     queryKey: queryKeys.admin.users({ search }),
     queryFn: () => listAdminUsers({ page: 1, pageSize: 30, search: search || undefined }),
-    enabled: tab === "users",
+    enabled: tab === "users" && canReadUsers,
   });
 
   const rolesQuery = useQuery({
     queryKey: queryKeys.admin.roles(),
     queryFn: listAdminRoles,
+    enabled: canReadRoles,
   });
 
   const permsQuery = useQuery({
     queryKey: queryKeys.admin.permissions(),
     queryFn: listAdminPermissions,
-    enabled: tab === "roles",
+    enabled: tab === "roles" && canManageRoles,
   });
 
   const createUserMutation = useMutation({

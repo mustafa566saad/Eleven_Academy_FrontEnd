@@ -3,7 +3,35 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
+const isProduction = process.env.NODE_ENV === "production";
+
 const nextConfig: NextConfig = {
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=()",
+          },
+        ],
+      },
+      {
+        source: "/api/v1/files/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          {
+            key: "Content-Security-Policy",
+            value: "sandbox; default-src 'none'; img-src 'self'; style-src 'unsafe-inline'",
+          },
+        ],
+      },
+    ];
+  },
   async rewrites() {
     const backendBase = (
       process.env.BACKEND_API_URL ||
@@ -30,18 +58,22 @@ const nextConfig: NextConfig = {
         hostname: "elevenacademy.runasp.net",
         pathname: "/api/v1/files/**",
       },
-      {
-        protocol: "http",
-        hostname: "localhost",
-        port: "5000",
-        pathname: "/api/v1/files/**",
-      },
-      {
-        protocol: "https",
-        hostname: "localhost",
-        port: "5001",
-        pathname: "/api/v1/files/**",
-      },
+      ...(!isProduction
+        ? [
+            {
+              protocol: "http" as const,
+              hostname: "localhost",
+              port: "5000",
+              pathname: "/api/v1/files/**",
+            },
+            {
+              protocol: "https" as const,
+              hostname: "localhost",
+              port: "5001",
+              pathname: "/api/v1/files/**",
+            },
+          ]
+        : []),
     ],
   },
   turbopack: {

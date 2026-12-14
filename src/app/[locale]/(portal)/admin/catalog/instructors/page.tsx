@@ -13,6 +13,7 @@ import {
 } from "@/lib/api/endpoints/admin";
 import { isApiRequestError } from "@/lib/api/errors";
 import { PERMISSIONS } from "@/lib/auth/rbac";
+import { validateImageUpload } from "@/lib/validation/files";
 import { PermissionGate } from "@/components/shared/permission-gate";
 import { Button } from "@/components/ui/button";
 
@@ -186,7 +187,15 @@ export default function AdminInstructorsPage() {
                       className="sr-only"
                       onChange={(e) => {
                         const f = e.target.files?.[0];
-                        if (f) photoMutation.mutate({ id: inst.id, file: f });
+                        if (f) {
+                          const err = validateImageUpload(f);
+                          if (err) {
+                            setErrorBanner(err);
+                          } else {
+                            setErrorBanner(null);
+                            photoMutation.mutate({ id: inst.id, file: f });
+                          }
+                        }
                         e.target.value = "";
                       }}
                     />

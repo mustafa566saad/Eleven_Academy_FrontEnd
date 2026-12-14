@@ -209,26 +209,37 @@ export default function AdminCoursesPage() {
               return (
                 <tr key={c.id} className="hover:bg-muted/20">
                   <td className="px-4 py-3">
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        disabled={idx === 0}
-                        onClick={() => moveItem(idx, -1)}
-                        className="rounded p-1 hover:bg-muted disabled:opacity-30 cursor-pointer"
-                        aria-label="Move up"
-                      >
-                        <ArrowUp className="h-3.5 w-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        disabled={idx === items.length - 1}
-                        onClick={() => moveItem(idx, 1)}
-                        className="rounded p-1 hover:bg-muted disabled:opacity-30 cursor-pointer"
-                        aria-label="Move down"
-                      >
-                        <ArrowDown className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
+                    <PermissionGate
+                      permission={PERMISSIONS.COURSES_WRITE}
+                      fallback={
+                        <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                          {idx + 1}
+                        </span>
+                      }
+                    >
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          disabled={idx === 0 || reorderMutation.isPending}
+                          onClick={() => moveItem(idx, -1)}
+                          className="rounded p-1 hover:bg-muted disabled:opacity-30 cursor-pointer"
+                          aria-label="Move up"
+                        >
+                          <ArrowUp className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={
+                            idx === items.length - 1 || reorderMutation.isPending
+                          }
+                          onClick={() => moveItem(idx, 1)}
+                          className="rounded p-1 hover:bg-muted disabled:opacity-30 cursor-pointer"
+                          aria-label="Move down"
+                        >
+                          <ArrowDown className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </PermissionGate>
                   </td>
                   <td className="px-4 py-3 font-mono text-xs">{c.slug}</td>
                   <td className="px-4 py-3">

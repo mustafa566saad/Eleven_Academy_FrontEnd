@@ -68,13 +68,15 @@ export async function parseProblemDetails(
     } catch {
       // fallback to status text
     }
-  } else {
+  } else if (response.status < 500) {
     try {
       const text = await response.text();
-      if (text) problem.detail = text;
+      if (text) problem.detail = text.slice(0, 300);
     } catch {
       // ignore
     }
+  } else {
+    problem.detail = "A server error occurred. Please try again shortly.";
   }
 
   return new ApiRequestError(response.status, problem);

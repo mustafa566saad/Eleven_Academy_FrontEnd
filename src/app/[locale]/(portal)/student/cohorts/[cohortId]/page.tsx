@@ -24,6 +24,19 @@ import { useFileDownload } from "@/hooks/use-file-download";
 import { PaymentOverdueBanner } from "@/components/portal/payment-overdue-banner";
 import { Button } from "@/components/ui/button";
 
+function getSafeExternalUrl(rawUrl: string | null | undefined): string | null {
+  if (!rawUrl) return null;
+  try {
+    const parsed = new URL(rawUrl.trim());
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+      return parsed.toString();
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 export default function StudentCohortWorkspacePage() {
   const { cohortId } = useParams<{ cohortId: string }>();
   const t = useTranslations("student.cohortWorkspace");
@@ -147,17 +160,21 @@ export default function StudentCohortWorkspacePage() {
                       {t("room")}: {session.room}
                     </span>
                   )}
-                  {session.meetingLink && (
-                    <a
-                      href={session.meetingLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-eleven-emerald px-3 text-xs font-bold text-white hover:bg-eleven-emerald/90"
-                    >
-                      <span>{t("joinMeeting")}</span>
-                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                    </a>
-                  )}
+                  {(() => {
+                    const safeMeetingUrl = getSafeExternalUrl(session.meetingLink);
+                    if (!safeMeetingUrl) return null;
+                    return (
+                      <a
+                        href={safeMeetingUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-eleven-emerald px-3 text-xs font-bold text-white hover:bg-eleven-emerald/90"
+                      >
+                        <span>{t("joinMeeting")}</span>
+                        <ExternalLink className="h-3.5 w-3.5 rtl:scale-x-[-1]" aria-hidden="true" />
+                      </a>
+                    );
+                  })()}
                 </div>
               </div>
             ))

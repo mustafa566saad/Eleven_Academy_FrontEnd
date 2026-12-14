@@ -120,7 +120,40 @@
       "point2Title": "Structured Materials & Rubrics",
       "point2Desc": "Access session recordings, assignments, and transparent grading.",
       "point3Title": "Attendance & Payment Clarity",
-      "point3Desc": "View attendance logs, installment schedules, and receipts anytime."
+      "point3Desc": "View attendance logs, installment schedules, and receipts anytime.",
+      "studioLabel": "In-Person Studio Faculties",
+      "stat1Value": "5–10",
+      "stat1Label": "Learners per studio",
+      "stat2Value": "4",
+      "stat2Label": "Hands-on faculties",
+      "stat3Value": "Demo Day",
+      "stat3Label": "Live capstone every cohort",
+      "tracks": {
+        "code": {
+          "label": "Code",
+          "title": "Eleven Code",
+          "summary": "From Python and logic fundamentals to AI-native full-stack web engineering.",
+          "meta": "Juniors (6–11) • Teens (12–17) • Pro Studio (18+)"
+        },
+        "robotics": {
+          "label": "Robotics & AI",
+          "title": "Eleven Robotics & AI",
+          "summary": "Build autonomous robots with LEGO SPIKE, micro:bit, Arduino, and applied AI labs.",
+          "meta": "Robot Builders (8–13) • AI Detectives (11–16)"
+        },
+        "design": {
+          "label": "Design & Media",
+          "title": "Eleven Design & Media",
+          "summary": "UI/UX product design, visual branding, and creative production in our Gleem studio.",
+          "meta": "UI/UX Track • Creator & Media Bootcamps"
+        },
+        "founders": {
+          "label": "Founders",
+          "title": "Eleven Founders",
+          "summary": "Ship real MVPs, sharpen product thinking, and pitch live to mentors and parents.",
+          "meta": "Mini Founders (13–17) • Startup Incubator (18+)"
+        }
+      }
     }
   },
   "public": {

@@ -4,14 +4,28 @@ import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useTranslations } from "next-intl";
-import { Eye, EyeOff, Loader2, Lock, Mail, Phone, User } from "lucide-react";
+import { m } from "framer-motion";
+import { useLocale, useTranslations } from "next-intl";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Eye,
+  EyeOff,
+  Loader2,
+  Lock,
+  Mail,
+  Phone,
+  User,
+} from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
+import { isRtlLocale, type AppLocale } from "@/i18n/routing";
 import { useAuth } from "@/lib/auth/auth-context";
 import { getDefaultPortalPath } from "@/lib/auth/rbac";
 import { applyValidationErrorsToForm, formatApiError } from "@/lib/api/errors";
-import { Button } from "@/components/ui/button";
+import { AuthModeTabs } from "@/components/auth/auth-mode-tabs";
 import { GoogleAuthButton } from "@/components/auth/google-auth-button";
+
+const EXPO_EASE = [0.22, 1, 0.36, 1] as const;
 
 type RegisterFormValues = {
   firstName: string;
@@ -23,6 +37,10 @@ type RegisterFormValues = {
 
 export default function RegisterPage() {
   const t = useTranslations("auth");
+  const locale = useLocale() as AppLocale;
+  const rtl = isRtlLocale(locale);
+  const ArrowIcon = rtl ? ArrowLeft : ArrowRight;
+
   const { register: registerAccount, loginWithGoogle } = useAuth();
   const router = useRouter();
   const [serverError, setServerError] = useState<string | null>(null);
@@ -85,56 +103,48 @@ export default function RegisterPage() {
 
   return (
     <div className="text-start">
-      {/* Mode Switcher */}
-      <div
-        role="tablist"
-        aria-label={t("registerTitle")}
-        className="mb-8 grid grid-cols-2 rounded-xl border border-eleven-teal/55 bg-[#11181d] p-1"
-      >
-        <Link
-          href="/login"
-          role="tab"
-          aria-selected="false"
-          className="rounded-lg px-3 py-2 text-center text-sm font-medium text-eleven-silver transition hover:text-white"
-        >
-          {t("tabLogin")}
-        </Link>
-        <span
-          role="tab"
-          aria-selected="true"
-          className="rounded-lg bg-eleven-mint px-3 py-2 text-center text-sm font-bold text-eleven-obsidian"
-        >
-          {t("tabRegister")}
-        </span>
-      </div>
+      <AuthModeTabs active="register" />
 
-      <div className="mb-7">
-        <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+      <m.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: EXPO_EASE }}
+        className="mb-6"
+      >
+        <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-[1.75rem]">
           {t("registerTitle")}
         </h1>
-        <p className="mt-2 text-sm leading-relaxed text-eleven-silver">
+        <p className="mt-1.5 text-sm leading-relaxed text-eleven-silver">
           {t("registerSubtitle")}
         </p>
-      </div>
+      </m.div>
 
       {serverError && (
-        <div
+        <m.div
+          initial={{ opacity: 0, y: -6 }}
+          animate={{ opacity: 1, y: 0 }}
           role="alert"
           className="mb-5 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200"
         >
           {serverError}
-        </div>
+        </m.div>
       )}
 
-      {/* One-Click Google Sign-Up */}
-      <GoogleAuthButton
-        mode="signup"
-        onCredential={handleGoogleCredential}
-        onError={(msg) => setServerError(msg)}
-        disabled={isSubmitting}
-      />
+      {/* Prominent One-Click Google Sign-Up */}
+      <m.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, delay: 0.06, ease: EXPO_EASE }}
+      >
+        <GoogleAuthButton
+          mode="signup"
+          onCredential={handleGoogleCredential}
+          onError={(msg) => setServerError(msg)}
+          disabled={isSubmitting}
+        />
+      </m.div>
 
-      <div className="my-6 flex items-center gap-3">
+      <div className="my-5 flex items-center gap-3">
         <span className="h-px flex-1 bg-eleven-teal/40" aria-hidden="true" />
         <span className="text-xs font-medium text-eleven-silver/75">
           {t("orWithEmail")}
@@ -143,11 +153,16 @@ export default function RegisterPage() {
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <m.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.1, ease: EXPO_EASE }}
+          className="grid grid-cols-1 gap-3.5 sm:grid-cols-2"
+        >
           <div>
             <label
               htmlFor="firstName"
-              className="mb-2 block text-sm font-medium text-eleven-alabaster"
+              className="mb-1.5 block text-sm font-medium text-eleven-alabaster"
             >
               {t("firstName")}
             </label>
@@ -162,11 +177,11 @@ export default function RegisterPage() {
                 autoComplete="given-name"
                 placeholder={t("firstNamePlaceholder")}
                 {...register("firstName")}
-                className="h-12 w-full rounded-xl border border-eleven-teal/70 bg-[#11181d] pe-3.5 ps-10 text-sm text-white placeholder:text-eleven-silver/45 transition focus:border-eleven-mint focus:outline-none focus:ring-1 focus:ring-eleven-mint"
+                className="h-11 w-full rounded-xl border border-eleven-teal/70 bg-eleven-obsidian/90 pe-3.5 ps-10 text-sm text-white placeholder:text-eleven-silver/45 transition focus:border-eleven-mint focus:outline-none focus:ring-1 focus:ring-eleven-mint"
               />
             </div>
             {errors.firstName && (
-              <p className="mt-1.5 text-xs text-red-400">
+              <p className="mt-1 text-xs text-red-400">
                 {errors.firstName.message}
               </p>
             )}
@@ -175,7 +190,7 @@ export default function RegisterPage() {
           <div>
             <label
               htmlFor="lastName"
-              className="mb-2 block text-sm font-medium text-eleven-alabaster"
+              className="mb-1.5 block text-sm font-medium text-eleven-alabaster"
             >
               {t("lastName")}
             </label>
@@ -185,20 +200,24 @@ export default function RegisterPage() {
               autoComplete="family-name"
               placeholder={t("lastNamePlaceholder")}
               {...register("lastName")}
-              className="h-12 w-full rounded-xl border border-eleven-teal/70 bg-[#11181d] px-4 text-sm text-white placeholder:text-eleven-silver/45 transition focus:border-eleven-mint focus:outline-none focus:ring-1 focus:ring-eleven-mint"
+              className="h-11 w-full rounded-xl border border-eleven-teal/70 bg-eleven-obsidian/90 px-4 text-sm text-white placeholder:text-eleven-silver/45 transition focus:border-eleven-mint focus:outline-none focus:ring-1 focus:ring-eleven-mint"
             />
             {errors.lastName && (
-              <p className="mt-1.5 text-xs text-red-400">
+              <p className="mt-1 text-xs text-red-400">
                 {errors.lastName.message}
               </p>
             )}
           </div>
-        </div>
+        </m.div>
 
-        <div>
+        <m.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.15, ease: EXPO_EASE }}
+        >
           <label
             htmlFor="email"
-            className="mb-2 block text-sm font-medium text-eleven-alabaster"
+            className="mb-1.5 block text-sm font-medium text-eleven-alabaster"
           >
             {t("email")}
           </label>
@@ -214,20 +233,22 @@ export default function RegisterPage() {
               autoComplete="email"
               placeholder={t("emailPlaceholder")}
               {...register("email")}
-              className="h-12 w-full rounded-xl border border-eleven-teal/70 bg-[#11181d] pe-4 ps-10 text-sm text-white placeholder:text-eleven-silver/45 transition focus:border-eleven-mint focus:outline-none focus:ring-1 focus:ring-eleven-mint"
+              className="h-11 w-full rounded-xl border border-eleven-teal/70 bg-eleven-obsidian/90 pe-4 ps-10 text-sm text-white placeholder:text-eleven-silver/45 transition focus:border-eleven-mint focus:outline-none focus:ring-1 focus:ring-eleven-mint"
             />
           </div>
           {errors.email && (
-            <p className="mt-1.5 text-xs text-red-400">
-              {errors.email.message}
-            </p>
+            <p className="mt-1 text-xs text-red-400">{errors.email.message}</p>
           )}
-        </div>
+        </m.div>
 
-        <div>
+        <m.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.2, ease: EXPO_EASE }}
+        >
           <label
             htmlFor="phone"
-            className="mb-2 block text-sm font-medium text-eleven-alabaster"
+            className="mb-1.5 block text-sm font-medium text-eleven-alabaster"
           >
             {t("phone")}
           </label>
@@ -243,20 +264,22 @@ export default function RegisterPage() {
               autoComplete="tel"
               placeholder={t("phonePlaceholder")}
               {...register("phone")}
-              className="h-12 w-full rounded-xl border border-eleven-teal/70 bg-[#11181d] pe-4 ps-10 text-sm text-white placeholder:text-eleven-silver/45 transition focus:border-eleven-mint focus:outline-none focus:ring-1 focus:ring-eleven-mint"
+              className="h-11 w-full rounded-xl border border-eleven-teal/70 bg-eleven-obsidian/90 pe-4 ps-10 text-sm text-white placeholder:text-eleven-silver/45 transition focus:border-eleven-mint focus:outline-none focus:ring-1 focus:ring-eleven-mint"
             />
           </div>
           {errors.phone && (
-            <p className="mt-1.5 text-xs text-red-400">
-              {errors.phone.message}
-            </p>
+            <p className="mt-1 text-xs text-red-400">{errors.phone.message}</p>
           )}
-        </div>
+        </m.div>
 
-        <div>
+        <m.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.25, ease: EXPO_EASE }}
+        >
           <label
             htmlFor="password"
-            className="mb-2 block text-sm font-medium text-eleven-alabaster"
+            className="mb-1.5 block text-sm font-medium text-eleven-alabaster"
           >
             {t("password")}
           </label>
@@ -271,7 +294,7 @@ export default function RegisterPage() {
               autoComplete="new-password"
               placeholder={t("passwordPlaceholder")}
               {...register("password")}
-              className="h-12 w-full rounded-xl border border-eleven-teal/70 bg-[#11181d] pe-11 ps-10 text-sm text-white placeholder:text-eleven-silver/45 transition focus:border-eleven-mint focus:outline-none focus:ring-1 focus:ring-eleven-mint"
+              className="h-11 w-full rounded-xl border border-eleven-teal/70 bg-eleven-obsidian/90 pe-11 ps-10 text-sm text-white placeholder:text-eleven-silver/45 transition focus:border-eleven-mint focus:outline-none focus:ring-1 focus:ring-eleven-mint"
             />
             <button
               type="button"
@@ -289,32 +312,49 @@ export default function RegisterPage() {
             </button>
           </div>
           {errors.password ? (
-            <p className="mt-1.5 text-xs text-red-400">
+            <p className="mt-1 text-xs text-red-400">
               {errors.password.message}
             </p>
           ) : (
-            <p className="mt-1.5 text-xs text-eleven-silver/75">
+            <p className="mt-1 text-xs text-eleven-silver/75">
               {t("passwordHint")}
             </p>
           )}
-        </div>
+        </m.div>
 
-        <Button
-          type="submit"
-          variant="mint"
-          size="lg"
-          disabled={isSubmitting}
-          className="mt-2 h-12 w-full rounded-xl text-base font-bold"
+        <m.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.3, ease: EXPO_EASE }}
+          whileHover={{ scale: 1.01 }}
+          whileTap={{ scale: 0.99 }}
+          className="pt-1"
         >
-          {isSubmitting ? (
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-          ) : (
-            t("submitRegister")
-          )}
-        </Button>
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="group relative inline-flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-eleven-mint px-6 text-base font-bold text-eleven-obsidian shadow-[0_8px_28px_rgba(0,254,162,0.22)] transition hover:bg-eleven-mint/95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-eleven-mint focus-visible:ring-offset-2 focus-visible:ring-offset-eleven-obsidian disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <span className="shimmer-sweep pointer-events-none absolute inset-0" />
+            {isSubmitting ? (
+              <Loader2
+                className="relative z-10 h-4 w-4 animate-spin"
+                aria-hidden="true"
+              />
+            ) : (
+              <>
+                <span className="relative z-10">{t("submitRegister")}</span>
+                <ArrowIcon
+                  className="relative z-10 h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-1 rtl:group-hover:-translate-x-1"
+                  aria-hidden="true"
+                />
+              </>
+            )}
+          </button>
+        </m.div>
       </form>
 
-      <p className="mt-7 border-t border-eleven-teal/25 pt-6 text-center text-sm text-eleven-silver">
+      <p className="mt-6 border-t border-eleven-teal/25 pt-5 text-center text-sm text-eleven-silver">
         {t("hasAccount")}{" "}
         <Link
           href="/login"

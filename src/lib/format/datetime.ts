@@ -6,13 +6,48 @@ function resolveIntlLocale(locale: AppLocale | string): string {
   return locale === "ar" ? "ar-EG" : "en-GB";
 }
 
+/**
+ * Parses backend ISO strings safely as UTC even when ASP.NET / SQL Server
+ * omits the trailing "Z" designator (e.g. "2026-12-14T10:00:00").
+ */
+export function parseBackendDate(
+  input: string | Date | null | undefined
+): Date | null {
+  if (!input) return null;
+  if (input instanceof Date) {
+    return Number.isNaN(input.getTime()) ? null : input;
+  }
+  const trimmed = input.trim();
+  if (!trimmed) return null;
+
+  const normalized = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(
+    trimmed
+  )
+    ? `${trimmed}Z`
+    : trimmed;
+
+  const parsed = new Date(normalized);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+/**
+ * Returns today's calendar date (YYYY-MM-DD) in Africa/Cairo timezone.
+ */
+export function getCairoTodayIsoDate(): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: CAIRO_TIMEZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+}
+
 export function formatCairoDate(
-  isoDateOrUtc: string | Date,
+  isoDateOrUtc: string | Date | null | undefined,
   locale: AppLocale | string = "ar"
 ): string {
-  const date =
-    typeof isoDateOrUtc === "string" ? new Date(isoDateOrUtc) : isoDateOrUtc;
-  if (Number.isNaN(date.getTime())) return String(isoDateOrUtc);
+  const date = parseBackendDate(isoDateOrUtc);
+  if (!date) return isoDateOrUtc ? String(isoDateOrUtc) : "—";
 
   return new Intl.DateTimeFormat(resolveIntlLocale(locale), {
     timeZone: CAIRO_TIMEZONE,
@@ -23,11 +58,11 @@ export function formatCairoDate(
 }
 
 export function formatCairoDateTime(
-  isoUtc: string | Date,
+  isoUtc: string | Date | null | undefined,
   locale: AppLocale | string = "ar"
 ): string {
-  const date = typeof isoUtc === "string" ? new Date(isoUtc) : isoUtc;
-  if (Number.isNaN(date.getTime())) return String(isoUtc);
+  const date = parseBackendDate(isoUtc);
+  if (!date) return isoUtc ? String(isoUtc) : "—";
 
   return new Intl.DateTimeFormat(resolveIntlLocale(locale), {
     timeZone: CAIRO_TIMEZONE,
@@ -40,11 +75,11 @@ export function formatCairoDateTime(
 }
 
 export function formatCairoTime(
-  isoUtc: string | Date,
+  isoUtc: string | Date | null | undefined,
   locale: AppLocale | string = "ar"
 ): string {
-  const date = typeof isoUtc === "string" ? new Date(isoUtc) : isoUtc;
-  if (Number.isNaN(date.getTime())) return String(isoUtc);
+  const date = parseBackendDate(isoUtc);
+  if (!date) return isoUtc ? String(isoUtc) : "—";
 
   return new Intl.DateTimeFormat(resolveIntlLocale(locale), {
     timeZone: CAIRO_TIMEZONE,

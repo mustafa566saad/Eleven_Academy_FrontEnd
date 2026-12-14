@@ -83,29 +83,68 @@ export async function parseProblemDetails(
 }
 
 /**
+ * Extracts a user-facing error message from an ApiRequestError, flattening
+ * ASP.NET Core ValidationProblemDetails.errors when present.
+ */
+export function formatApiError(
+  error: unknown,
+  fallback = "An unexpected error occurred"
+): string {
+  if (!isApiRequestError(error)) {
+    return error instanceof Error ? error.message : fallback;
+  }
+  if (error.isValidationError) {
+    const messages = Object.values(error.errors)
+      .flat()
+      .filter((m): m is string => Boolean(m && m.trim()));
+    if (messages.length > 0) {
+      return messages.join(" • ");
+    }
+  }
+  return error.message || fallback;
+}
+
+/**
  * Maps ASP.NET Core ValidationProblemDetails.errors keys (PascalCase or camelCase)
- * onto React Hook Form fields cleanly.
+ * onto React Hook Form fields cleanly, returning any unrendered/model-level errors
+ * for display in a top-level alert banner.
  */
 export function applyValidationErrorsToForm<TFieldValues extends FieldValues>(
   error: unknown,
-  setError: UseFormSetError<TFieldValues>
+  setError: UseFormSetError<TFieldValues>,
+  hiddenFields: string[] = []
 ): string | null {
   if (!isApiRequestError(error)) {
     return error instanceof Error ? error.message : "An unexpected error occurred";
   }
 
   if (error.isValidationError) {
+    const hiddenSet = new Set(hiddenFields.map((f) => f.toLowerCase()));
+    const unmappedMessages: string[] = [];
     let mappedAny = false;
+
     for (const [rawKey, messages] of Object.entries(error.errors)) {
       if (!messages?.length) continue;
+      if (!rawKey.trim()) {
+        unmappedMessages.push(...messages);
+        continue;
+      }
       // Convert ASP.NET PascalCase keys (e.g. "FirstName") to camelCase ("firstName")
       const normalizedKey =
         rawKey.charAt(0).toLowerCase() + rawKey.slice(1);
+      if (hiddenSet.has(normalizedKey.toLowerCase())) {
+        unmappedMessages.push(...messages);
+        continue;
+      }
       setError(normalizedKey as Path<TFieldValues>, {
         type: "server",
         message: messages[0],
       });
       mappedAny = true;
+    }
+
+    if (unmappedMessages.length > 0) {
+      return unmappedMessages.join(" • ");
     }
     if (mappedAny) return error.problem.detail ?? null;
   }

@@ -11,7 +11,7 @@ import {
   listAdminInstructors,
   uploadInstructorPhoto,
 } from "@/lib/api/endpoints/admin";
-import { isApiRequestError } from "@/lib/api/errors";
+import { formatApiError } from "@/lib/api/errors";
 import { PERMISSIONS } from "@/lib/auth/rbac";
 import { validateImageUpload } from "@/lib/validation/files";
 import { PermissionGate } from "@/components/shared/permission-gate";
@@ -26,6 +26,7 @@ export default function AdminInstructorsPage() {
   const [nameAr, setNameAr] = useState("");
   const [nameEn, setNameEn] = useState("");
   const [specAr, setSpecAr] = useState("");
+  const [specEn, setSpecEn] = useState("");
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
 
   const query = useQuery({
@@ -48,7 +49,7 @@ export default function AdminInstructorsPage() {
                 {
                   languageCode: "en",
                   name: nameEn.trim(),
-                  specialization: specAr.trim() || null,
+                  specialization: specEn.trim() || null,
                 },
               ]
             : []),
@@ -59,11 +60,11 @@ export default function AdminInstructorsPage() {
       setNameAr("");
       setNameEn("");
       setSpecAr("");
+      setSpecEn("");
       setErrorBanner(null);
       void queryClient.invalidateQueries({ queryKey: ["admin", "instructors"] });
     },
-    onError: (err) =>
-      setErrorBanner(isApiRequestError(err) ? err.message : tCommon("error")),
+    onError: (err) => setErrorBanner(formatApiError(err, tCommon("error"))),
   });
 
   const photoMutation = useMutation({
@@ -72,8 +73,7 @@ export default function AdminInstructorsPage() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["admin", "instructors"] });
     },
-    onError: (err) =>
-      setErrorBanner(isApiRequestError(err) ? err.message : tCommon("error")),
+    onError: (err) => setErrorBanner(formatApiError(err, tCommon("error"))),
   });
 
   const deleteMutation = useMutation({
@@ -81,8 +81,7 @@ export default function AdminInstructorsPage() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["admin", "instructors"] });
     },
-    onError: (err) =>
-      setErrorBanner(isApiRequestError(err) ? err.message : tCommon("error")),
+    onError: (err) => setErrorBanner(formatApiError(err, tCommon("error"))),
   });
 
   function handleSubmit(e: FormEvent) {
@@ -121,7 +120,7 @@ export default function AdminInstructorsPage() {
       {showForm && (
         <form
           onSubmit={handleSubmit}
-          className="grid grid-cols-1 gap-3 rounded-xl border border-border bg-card p-5 sm:grid-cols-4"
+          className="grid grid-cols-1 gap-3 rounded-xl border border-border bg-card p-5 sm:grid-cols-5"
         >
           <input
             type="text"
@@ -143,6 +142,13 @@ export default function AdminInstructorsPage() {
             placeholder={t("specAr")}
             value={specAr}
             onChange={(e) => setSpecAr(e.target.value)}
+            className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
+          />
+          <input
+            type="text"
+            placeholder="Specialization (EN)"
+            value={specEn}
+            onChange={(e) => setSpecEn(e.target.value)}
             className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
           />
           <Button

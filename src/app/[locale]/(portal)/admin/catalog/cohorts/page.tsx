@@ -14,7 +14,7 @@ import {
   listAdminCourses,
   listCohortSessions,
 } from "@/lib/api/endpoints/admin";
-import { isApiRequestError } from "@/lib/api/errors";
+import { formatApiError } from "@/lib/api/errors";
 import { formatCairoDate, formatCairoDateTime } from "@/lib/format/datetime";
 import { PERMISSIONS } from "@/lib/auth/rbac";
 import { CohortStatus, SessionType } from "@/types/enums";
@@ -40,9 +40,13 @@ export default function AdminCohortsPage() {
 
   // Session form
   const [sessionTitle, setSessionTitle] = useState("");
+  const [sessionType, setSessionType] = useState<SessionType>(
+    SessionType.InPerson
+  );
   const [startsAt, setStartsAt] = useState("");
   const [endsAt, setEndsAt] = useState("");
   const [room, setRoom] = useState("");
+  const [meetingLink, setMeetingLink] = useState("");
 
   const cohortsQuery = useQuery({
     queryKey: queryKeys.admin.cohorts({ page: 1 }),
@@ -61,73 +65,98 @@ export default function AdminCohortsPage() {
   });
 
   const createCohortMutation = useMutation({
-    mutationFn: () =>
-      createAdminCohort({
+    mutationFn: () => {
+      const cap = capacity.trim() ? Number(capacity) : null;
+      return createAdminCohort({
         courseId,
         code: code.trim(),
         startDate,
         endDate,
-        capacity: Number(capacity) || 10,
+        capacity: cap,
         status: CohortStatus.Open,
-      }),
+      });
+    },
     onSuccess: () => {
       setShowCohortForm(false);
       setCode("");
       setErrorBanner(null);
       void queryClient.invalidateQueries({ queryKey: ["admin", "cohorts"] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.admin.dashboard() });
+      void queryClient.invalidateQueries({
+        queryKey: ["instructor", "available-cohorts"],
+      });
     },
-    onError: (err) =>
-      setErrorBanner(isApiRequestError(err) ? err.message : tCommon("error")),
+    onError: (err) => setErrorBanner(formatApiError(err, tCommon("error"))),
   });
 
   const deleteCohortMutation = useMutation({
     mutationFn: (id: string) => deleteAdminCohort(id),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["admin", "cohorts"] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.admin.dashboard() });
+      void queryClient.invalidateQueries({
+        queryKey: ["instructor", "available-cohorts"],
+      });
     },
-    onError: (err) =>
-      setErrorBanner(isApiRequestError(err) ? err.message : tCommon("error")),
+    onError: (err) => setErrorBanner(formatApiError(err, tCommon("error"))),
   });
 
   const createSessionMutation = useMutation({
     mutationFn: () =>
       createCohortSession(selectedCohortId!, {
         title: sessionTitle.trim(),
-        type: SessionType.InPerson,
+        type: sessionType,
         startsAt: new Date(startsAt).toISOString(),
         endsAt: new Date(endsAt).toISOString(),
         room: room.trim() || null,
+        meetingLink: meetingLink.trim() || null,
       }),
     onSuccess: () => {
       setSessionTitle("");
       setRoom("");
+      setMeetingLink("");
       setErrorBanner(null);
       void queryClient.invalidateQueries({
         queryKey: ["admin", "cohort-sessions", selectedCohortId],
       });
     },
-    onError: (err) =>
-      setErrorBanner(isApiRequestError(err) ? err.message : tCommon("error")),
+    onError: (err) => setErrorBanner(formatApiError(err, tCommon("error"))),
   });
 
   const deleteSessionMutation = useMutation({
     mutationFn: (id: string) => deleteAdminSession(id),
     onSuccess: () => {
+      setErrorBanner(null);
       void queryClient.invalidateQueries({
         queryKey: ["admin", "cohort-sessions", selectedCohortId],
       });
     },
+    onError: (err) => setErrorBanner(formatApiError(err, tCommon("error"))),
   });
 
   function handleCreateCohort(e: FormEvent) {
     e.preventDefault();
     if (!courseId || !code.trim() || !startDate || !endDate) return;
+    if (endDate < startDate) {
+      setErrorBanner("Cohort end date must be on or after the start date.");
+      return;
+    }
+    if (capacity.trim() && (!Number.isInteger(Number(capacity)) || Number(capacity) < 1)) {
+      setErrorBanner("Capacity must be a positive integer or left blank for unlimited.");
+      return;
+    }
+    setErrorBanner(null);
     createCohortMutation.mutate();
   }
 
   function handleCreateSession(e: FormEvent) {
     e.preventDefault();
     if (!selectedCohortId || !sessionTitle.trim() || !startsAt || !endsAt) return;
+    if (new Date(endsAt).getTime() <= new Date(startsAt).getTime()) {
+      setErrorBanner("Session end time must be after start time.");
+      return;
+    }
+    setErrorBanner(null);
     createSessionMutation.mutate();
   }
 
@@ -276,11 +305,30 @@ export default function AdminCohortsPage() {
                     onChange={(e) => setSessionTitle(e.target.value)}
                     className="h-9 rounded-lg border border-input bg-background px-3 text-sm"
                   />
+                  <select
+                    value={sessionType}
+                    onChange={(e) =>
+                      setSessionType(Number(e.target.value) as SessionType)
+                    }
+                    className="h-9 rounded-lg border border-input bg-background px-3 text-sm"
+                  >
+                    <option value={SessionType.InPerson}>In-Person</option>
+                    <option value={SessionType.Online}>Online</option>
+                    <option value={SessionType.Hybrid}>Hybrid</option>
+                  </select>
                   <input
                     type="text"
                     placeholder="Room (e.g. Studio 01)"
                     value={room}
                     onChange={(e) => setRoom(e.target.value)}
+                    className="h-9 rounded-lg border border-input bg-background px-3 text-sm"
+                  />
+                  <input
+                    type="url"
+                    dir="ltr"
+                    placeholder="Meeting link (https://...)"
+                    value={meetingLink}
+                    onChange={(e) => setMeetingLink(e.target.value)}
                     className="h-9 rounded-lg border border-input bg-background px-3 text-sm"
                   />
                   <input

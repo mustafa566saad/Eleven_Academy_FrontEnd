@@ -14,8 +14,8 @@ import {
   listCohortEvaluations,
   updateEvaluation,
 } from "@/lib/api/endpoints/instructor";
-import { isApiRequestError } from "@/lib/api/errors";
-import { formatCairoDate } from "@/lib/format/datetime";
+import { formatApiError, isApiRequestError } from "@/lib/api/errors";
+import { formatCairoDate, getCairoTodayIsoDate } from "@/lib/format/datetime";
 import { Button } from "@/components/ui/button";
 
 export default function InstructorEvaluationsPage() {
@@ -31,7 +31,7 @@ export default function InstructorEvaluationsPage() {
   const [studentId, setStudentId] = useState("");
   const [rubricId, setRubricId] = useState("");
   const [evaluationDate, setEvaluationDate] = useState(
-    () => new Date().toISOString().slice(0, 10)
+    () => getCairoTodayIsoDate()
   );
   const [comments, setComments] = useState("");
   const [isVisible, setIsVisible] = useState(true);
@@ -97,7 +97,7 @@ export default function InstructorEvaluationsPage() {
       if (isApiRequestError(err) && err.isConflict) {
         setErrorBanner(t("conflictError"));
       } else {
-        setErrorBanner(isApiRequestError(err) ? err.message : tCommon("error"));
+        setErrorBanner(formatApiError(err, tCommon("error")));
       }
     },
   });
@@ -121,7 +121,9 @@ export default function InstructorEvaluationsPage() {
       setRowVersion(detail.rowVersion);
       setStudentId(detail.studentId);
       setRubricId(detail.rubricId);
-      setEvaluationDate(detail.evaluationDate);
+      setEvaluationDate(
+        detail.evaluationDate ? detail.evaluationDate.slice(0, 10) : getCairoTodayIsoDate()
+      );
       setComments(detail.comments ?? "");
       setIsVisible(detail.isVisible);
       const nextScores: Record<string, { score: string; comment: string }> = {};
@@ -134,13 +136,28 @@ export default function InstructorEvaluationsPage() {
       setScoresMap(nextScores);
       setShowForm(true);
     } catch (err) {
-      setErrorBanner(isApiRequestError(err) ? err.message : tCommon("error"));
+      setErrorBanner(formatApiError(err, tCommon("error")));
     }
   }
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (!rubricId || (!editingId && !studentId)) return;
+    const criteria = selectedRubric?.criteria ?? [];
+    if (criteria.length === 0) {
+      setErrorBanner("Selected rubric has no criteria configured.");
+      return;
+    }
+    for (const c of criteria) {
+      const val = Number(scoresMap[c.id]?.score ?? 0);
+      if (!Number.isFinite(val) || val < 0 || val > c.maxScore) {
+        setErrorBanner(
+          `Score for "${c.name ?? c.id}" must be between 0 and ${c.maxScore}.`
+        );
+        return;
+      }
+    }
+    setErrorBanner(null);
     saveMutation.mutate();
   }
 

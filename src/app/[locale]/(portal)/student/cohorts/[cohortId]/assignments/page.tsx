@@ -5,6 +5,8 @@ import { useParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import {
+  ArrowLeft,
+  ArrowRight,
   CheckCircle2,
   Clock,
   Download,
@@ -12,15 +14,18 @@ import {
   Upload,
   X,
 } from "lucide-react";
+import { Link } from "@/i18n/navigation";
+import { isRtlLocale } from "@/i18n/routing";
 import { queryKeys } from "@/lib/api/query-keys";
 import {
   getMyAssignmentSubmissions,
   getMyCohortAssignments,
   submitMyAssignment,
 } from "@/lib/api/endpoints/student";
-import { isApiRequestError } from "@/lib/api/errors";
-import { formatCairoDateTime } from "@/lib/format/datetime";
+import { formatApiError, isApiRequestError } from "@/lib/api/errors";
+import { formatCairoDateTime, parseBackendDate } from "@/lib/format/datetime";
 import { validateDocumentUpload } from "@/lib/validation/files";
+import { LatePolicy } from "@/types/enums";
 import { useFileDownload } from "@/hooks/use-file-download";
 import { PaymentOverdueBanner } from "@/components/portal/payment-overdue-banner";
 import { Button } from "@/components/ui/button";
@@ -28,9 +33,11 @@ import { Button } from "@/components/ui/button";
 export default function StudentCohortAssignmentsPage() {
   const { cohortId } = useParams<{ cohortId: string }>();
   const t = useTranslations("student.assignments");
+  const tWorkspace = useTranslations("student.cohortWorkspace");
   const tInstAsg = useTranslations("instructor.assignments");
   const tCommon = useTranslations("common");
   const locale = useLocale();
+  const BackIcon = isRtlLocale(locale) ? ArrowRight : ArrowLeft;
   const queryClient = useQueryClient();
   const [activeAssignmentId, setActiveAssignmentId] = useState<string | null>(
     null
@@ -39,6 +46,7 @@ export default function StudentCohortAssignmentsPage() {
   const [files, setFiles] = useState<File[]>([]);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [nowMs] = useState(() => Date.now());
 
   const { downloadFile, downloadingUrl } = useFileDownload((err) => {
     setErrorMsg(isApiRequestError(err) ? err.message : tCommon("error"));
@@ -74,7 +82,7 @@ export default function StudentCohortAssignmentsPage() {
     },
     onError: (err) => {
       setSuccessMsg(null);
-      setErrorMsg(isApiRequestError(err) ? err.message : tCommon("error"));
+      setErrorMsg(formatApiError(err, tCommon("error")));
     },
   });
 
@@ -91,7 +99,16 @@ export default function StudentCohortAssignmentsPage() {
 
   return (
     <div className="space-y-5 text-start">
-      <h1 className="text-2xl font-bold text-foreground">{t("title")}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+        <h1 className="text-2xl font-bold text-foreground">{t("title")}</h1>
+        <Link
+          href={`/student/cohorts/${cohortId}`}
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 text-xs font-semibold text-foreground hover:border-eleven-emerald"
+        >
+          <BackIcon className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>{tWorkspace("sessionsTab")} / {tWorkspace("materialsTab")}</span>
+        </Link>
+      </div>
 
       {isLocked && (
         <PaymentOverdueBanner
@@ -127,7 +144,11 @@ export default function StudentCohortAssignmentsPage() {
             assignmentsQuery.data.items.map((asg) => {
               const isOpen = activeAssignmentId === asg.id;
               const sub = asg.mySubmission;
-              const canSubmit = !sub || sub.canResubmit;
+              const dueObj = parseBackendDate(asg.dueDate);
+              const isPastDue = dueObj ? dueObj.getTime() < nowMs : false;
+              const blockedByLatePolicy =
+                isPastDue && asg.latePolicy?.policy === LatePolicy.Reject;
+              const canSubmit = (!sub || sub.canResubmit) && !blockedByLatePolicy;
 
               return (
                 <div
@@ -180,20 +201,26 @@ export default function StudentCohortAssignmentsPage() {
                         onClick={() => {
                           setSuccessMsg(null);
                           setErrorMsg(null);
+                          setResponseText("");
+                          setFiles([]);
                           setActiveAssignmentId(isOpen ? null : asg.id);
                         }}
                       >
                         {isOpen ? (
                           <X className="h-3.5 w-3.5" />
-                        ) : (
+                        ) : canSubmit ? (
                           <Upload className="h-3.5 w-3.5" />
+                        ) : (
+                          <History className="h-3.5 w-3.5" />
                         )}
                         <span>
                           {isOpen
                             ? tCommon("cancel")
-                            : sub
-                              ? t("resubmitWork")
-                              : t("submitWork")}
+                            : !canSubmit
+                              ? t("history")
+                              : sub
+                                ? t("resubmitWork")
+                                : t("submitWork")}
                         </span>
                       </Button>
                     </div>

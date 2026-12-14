@@ -13,8 +13,9 @@ import {
   listAdminRoles,
   listAdminUsers,
   toggleAdminUserStatus,
+  updateAdminUserRoles,
 } from "@/lib/api/endpoints/admin";
-import { isApiRequestError } from "@/lib/api/errors";
+import { formatApiError } from "@/lib/api/errors";
 import { useAuth } from "@/lib/auth/auth-context";
 import { PERMISSIONS } from "@/lib/auth/rbac";
 import { PermissionGate } from "@/components/shared/permission-gate";
@@ -24,7 +25,7 @@ export default function AdminUsersAndRolesPage() {
   const t = useTranslations("admin.users");
   const tCommon = useTranslations("common");
   const queryClient = useQueryClient();
-  const { hasPermission, hasAnyPermission } = useAuth();
+  const { user: currentUser, hasPermission, hasAnyPermission } = useAuth();
   const canReadUsers = hasPermission(PERMISSIONS.USERS_READ);
   const canReadRoles = hasAnyPermission([
     PERMISSIONS.ROLES_MANAGE,
@@ -36,6 +37,10 @@ export default function AdminUsersAndRolesPage() {
   const [search, setSearch] = useState("");
   const [showUserForm, setShowUserForm] = useState(false);
   const [showRoleForm, setShowRoleForm] = useState(false);
+  const [editingRolesUserId, setEditingRolesUserId] = useState<string | null>(
+    null
+  );
+  const [editingRolesList, setEditingRolesList] = useState<string[]>([]);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
 
   // User form
@@ -86,8 +91,19 @@ export default function AdminUsersAndRolesPage() {
       setErrorBanner(null);
       void queryClient.invalidateQueries({ queryKey: ["admin", "users"] });
     },
-    onError: (err) =>
-      setErrorBanner(isApiRequestError(err) ? err.message : tCommon("error")),
+    onError: (err) => setErrorBanner(formatApiError(err, tCommon("error"))),
+  });
+
+  const updateUserRolesMutation = useMutation({
+    mutationFn: ({ id, roles }: { id: string; roles: string[] }) =>
+      updateAdminUserRoles(id, roles),
+    onSuccess: () => {
+      setEditingRolesUserId(null);
+      setEditingRolesList([]);
+      setErrorBanner(null);
+      void queryClient.invalidateQueries({ queryKey: ["admin", "users"] });
+    },
+    onError: (err) => setErrorBanner(formatApiError(err, tCommon("error"))),
   });
 
   const toggleStatusMutation = useMutation({
@@ -96,8 +112,7 @@ export default function AdminUsersAndRolesPage() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["admin", "users"] });
     },
-    onError: (err) =>
-      setErrorBanner(isApiRequestError(err) ? err.message : tCommon("error")),
+    onError: (err) => setErrorBanner(formatApiError(err, tCommon("error"))),
   });
 
   const createRoleMutation = useMutation({
@@ -115,8 +130,7 @@ export default function AdminUsersAndRolesPage() {
       setErrorBanner(null);
       void queryClient.invalidateQueries({ queryKey: queryKeys.admin.roles() });
     },
-    onError: (err) =>
-      setErrorBanner(isApiRequestError(err) ? err.message : tCommon("error")),
+    onError: (err) => setErrorBanner(formatApiError(err, tCommon("error"))),
   });
 
   const deleteRoleMutation = useMutation({
@@ -124,8 +138,7 @@ export default function AdminUsersAndRolesPage() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.admin.roles() });
     },
-    onError: (err) =>
-      setErrorBanner(isApiRequestError(err) ? err.message : tCommon("error")),
+    onError: (err) => setErrorBanner(formatApiError(err, tCommon("error"))),
   });
 
   function handleCreateUser(e: FormEvent) {
@@ -262,6 +275,67 @@ export default function AdminUsersAndRolesPage() {
             </form>
           )}
 
+          {editingRolesUserId && (
+            <div className="space-y-3 rounded-xl border border-eleven-emerald/50 bg-card p-5">
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-bold text-foreground">
+                  {t("rolesTab")}
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setEditingRolesUserId(null)}
+                  className="rounded p-1 text-muted-foreground hover:bg-muted cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {(rolesQuery.data ?? []).map((r) => {
+                  const roleName = r.name ?? "";
+                  const checked = editingRolesList.includes(roleName);
+                  return (
+                    <label
+                      key={r.id}
+                      className="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-1.5 text-xs cursor-pointer"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() =>
+                          setEditingRolesList((prev) =>
+                            checked
+                              ? prev.filter((item) => item !== roleName)
+                              : [...prev, roleName]
+                          )
+                        }
+                      />
+                      <span>{roleName}</span>
+                    </label>
+                  );
+                })}
+              </div>
+              <div className="flex justify-end">
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="sm"
+                  disabled={
+                    updateUserRolesMutation.isPending ||
+                    editingRolesList.length === 0
+                  }
+                  onClick={() =>
+                    updateUserRolesMutation.mutate({
+                      id: editingRolesUserId,
+                      roles: editingRolesList,
+                    })
+                  }
+                >
+                  {tCommon("save")}
+                </Button>
+              </div>
+            </div>
+          )}
+
           <div className="overflow-x-auto rounded-xl border border-border bg-card">
             <table className="w-full text-start text-sm">
               <thead className="border-b border-border bg-muted/40 text-xs font-semibold text-muted-foreground">
@@ -305,21 +379,41 @@ export default function AdminUsersAndRolesPage() {
                       </span>
                     </td>
                     <td className="px-4 py-3 text-end">
-                      <PermissionGate permission={PERMISSIONS.USERS_ACTIVATE}>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={() =>
-                            toggleStatusMutation.mutate({
-                              id: u.id,
-                              isActive: !u.isActive,
-                            })
-                          }
-                        >
-                          {u.isActive ? t("deactivate") : t("activate")}
-                        </Button>
-                      </PermissionGate>
+                      <div className="flex items-center justify-end gap-2">
+                        <PermissionGate permission={PERMISSIONS.ROLES_MANAGE}>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              setEditingRolesUserId(u.id);
+                              setEditingRolesList(u.roles ?? []);
+                            }}
+                          >
+                            <Shield className="h-3.5 w-3.5" />
+                            <span>{t("rolesTab")}</span>
+                          </Button>
+                        </PermissionGate>
+                        <PermissionGate permission={PERMISSIONS.USERS_ACTIVATE}>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            disabled={
+                              toggleStatusMutation.isPending ||
+                              (u.id === currentUser?.id && u.isActive)
+                            }
+                            onClick={() =>
+                              toggleStatusMutation.mutate({
+                                id: u.id,
+                                isActive: !u.isActive,
+                              })
+                            }
+                          >
+                            {u.isActive ? t("deactivate") : t("activate")}
+                          </Button>
+                        </PermissionGate>
+                      </div>
                     </td>
                   </tr>
                 ))}

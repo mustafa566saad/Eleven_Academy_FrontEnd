@@ -27,8 +27,8 @@ import {
   updateAssignment,
   uploadAssignmentAttachment,
 } from "@/lib/api/endpoints/instructor";
-import { isApiRequestError } from "@/lib/api/errors";
-import { formatCairoDateTime } from "@/lib/format/datetime";
+import { formatApiError } from "@/lib/api/errors";
+import { formatCairoDateTime, parseBackendDate } from "@/lib/format/datetime";
 import { validateDocumentUpload } from "@/lib/validation/files";
 import { useFileDownload } from "@/hooks/use-file-download";
 import { LatePolicy, SubmissionStatus } from "@/types/enums";
@@ -36,8 +36,8 @@ import type { AssignmentSummaryDto } from "@/types/instructor";
 import { Button } from "@/components/ui/button";
 
 function toLocalDateTimeInput(isoUtc: string): string {
-  const d = new Date(isoUtc);
-  if (Number.isNaN(d.getTime())) return "";
+  const d = parseBackendDate(isoUtc);
+  if (!d) return "";
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
@@ -79,7 +79,7 @@ export default function InstructorAssignmentsPage() {
 
   // Grading form fields
   const [gradeScore, setGradeScore] = useState("");
-  const [gradeFeedback, setGradeFeedback] = useState("");
+  const [gradeFeedback, setGradeFeedback] = useState<string | null>(null);
 
   const assignmentsQuery = useQuery({
     queryKey: queryKeys.instructor.assignments(cohortId, 1),
@@ -148,7 +148,7 @@ export default function InstructorAssignmentsPage() {
       });
     },
     onError: (err) => {
-      setErrorBanner(isApiRequestError(err) ? err.message : tCommon("error"));
+      setErrorBanner(formatApiError(err, tCommon("error")));
     },
   });
 
@@ -164,20 +164,23 @@ export default function InstructorAssignmentsPage() {
       });
     },
     onError: (err) => {
-      setErrorBanner(isApiRequestError(err) ? err.message : tCommon("error"));
+      setErrorBanner(formatApiError(err, tCommon("error")));
     },
   });
 
   const attachMutation = useMutation({
     mutationFn: ({ id, file }: { id: string; file: File }) =>
       uploadAssignmentAttachment(id, file),
-    onSuccess: () => {
+    onSuccess: (_, vars) => {
       void queryClient.invalidateQueries({
-        queryKey: ["instructor", "assignment-detail", selectedAssignmentId],
+        queryKey: ["instructor", "assignment-detail", vars.id],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ["instructor", "cohorts", cohortId, "assignments"],
       });
     },
     onError: (err) => {
-      setErrorBanner(isApiRequestError(err) ? err.message : tCommon("error"));
+      setErrorBanner(formatApiError(err, tCommon("error")));
     },
   });
 
@@ -189,23 +192,33 @@ export default function InstructorAssignmentsPage() {
       assignmentId: string;
       attachmentId: string;
     }) => deleteAssignmentAttachment(assignmentId, attachmentId),
-    onSuccess: () => {
+    onSuccess: (_, vars) => {
       void queryClient.invalidateQueries({
-        queryKey: ["instructor", "assignment-detail", selectedAssignmentId],
+        queryKey: ["instructor", "assignment-detail", vars.assignmentId],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ["instructor", "cohorts", cohortId, "assignments"],
       });
     },
+    onError: (err) => {
+      setErrorBanner(formatApiError(err, tCommon("error")));
+    },
   });
+
+  const effectiveGradeFeedback =
+    gradeFeedback ?? submissionDetailQuery.data?.feedback ?? "";
 
   const gradeMutation = useMutation({
     mutationFn: () => {
       if (!selectedSubmissionId) throw new Error("No submission selected");
       return gradeSubmission(selectedSubmissionId, {
         score: Number(gradeScore),
-        feedback: gradeFeedback.trim() || null,
+        feedback: effectiveGradeFeedback.trim() || null,
       });
     },
     onSuccess: () => {
       setErrorBanner(null);
+      setGradeFeedback(null);
       void queryClient.invalidateQueries({
         queryKey: [
           "instructor",
@@ -219,7 +232,7 @@ export default function InstructorAssignmentsPage() {
       });
     },
     onError: (err) => {
-      setErrorBanner(isApiRequestError(err) ? err.message : tCommon("error"));
+      setErrorBanner(formatApiError(err, tCommon("error")));
     },
   });
 
@@ -252,12 +265,34 @@ export default function InstructorAssignmentsPage() {
   function handleSaveAssignment(e: FormEvent) {
     e.preventDefault();
     if (!title.trim() || !dueDate) return;
+    const parsedMax = maxScore ? Number(maxScore) : 100;
+    if (!Number.isFinite(parsedMax) || parsedMax <= 0) {
+      setErrorBanner("Max score must be greater than 0.");
+      return;
+    }
+    if (
+      latePolicy === LatePolicy.AllowWithPenalty &&
+      penaltyPerDay &&
+      maxPenalty &&
+      Number(penaltyPerDay) > Number(maxPenalty)
+    ) {
+      setErrorBanner("Penalty per day cannot exceed max penalty percentage.");
+      return;
+    }
+    setErrorBanner(null);
     saveAssignmentMutation.mutate();
   }
 
   function handleSaveGrade(e: FormEvent) {
     e.preventDefault();
     if (gradeScore === "") return;
+    const scoreNum = Number(gradeScore);
+    const maxAllowed = detailQuery.data?.maxScore ?? 100;
+    if (!Number.isFinite(scoreNum) || scoreNum < 0 || scoreNum > maxAllowed) {
+      setErrorBanner(`Score must be between 0 and ${maxAllowed}.`);
+      return;
+    }
+    setErrorBanner(null);
     gradeMutation.mutate();
   }
 
@@ -708,7 +743,7 @@ export default function InstructorAssignmentsPage() {
                                   setGradeScore(
                                     sub.score !== null ? String(sub.score) : ""
                                   );
-                                  setGradeFeedback("");
+                                  setGradeFeedback(null);
                                 }}
                               >
                                 {t("gradeButton")}
@@ -800,7 +835,7 @@ export default function InstructorAssignmentsPage() {
                       <input
                         id="grade-score"
                         type="number"
-                        step="0.5"
+                        step="0.25"
                         min={0}
                         max={detailQuery.data.maxScore}
                         required
@@ -819,9 +854,8 @@ export default function InstructorAssignmentsPage() {
                       <input
                         id="grade-feedback"
                         type="text"
-                        value={gradeFeedback}
+                        value={effectiveGradeFeedback}
                         onChange={(e) => setGradeFeedback(e.target.value)}
-                        placeholder={submissionDetailQuery.data.feedback ?? ""}
                         className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm"
                       />
                     </div>

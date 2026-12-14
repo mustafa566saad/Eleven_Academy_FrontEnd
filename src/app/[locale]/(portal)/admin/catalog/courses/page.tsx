@@ -12,7 +12,7 @@ import {
   reorderAdminCourses,
   uploadCourseThumbnail,
 } from "@/lib/api/endpoints/admin";
-import { isApiRequestError } from "@/lib/api/errors";
+import { formatApiError } from "@/lib/api/errors";
 import { validateImageUpload } from "@/lib/validation/files";
 import { PERMISSIONS } from "@/lib/auth/rbac";
 import { PermissionGate } from "@/components/shared/permission-gate";
@@ -28,6 +28,7 @@ export default function AdminCoursesPage() {
   const [titleAr, setTitleAr] = useState("");
   const [titleEn, setTitleEn] = useState("");
   const [descAr, setDescAr] = useState("");
+  const [descEn, setDescEn] = useState("");
   const [isPublished, setIsPublished] = useState(true);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
 
@@ -41,7 +42,7 @@ export default function AdminCoursesPage() {
       const translations = [
         { languageCode: "ar", title: titleAr.trim(), description: descAr.trim() || null },
         ...(titleEn.trim()
-          ? [{ languageCode: "en", title: titleEn.trim(), description: descAr.trim() || null }]
+          ? [{ languageCode: "en", title: titleEn.trim(), description: descEn.trim() || null }]
           : []),
       ];
       return createAdminCourse({
@@ -56,11 +57,11 @@ export default function AdminCoursesPage() {
       setTitleAr("");
       setTitleEn("");
       setDescAr("");
+      setDescEn("");
       setErrorBanner(null);
       void queryClient.invalidateQueries({ queryKey: ["admin", "courses"] });
     },
-    onError: (err) =>
-      setErrorBanner(isApiRequestError(err) ? err.message : tCommon("error")),
+    onError: (err) => setErrorBanner(formatApiError(err, tCommon("error"))),
   });
 
   const thumbMutation = useMutation({
@@ -69,8 +70,7 @@ export default function AdminCoursesPage() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["admin", "courses"] });
     },
-    onError: (err) =>
-      setErrorBanner(isApiRequestError(err) ? err.message : tCommon("error")),
+    onError: (err) => setErrorBanner(formatApiError(err, tCommon("error"))),
   });
 
   const deleteMutation = useMutation({
@@ -78,15 +78,16 @@ export default function AdminCoursesPage() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["admin", "courses"] });
     },
-    onError: (err) =>
-      setErrorBanner(isApiRequestError(err) ? err.message : tCommon("error")),
+    onError: (err) => setErrorBanner(formatApiError(err, tCommon("error"))),
   });
 
   const reorderMutation = useMutation({
     mutationFn: (ids: string[]) => reorderAdminCourses(ids),
     onSuccess: () => {
+      setErrorBanner(null);
       void queryClient.invalidateQueries({ queryKey: ["admin", "courses"] });
     },
+    onError: (err) => setErrorBanner(formatApiError(err, tCommon("error"))),
   });
 
   const items = coursesQuery.data?.items ?? [];
@@ -164,13 +165,22 @@ export default function AdminCoursesPage() {
               className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
             />
           </div>
-          <textarea
-            rows={2}
-            placeholder="Description (AR)"
-            value={descAr}
-            onChange={(e) => setDescAr(e.target.value)}
-            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
-          />
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <textarea
+              rows={2}
+              placeholder="Description (AR)"
+              value={descAr}
+              onChange={(e) => setDescAr(e.target.value)}
+              className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
+            />
+            <textarea
+              rows={2}
+              placeholder="Description (EN)"
+              value={descEn}
+              onChange={(e) => setDescEn(e.target.value)}
+              className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
+            />
+          </div>
           <div className="flex items-center justify-between">
             <label className="inline-flex items-center gap-2 text-sm cursor-pointer">
               <input

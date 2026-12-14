@@ -1,16 +1,20 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { CheckCheck, Clock, Lock, Save, Search } from "lucide-react";
 import { queryKeys } from "@/lib/api/query-keys";
+import { useAuth } from "@/lib/auth/auth-context";
+import { PERMISSIONS } from "@/lib/auth/rbac";
+import { listCohortSessions } from "@/lib/api/endpoints/admin";
 import {
   bulkMarkSessionAttendance,
   getSessionAttendanceRoster,
   updateSingleAttendance,
 } from "@/lib/api/endpoints/instructor";
-import { isApiRequestError } from "@/lib/api/errors";
+import { formatApiError } from "@/lib/api/errors";
 import { formatCairoDateTime } from "@/lib/format/datetime";
 import { AttendanceStatus } from "@/types/enums";
 import { Button } from "@/components/ui/button";
@@ -24,10 +28,13 @@ interface DraftRow {
 }
 
 export default function InstructorSessionAttendancePage() {
+  const { cohortId } = useParams<{ cohortId: string }>();
   const t = useTranslations("instructor.attendance");
   const tCommon = useTranslations("common");
   const locale = useLocale();
   const queryClient = useQueryClient();
+  const { hasPermission } = useAuth();
+  const canListSessions = hasPermission(PERMISSIONS.SESSIONS_READ);
 
   const [sessionIdInput, setSessionIdInput] = useState("");
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
@@ -36,6 +43,12 @@ export default function InstructorSessionAttendancePage() {
   >({});
   const [feedbackBanner, setFeedbackBanner] = useState<string | null>(null);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
+
+  const sessionsListQuery = useQuery({
+    queryKey: ["instructor", "cohorts", cohortId, "sessions-picker"],
+    queryFn: () => listCohortSessions(cohortId),
+    enabled: Boolean(cohortId) && canListSessions,
+  });
 
   const rosterQuery = useQuery({
     queryKey: queryKeys.instructor.sessionAttendance(activeSessionId ?? ""),
@@ -81,7 +94,7 @@ export default function InstructorSessionAttendancePage() {
     },
     onError: (err) => {
       setFeedbackBanner(null);
-      setErrorBanner(isApiRequestError(err) ? err.message : tCommon("error"));
+      setErrorBanner(formatApiError(err, tCommon("error")));
     },
   });
 
@@ -100,7 +113,7 @@ export default function InstructorSessionAttendancePage() {
       });
     },
     onError: (err) => {
-      setErrorBanner(isApiRequestError(err) ? err.message : tCommon("error"));
+      setErrorBanner(formatApiError(err, tCommon("error")));
     },
   });
 
@@ -146,11 +159,41 @@ export default function InstructorSessionAttendancePage() {
         <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
 
-      {/* Load Session Form */}
+      {/* Load Session Form (Session picker when permitted + manual UUID fallback) */}
       <form
         onSubmit={handleLoadRoster}
         className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-end"
       >
+        {sessionsListQuery.data && sessionsListQuery.data.length > 0 && (
+          <div className="flex-1">
+            <label
+              htmlFor="session-select"
+              className="mb-1.5 block text-xs font-medium text-foreground"
+            >
+              {t("sessionIdLabel")}
+            </label>
+            <select
+              id="session-select"
+              value={activeSessionId ?? ""}
+              onChange={(e) => {
+                const id = e.target.value;
+                setSessionIdInput(id);
+                setFeedbackBanner(null);
+                setErrorBanner(null);
+                setDraftOverrides({});
+                setActiveSessionId(id || null);
+              }}
+              className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm"
+            >
+              <option value="">—</option>
+              {sessionsListQuery.data.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.title} ({formatCairoDateTime(s.startsAt, locale)})
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
         <div className="flex-1">
           <label
             htmlFor="session-id-input"
@@ -198,9 +241,7 @@ export default function InstructorSessionAttendancePage() {
           role="alert"
           className="rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive"
         >
-          {isApiRequestError(rosterQuery.error)
-            ? rosterQuery.error.message
-            : tCommon("error")}
+          {formatApiError(rosterQuery.error, tCommon("error"))}
         </div>
       )}
 

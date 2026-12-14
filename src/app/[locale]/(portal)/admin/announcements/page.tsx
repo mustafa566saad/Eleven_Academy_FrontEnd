@@ -8,9 +8,11 @@ import {
   createAdminAnnouncement,
   deleteAdminAnnouncement,
   listAdminAnnouncements,
+  listAdminCohorts,
+  listAdminRoles,
   publishAdminAnnouncement,
 } from "@/lib/api/endpoints/admin";
-import { isApiRequestError } from "@/lib/api/errors";
+import { formatApiError } from "@/lib/api/errors";
 import { formatCairoDateTime } from "@/lib/format/datetime";
 import { useAuth } from "@/lib/auth/auth-context";
 import { PERMISSIONS } from "@/lib/auth/rbac";
@@ -23,10 +25,15 @@ export default function AdminAnnouncementsPage() {
   const tCommon = useTranslations("common");
   const locale = useLocale();
   const queryClient = useQueryClient();
-  const { hasAnyPermission } = useAuth();
+  const { hasPermission, hasAnyPermission } = useAuth();
   const canReadAnnouncements = hasAnyPermission([
     PERMISSIONS.ANNOUNCEMENTS_READ,
     PERMISSIONS.ANNOUNCEMENTS_WRITE,
+  ]);
+  const canReadCohorts = hasPermission(PERMISSIONS.COHORTS_READ);
+  const canReadRoles = hasAnyPermission([
+    PERMISSIONS.ROLES_MANAGE,
+    PERMISSIONS.USERS_READ,
   ]);
 
   const [title, setTitle] = useState("");
@@ -34,6 +41,8 @@ export default function AdminAnnouncementsPage() {
   const [audienceType, setAudienceType] = useState<AnnouncementAudienceType>(
     AnnouncementAudienceType.All
   );
+  const [audienceCohortId, setAudienceCohortId] = useState("");
+  const [audienceRoleName, setAudienceRoleName] = useState("");
   const [publishBanner, setPublishBanner] = useState<string | null>(null);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
 
@@ -43,21 +52,42 @@ export default function AdminAnnouncementsPage() {
     enabled: canReadAnnouncements,
   });
 
+  const cohortsQuery = useQuery({
+    queryKey: ["admin", "cohorts", "announcement-target"],
+    queryFn: () => listAdminCohorts(1, 50),
+    enabled: audienceType === AnnouncementAudienceType.Cohort && canReadCohorts,
+  });
+
+  const rolesQuery = useQuery({
+    queryKey: ["admin", "roles", "announcement-target"],
+    queryFn: listAdminRoles,
+    enabled: audienceType === AnnouncementAudienceType.Role && canReadRoles,
+  });
+
   const createMutation = useMutation({
     mutationFn: () =>
       createAdminAnnouncement({
         title: title.trim(),
         body: body.trim(),
         audienceType,
+        audienceCohortId:
+          audienceType === AnnouncementAudienceType.Cohort
+            ? audienceCohortId || null
+            : null,
+        audienceRoleName:
+          audienceType === AnnouncementAudienceType.Role
+            ? audienceRoleName || null
+            : null,
       }),
     onSuccess: () => {
       setTitle("");
       setBody("");
+      setAudienceCohortId("");
+      setAudienceRoleName("");
       setErrorBanner(null);
       void queryClient.invalidateQueries({ queryKey: ["admin", "announcements"] });
     },
-    onError: (err) =>
-      setErrorBanner(isApiRequestError(err) ? err.message : tCommon("error")),
+    onError: (err) => setErrorBanner(formatApiError(err, tCommon("error"))),
   });
 
   const publishMutation = useMutation({
@@ -66,15 +96,16 @@ export default function AdminAnnouncementsPage() {
       setPublishBanner(t("sentTo", { count: res.recipientsCount }));
       void queryClient.invalidateQueries({ queryKey: ["admin", "announcements"] });
     },
-    onError: (err) =>
-      setErrorBanner(isApiRequestError(err) ? err.message : tCommon("error")),
+    onError: (err) => setErrorBanner(formatApiError(err, tCommon("error"))),
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => deleteAdminAnnouncement(id),
     onSuccess: () => {
+      setErrorBanner(null);
       void queryClient.invalidateQueries({ queryKey: ["admin", "announcements"] });
     },
+    onError: (err) => setErrorBanner(formatApiError(err, tCommon("error"))),
   });
 
   return (
@@ -101,6 +132,21 @@ export default function AdminAnnouncementsPage() {
           onSubmit={(e: FormEvent) => {
             e.preventDefault();
             if (!title.trim() || !body.trim()) return;
+            if (
+              audienceType === AnnouncementAudienceType.Cohort &&
+              !audienceCohortId
+            ) {
+              setErrorBanner("Please select a target cohort.");
+              return;
+            }
+            if (
+              audienceType === AnnouncementAudienceType.Role &&
+              !audienceRoleName
+            ) {
+              setErrorBanner("Please select a target role.");
+              return;
+            }
+            setErrorBanner(null);
             createMutation.mutate();
           }}
           className="space-y-3 rounded-xl border border-border bg-card p-5"
@@ -117,11 +163,13 @@ export default function AdminAnnouncementsPage() {
             />
             <select
               value={audienceType}
-              onChange={(e) =>
+              onChange={(e) => {
                 setAudienceType(
                   Number(e.target.value) as AnnouncementAudienceType
-                )
-              }
+                );
+                setAudienceCohortId("");
+                setAudienceRoleName("");
+              }}
               className="h-10 rounded-lg border border-input bg-background px-3 text-sm"
             >
               <option value={AnnouncementAudienceType.All}>All Users</option>
@@ -129,6 +177,36 @@ export default function AdminAnnouncementsPage() {
               <option value={AnnouncementAudienceType.Role}>Role</option>
             </select>
           </div>
+          {audienceType === AnnouncementAudienceType.Cohort && (
+            <select
+              required
+              value={audienceCohortId}
+              onChange={(e) => setAudienceCohortId(e.target.value)}
+              className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm"
+            >
+              <option value="">Select target cohort...</option>
+              {(cohortsQuery.data?.items ?? []).map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.code}
+                </option>
+              ))}
+            </select>
+          )}
+          {audienceType === AnnouncementAudienceType.Role && (
+            <select
+              required
+              value={audienceRoleName}
+              onChange={(e) => setAudienceRoleName(e.target.value)}
+              className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm"
+            >
+              <option value="">Select target role...</option>
+              {(rolesQuery.data ?? []).map((r) => (
+                <option key={r.id} value={r.name ?? ""}>
+                  {r.name}
+                </option>
+              ))}
+            </select>
+          )}
           <textarea
             required
             rows={3}

@@ -61,7 +61,10 @@ export default function ResetPasswordPage() {
       });
       setDone(true);
     } catch (err) {
-      const msg = applyValidationErrorsToForm(err, setError);
+      const hidden: string[] = [];
+      if (initialEmail) hidden.push("email");
+      if (initialToken) hidden.push("token");
+      const msg = applyValidationErrorsToForm(err, setError, hidden);
       if (msg) setServerError(msg);
     }
   }

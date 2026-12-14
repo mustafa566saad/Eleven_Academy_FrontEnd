@@ -17,6 +17,7 @@
 | [03-api-and-auth.md](./03-api-and-auth.md) | Live OpenAPI 3.0.4 endpoint map, `apiClient`, single-flight rotating refresh flow, RFC 7807 `ProblemDetails`, file uploads/downloads, Dynamic RBAC | Full-Stack & Frontend Engineers |
 | [04-roadmap.md](./04-roadmap.md) | Phase 0–5 implementation plan, deliverables, routes, endpoints, and UX/accessibility acceptance gates | Product & Engineering |
 | [05-coding-standards.md](./05-coding-standards.md) | Next.js 16 / React 19 rules, logical RTL/LTR CSS, token compliance, and the Pre-Delivery Quality Checklist | All Contributors |
+| [06-audit-report.md](./06-audit-report.md) | **4-Pillar Security, Functionality, Business Logic & Performance Audit** — verified trust-boundary findings, OpenAPI coverage matrix, Core Web Vitals bottlenecks, and remediation roadmap | Security, Product & Engineering |
 
 ---
 

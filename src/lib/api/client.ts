@@ -34,12 +34,13 @@ export function setSessionExpiredHandler(handler: (() => void) | null): void {
 export function buildFileUrl(keyOrUrl: string | null | undefined): string | null {
   if (!keyOrUrl) return null;
   if (/^https?:\/\//i.test(keyOrUrl)) return keyOrUrl;
-  const isClient = typeof window !== "undefined";
+  // Always return same-origin relative /api/v1/files/... path on both SSR and client
+  // to avoid React hydration mismatches and leverage Next.js rewrites.
   if (keyOrUrl.startsWith("/api/")) {
-    return isClient ? keyOrUrl : `${API_BASE_URL}${keyOrUrl}`;
+    return keyOrUrl;
   }
   const cleanKey = keyOrUrl.replace(/^\/+/, "");
-  return isClient ? `/api/v1/files/${cleanKey}` : `${API_V1_PREFIX}/files/${cleanKey}`;
+  return `/api/v1/files/${cleanKey}`;
 }
 
 function buildUrl(

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { RemoteImage } from "@/components/shared/remote-image";
 import { ArrowLeft, ArrowRight, UserRound } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { isRtlLocale, type AppLocale } from "@/i18n/routing";
@@ -67,12 +67,17 @@ export default async function InstructorsPage({
                   <SpotlightCard className="h-full rounded-xl border border-eleven-teal/70 bg-[#11181d] p-6 text-start hover:border-eleven-mint/60">
                     <div className="flex items-center gap-4">
                       {photo ? (
-                        <Image
+                        <RemoteImage
                           src={photo}
                           alt={inst.name ?? "Eleven Academy Mentor"}
                           width={64}
                           height={64}
                           className="h-16 w-16 shrink-0 rounded-full border border-eleven-teal object-cover"
+                          fallback={
+                            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-eleven-teal bg-eleven-obsidian text-eleven-mint">
+                              <UserRound className="h-7 w-7" aria-hidden="true" />
+                            </div>
+                          }
                         />
                       ) : (
                         <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-eleven-teal bg-eleven-obsidian text-eleven-mint">

@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
+import { RemoteImage } from "@/components/shared/remote-image";
 import { AnimatePresence, m } from "framer-motion";
 import {
   ChevronLeft,
@@ -112,12 +112,17 @@ export function TestimonialsCarousel({ items }: TestimonialsCarouselProps) {
 
             <div className="mt-8 flex items-center gap-3.5">
               {photo ? (
-                <Image
+                <RemoteImage
                   src={photo}
                   alt={current.authorName ?? "Community member"}
                   width={48}
                   height={48}
                   className="h-12 w-12 rounded-full border border-border object-cover"
+                  fallback={
+                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-eleven-obsidian text-sm font-bold text-eleven-mint">
+                      {(current.authorName ?? "E").slice(0, 1).toUpperCase()}
+                    </div>
+                  }
                 />
               ) : (
                 <div className="flex h-12 w-12 items-center justify-center rounded-full bg-eleven-obsidian text-sm font-bold text-eleven-mint">

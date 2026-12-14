@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { notFound } from "next/navigation";
+import { RemoteImage } from "@/components/shared/remote-image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ArrowLeft, ArrowRight, CheckCircle2, UserRound } from "lucide-react";
 import { Link } from "@/i18n/navigation";
@@ -95,7 +95,7 @@ export default async function CourseDetailPage({
             {thumbnail && (
               <div className="lg:col-span-5">
                 <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-eleven-teal/70 bg-eleven-obsidian">
-                  <Image
+                  <RemoteImage
                     src={thumbnail}
                     alt={course.title ?? "Course cover"}
                     fill
@@ -161,12 +161,20 @@ export default async function CourseDetailPage({
                         className="flex items-center gap-3.5"
                       >
                         {photo ? (
-                          <Image
+                          <RemoteImage
                             src={photo}
                             alt={inst.name ?? "Instructor"}
                             width={48}
                             height={48}
                             className="h-12 w-12 rounded-full object-cover border border-eleven-teal"
+                            fallback={
+                              <div className="flex h-12 w-12 items-center justify-center rounded-full border border-eleven-teal bg-eleven-obsidian text-eleven-mint">
+                                <UserRound
+                                  className="h-5 w-5"
+                                  aria-hidden="true"
+                                />
+                              </div>
+                            }
                           />
                         ) : (
                           <div className="flex h-12 w-12 items-center justify-center rounded-full border border-eleven-teal bg-eleven-obsidian text-eleven-mint">

@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import { ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+import { RemoteImage } from "@/components/shared/remote-image";
 import { buildFileUrl } from "@/lib/api/client";
 import { isRtlLocale } from "@/i18n/routing";
 import { SpotlightCard } from "@/components/motion/spotlight-card";
@@ -25,12 +25,20 @@ export function CourseCard({ course, locale, ctaLabel }: CourseCardProps) {
       <article className="flex h-full flex-col">
         <div className="relative aspect-[16/9] w-full overflow-hidden bg-eleven-obsidian">
           {thumbnail ? (
-            <Image
+            <RemoteImage
               src={thumbnail}
               alt={course.title ?? "Eleven Academy Course"}
               fill
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
               className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+              fallback={
+                <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-eleven-obsidian via-[#132226] to-eleven-teal/40">
+                  <BookOpen
+                    className="h-10 w-10 text-eleven-mint/60 transition-transform duration-300 group-hover:scale-110"
+                    aria-hidden="true"
+                  />
+                </div>
+              }
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-eleven-obsidian via-[#132226] to-eleven-teal/40">

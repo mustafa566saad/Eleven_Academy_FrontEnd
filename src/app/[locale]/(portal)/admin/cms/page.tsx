@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import Image from "next/image";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { RemoteImage } from "@/components/shared/remote-image";
 import { useTranslations } from "next-intl";
 import { ImagePlus, Trash2 } from "lucide-react";
 import {
@@ -491,7 +491,7 @@ export default function AdminCmsPage() {
                     className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-border bg-card"
                   >
                     {src && (
-                      <Image
+                      <RemoteImage
                         src={src}
                         alt="Gallery item"
                         fill

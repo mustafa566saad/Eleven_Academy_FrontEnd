@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { RemoteImage } from "@/components/shared/remote-image";
 import { buildFileUrl } from "@/lib/api/client";
 import { StaggerGrid, StaggerItem } from "@/components/motion/reveal";
 import { SpotlightCard } from "@/components/motion/spotlight-card";
@@ -26,7 +26,7 @@ export function CampusGallery({ items }: CampusGalleryProps) {
         <StaggerItem key={item.id}>
           <SpotlightCard className="group rounded-xl border border-eleven-teal/60 bg-eleven-obsidian hover:border-eleven-mint/60">
             <div className="relative aspect-[4/3] overflow-hidden">
-              <Image
+              <RemoteImage
                 src={item.src}
                 alt={`Eleven Academy Gleem Campus studio ${idx + 1}`}
                 fill

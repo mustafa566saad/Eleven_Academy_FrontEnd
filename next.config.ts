@@ -48,6 +48,10 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
+    localPatterns: [
+      { pathname: "/logos/**" },
+      { pathname: "/api/v1/files/**" },
+    ],
     remotePatterns: [
       {
         protocol: "http",
@@ -65,6 +69,12 @@ const nextConfig: NextConfig = {
               protocol: "http" as const,
               hostname: "localhost",
               port: "5000",
+              pathname: "/api/v1/files/**",
+            },
+            {
+              protocol: "https" as const,
+              hostname: "localhost",
+              port: "7019",
               pathname: "/api/v1/files/**",
             },
             {

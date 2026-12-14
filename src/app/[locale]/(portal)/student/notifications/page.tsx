@@ -12,6 +12,7 @@ import {
   markNotificationRead,
 } from "@/lib/api/endpoints/student";
 import { formatCairoDateTime } from "@/lib/format/datetime";
+import { PaginationBar } from "@/components/shared/pagination-bar";
 import { Button } from "@/components/ui/button";
 
 export default function StudentNotificationsPage() {
@@ -21,21 +22,23 @@ export default function StudentNotificationsPage() {
 
   const [tab, setTab] = useState<"inbox" | "announcements">("inbox");
   const [unreadOnly, setUnreadOnly] = useState(false);
+  const [notifPage, setNotifPage] = useState(1);
+  const [annPage, setAnnPage] = useState(1);
 
   const notificationsQuery = useQuery({
-    queryKey: queryKeys.student.notifications({ unreadOnly }),
+    queryKey: queryKeys.student.notifications({ unreadOnly, page: notifPage }),
     queryFn: () =>
       getMyNotifications({
         isRead: unreadOnly ? false : undefined,
-        page: 1,
-        pageSize: 30,
+        page: notifPage,
+        pageSize: 20,
       }),
     enabled: tab === "inbox",
   });
 
   const announcementsQuery = useQuery({
-    queryKey: queryKeys.student.announcements(1),
-    queryFn: () => getMyAnnouncements({ page: 1, pageSize: 30 }),
+    queryKey: queryKeys.student.announcements(annPage),
+    queryFn: () => getMyAnnouncements({ page: annPage, pageSize: 20 }),
     enabled: tab === "announcements",
   });
 
@@ -156,6 +159,17 @@ export default function StudentNotificationsPage() {
               {t("emptyInbox")}
             </div>
           )}
+          {notificationsQuery.data && notificationsQuery.data.totalPages > 1 && (
+            <PaginationBar
+              page={notificationsQuery.data.page}
+              totalPages={notificationsQuery.data.totalPages}
+              hasPreviousPage={notificationsQuery.data.page > 1}
+              hasNextPage={
+                notificationsQuery.data.page < notificationsQuery.data.totalPages
+              }
+              onPageChange={setNotifPage}
+            />
+          )}
         </div>
       )}
 
@@ -190,6 +204,15 @@ export default function StudentNotificationsPage() {
             <div className="rounded-xl border border-border bg-card p-8 text-center text-sm text-muted-foreground">
               {t("emptyAnnouncements")}
             </div>
+          )}
+          {announcementsQuery.data && (
+            <PaginationBar
+              page={announcementsQuery.data.page}
+              totalPages={announcementsQuery.data.totalPages}
+              hasPreviousPage={announcementsQuery.data.hasPreviousPage}
+              hasNextPage={announcementsQuery.data.hasNextPage}
+              onPageChange={setAnnPage}
+            />
           )}
         </div>
       )}

@@ -18,6 +18,7 @@ import { useAuth } from "@/lib/auth/auth-context";
 import { PERMISSIONS } from "@/lib/auth/rbac";
 import { AnnouncementAudienceType } from "@/types/enums";
 import { PermissionGate } from "@/components/shared/permission-gate";
+import { PaginationBar } from "@/components/shared/pagination-bar";
 import { Button } from "@/components/ui/button";
 
 export default function AdminAnnouncementsPage() {
@@ -45,10 +46,11 @@ export default function AdminAnnouncementsPage() {
   const [audienceRoleName, setAudienceRoleName] = useState("");
   const [publishBanner, setPublishBanner] = useState<string | null>(null);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
 
   const listQuery = useQuery({
-    queryKey: ["admin", "announcements"],
-    queryFn: () => listAdminAnnouncements(1, 30),
+    queryKey: ["admin", "announcements", page],
+    queryFn: () => listAdminAnnouncements(page, 20),
     enabled: canReadAnnouncements,
   });
 
@@ -280,6 +282,16 @@ export default function AdminAnnouncementsPage() {
           </div>
         ))}
       </div>
+
+      {listQuery.data && (
+        <PaginationBar
+          page={listQuery.data.page}
+          totalPages={listQuery.data.totalPages}
+          hasPreviousPage={listQuery.data.hasPreviousPage}
+          hasNextPage={listQuery.data.hasNextPage}
+          onPageChange={setPage}
+        />
+      )}
     </div>
   );
 }

@@ -19,6 +19,7 @@ import { useAuth } from "@/lib/auth/auth-context";
 import { PERMISSIONS } from "@/lib/auth/rbac";
 import { listAvailableCohorts } from "@/lib/api/endpoints/instructor";
 import { formatCairoDate } from "@/lib/format/datetime";
+import { PaginationBar } from "@/components/shared/pagination-bar";
 import { Button } from "@/components/ui/button";
 
 const RECENT_COHORTS_KEY = "eleven_recent_instructor_cohorts";
@@ -53,6 +54,7 @@ export default function InstructorHubPage() {
   const router = useRouter();
   const { hasPermission } = useAuth();
   const [cohortInput, setCohortInput] = useState("");
+  const [page, setPage] = useState(1);
   const [recentIds, setRecentIds] = useState<string[]>(() =>
     readRecentCohorts()
   );
@@ -60,8 +62,8 @@ export default function InstructorHubPage() {
   const canListCohorts = hasPermission(PERMISSIONS.COHORTS_READ);
 
   const cohortsQuery = useQuery({
-    queryKey: ["instructor", "available-cohorts"],
-    queryFn: () => listAvailableCohorts(1, 50),
+    queryKey: ["instructor", "available-cohorts", page],
+    queryFn: () => listAvailableCohorts(page, 24),
     enabled: canListCohorts,
   });
 
@@ -198,6 +200,15 @@ export default function InstructorHubPage() {
             <p className="rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground">
               {t("noCohortsYet")}
             </p>
+          )}
+          {cohortsQuery.data && (
+            <PaginationBar
+              page={cohortsQuery.data.page}
+              totalPages={cohortsQuery.data.totalPages}
+              hasPreviousPage={cohortsQuery.data.hasPreviousPage}
+              hasNextPage={cohortsQuery.data.hasNextPage}
+              onPageChange={setPage}
+            />
           )}
         </section>
       )}

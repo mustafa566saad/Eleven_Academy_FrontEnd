@@ -16,10 +16,11 @@ import {
   listAdminGallery,
   listAdminSiteSettings,
   listAdminTestimonials,
+  updateAdminSiteSetting,
   uploadAdminGalleryImage,
 } from "@/lib/api/endpoints/admin";
 import { buildFileUrl } from "@/lib/api/client";
-import { isApiRequestError } from "@/lib/api/errors";
+import { formatApiError } from "@/lib/api/errors";
 import { useAuth } from "@/lib/auth/auth-context";
 import { PERMISSIONS } from "@/lib/auth/rbac";
 import { validateImageUpload } from "@/lib/validation/files";
@@ -42,7 +43,10 @@ export default function AdminCmsPage() {
   );
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
 
-  // Site setting form
+  // Site setting form (supports both POST create and PUT update for existing keys)
+  const [editingSettingKey, setEditingSettingKey] = useState<string | null>(
+    null
+  );
   const [settingKey, setSettingKey] = useState("");
   const [settingAr, setSettingAr] = useState("");
   const [settingEn, setSettingEn] = useState("");
@@ -80,26 +84,34 @@ export default function AdminCmsPage() {
   });
 
   const addSettingMutation = useMutation({
-    mutationFn: () =>
-      createAdminSiteSetting({
+    mutationFn: () => {
+      const translations = [
+        { languageCode: "ar", value: settingAr.trim() },
+        ...(settingEn.trim()
+          ? [{ languageCode: "en", value: settingEn.trim() }]
+          : []),
+      ];
+      if (editingSettingKey) {
+        return updateAdminSiteSetting(editingSettingKey, {
+          isPublic: true,
+          translations,
+        });
+      }
+      return createAdminSiteSetting({
         key: settingKey.trim(),
         isPublic: true,
-        translations: [
-          { languageCode: "ar", value: settingAr.trim() },
-          ...(settingEn.trim()
-            ? [{ languageCode: "en", value: settingEn.trim() }]
-            : []),
-        ],
-      }),
+        translations,
+      });
+    },
     onSuccess: () => {
+      setEditingSettingKey(null);
       setSettingKey("");
       setSettingAr("");
       setSettingEn("");
       setErrorBanner(null);
       void queryClient.invalidateQueries({ queryKey: ["admin", "cms", "settings"] });
     },
-    onError: (err) =>
-      setErrorBanner(isApiRequestError(err) ? err.message : tCommon("error")),
+    onError: (err) => setErrorBanner(formatApiError(err, tCommon("error"))),
   });
 
   const addFaqMutation = useMutation({
@@ -118,17 +130,19 @@ export default function AdminCmsPage() {
       setFaqAAr("");
       setFaqQEn("");
       setFaqAEn("");
+      setErrorBanner(null);
       void queryClient.invalidateQueries({ queryKey: ["admin", "cms", "faq"] });
     },
-    onError: (err) =>
-      setErrorBanner(isApiRequestError(err) ? err.message : tCommon("error")),
+    onError: (err) => setErrorBanner(formatApiError(err, tCommon("error"))),
   });
 
   const delFaqMutation = useMutation({
     mutationFn: (id: string) => deleteAdminFaq(id),
     onSuccess: () => {
+      setErrorBanner(null);
       void queryClient.invalidateQueries({ queryKey: ["admin", "cms", "faq"] });
     },
+    onError: (err) => setErrorBanner(formatApiError(err, tCommon("error"))),
   });
 
   const addTestimonialMutation = useMutation({
@@ -151,33 +165,36 @@ export default function AdminCmsPage() {
         queryKey: ["admin", "cms", "testimonials"],
       });
     },
-    onError: (err) =>
-      setErrorBanner(isApiRequestError(err) ? err.message : tCommon("error")),
+    onError: (err) => setErrorBanner(formatApiError(err, tCommon("error"))),
   });
 
   const delTestimonialMutation = useMutation({
     mutationFn: (id: string) => deleteAdminTestimonial(id),
     onSuccess: () => {
+      setErrorBanner(null);
       void queryClient.invalidateQueries({
         queryKey: ["admin", "cms", "testimonials"],
       });
     },
+    onError: (err) => setErrorBanner(formatApiError(err, tCommon("error"))),
   });
 
   const uploadGalleryMutation = useMutation({
     mutationFn: (file: File) => uploadAdminGalleryImage(file),
     onSuccess: () => {
+      setErrorBanner(null);
       void queryClient.invalidateQueries({ queryKey: ["admin", "cms", "gallery"] });
     },
-    onError: (err) =>
-      setErrorBanner(isApiRequestError(err) ? err.message : tCommon("error")),
+    onError: (err) => setErrorBanner(formatApiError(err, tCommon("error"))),
   });
 
   const delGalleryMutation = useMutation({
     mutationFn: (id: string) => deleteAdminGalleryImage(id),
     onSuccess: () => {
+      setErrorBanner(null);
       void queryClient.invalidateQueries({ queryKey: ["admin", "cms", "gallery"] });
     },
+    onError: (err) => setErrorBanner(formatApiError(err, tCommon("error"))),
   });
 
   return (
@@ -226,10 +243,11 @@ export default function AdminCmsPage() {
                 type="text"
                 required
                 dir="ltr"
+                disabled={Boolean(editingSettingKey)}
                 placeholder="Key (e.g. hero.title)"
                 value={settingKey}
                 onChange={(e) => setSettingKey(e.target.value)}
-                className="h-10 rounded-lg border border-input bg-background px-3 font-mono text-xs"
+                className="h-10 rounded-lg border border-input bg-background px-3 font-mono text-xs disabled:opacity-60"
               />
               <input
                 type="text"
@@ -257,7 +275,19 @@ export default function AdminCmsPage() {
 
             <div className="divide-y divide-border rounded-xl border border-border bg-card">
               {(settingsQuery.data ?? []).map((s) => (
-                <div key={s.id} className="p-4 text-xs">
+                <div
+                  key={s.id}
+                  onClick={() => {
+                    if (!s.key) return;
+                    const ar = s.translations?.find((tr) => tr.languageCode === "ar");
+                    const en = s.translations?.find((tr) => tr.languageCode === "en");
+                    setEditingSettingKey(s.key);
+                    setSettingKey(s.key);
+                    setSettingAr(ar?.value ?? s.value ?? "");
+                    setSettingEn(en?.value ?? "");
+                  }}
+                  className="cursor-pointer p-4 text-xs transition hover:bg-muted/30"
+                >
                   <span className="font-mono font-bold text-eleven-emerald">
                     {s.key}
                   </span>

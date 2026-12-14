@@ -11,12 +11,14 @@ import {
   getMyEvaluations,
 } from "@/lib/api/endpoints/student";
 import { formatCairoDate } from "@/lib/format/datetime";
+import { PaginationBar } from "@/components/shared/pagination-bar";
 import { Button } from "@/components/ui/button";
 
 export default function StudentProgressPage() {
   const t = useTranslations("student.progress");
   const locale = useLocale();
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
 
   const progressQuery = useQuery({
     queryKey: queryKeys.student.evaluationProgress(),
@@ -24,8 +26,8 @@ export default function StudentProgressPage() {
   });
 
   const evaluationsQuery = useQuery({
-    queryKey: queryKeys.student.evaluations({ page: 1 }),
-    queryFn: () => getMyEvaluations({ page: 1, pageSize: 30 }),
+    queryKey: queryKeys.student.evaluations({ page }),
+    queryFn: () => getMyEvaluations({ page, pageSize: 20 }),
   });
 
   const detailQuery = useQuery({
@@ -207,6 +209,15 @@ export default function StudentProgressPage() {
           <div className="rounded-xl border border-border bg-card p-8 text-center text-sm text-muted-foreground">
             {t("noEvaluations")}
           </div>
+        )}
+        {evaluationsQuery.data && (
+          <PaginationBar
+            page={evaluationsQuery.data.page}
+            totalPages={evaluationsQuery.data.totalPages}
+            hasPreviousPage={evaluationsQuery.data.hasPreviousPage}
+            hasNextPage={evaluationsQuery.data.hasNextPage}
+            onPageChange={setPage}
+          />
         )}
       </section>
     </div>

@@ -388,3 +388,50 @@ export interface AuditLogItemDto {
   occurredAt: string;
   ipAddress: string | null;
 }
+
+/* ---------------- Rubrics & Criteria ---------------- */
+
+export interface RubricResponse {
+  id: string;
+  courseId: string;
+  name: string | null;
+  description: string | null;
+  isActive: boolean;
+  criteriaCount: number;
+  createdAt: string;
+  updatedAt: string | null;
+}
+
+export interface CreateRubricRequest {
+  name: string;
+  description?: string | null;
+  isActive: boolean;
+}
+
+export type UpdateRubricRequest = CreateRubricRequest;
+
+export interface CriterionTranslationDto {
+  languageCode: string;
+  name: string;
+  description?: string | null;
+}
+
+export interface CriterionResponse {
+  id: string;
+  rubricId: string;
+  maxScore: number;
+  isActive: boolean;
+  displayOrder: number;
+  hasScores: boolean;
+  translations: CriterionTranslationDto[] | null;
+  createdAt: string;
+  updatedAt: string | null;
+}
+
+export interface CreateCriterionRequest {
+  maxScore: number;
+  isActive: boolean;
+  translations: CriterionTranslationDto[];
+}
+
+export type UpdateCriterionRequest = CreateCriterionRequest;

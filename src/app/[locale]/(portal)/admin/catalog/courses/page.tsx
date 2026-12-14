@@ -3,19 +3,32 @@
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { ArrowDown, ArrowUp, ImagePlus, Plus, Trash2, X } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  ClipboardList,
+  ImagePlus,
+  Pencil,
+  Plus,
+  Trash2,
+  X,
+} from "lucide-react";
 import { queryKeys } from "@/lib/api/query-keys";
 import {
   createAdminCourse,
   deleteAdminCourse,
   listAdminCourses,
   reorderAdminCourses,
+  updateAdminCourse,
   uploadCourseThumbnail,
 } from "@/lib/api/endpoints/admin";
 import { formatApiError } from "@/lib/api/errors";
 import { validateImageUpload } from "@/lib/validation/files";
 import { PERMISSIONS } from "@/lib/auth/rbac";
+import type { AdminCourseDto } from "@/types/admin";
 import { PermissionGate } from "@/components/shared/permission-gate";
+import { PaginationBar } from "@/components/shared/pagination-bar";
+import { CourseRubricsDrawer } from "@/components/portal/course-rubrics-drawer";
 import { Button } from "@/components/ui/button";
 
 export default function AdminCoursesPage() {
@@ -24,6 +37,14 @@ export default function AdminCoursesPage() {
   const queryClient = useQueryClient();
 
   const [showForm, setShowForm] = useState(false);
+  const [editingCourse, setEditingCourse] = useState<AdminCourseDto | null>(
+    null
+  );
+  const [rubricsCourse, setRubricsCourse] = useState<{
+    id: string;
+    title: string;
+  } | null>(null);
+  const [page, setPage] = useState(1);
   const [slug, setSlug] = useState("");
   const [titleAr, setTitleAr] = useState("");
   const [titleEn, setTitleEn] = useState("");
@@ -33,8 +54,8 @@ export default function AdminCoursesPage() {
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
 
   const coursesQuery = useQuery({
-    queryKey: queryKeys.admin.courses({ page: 1 }),
-    queryFn: () => listAdminCourses(1, 50),
+    queryKey: queryKeys.admin.courses({ page }),
+    queryFn: () => listAdminCourses(page, 25),
   });
 
   const createMutation = useMutation({
@@ -45,6 +66,14 @@ export default function AdminCoursesPage() {
           ? [{ languageCode: "en", title: titleEn.trim(), description: descEn.trim() || null }]
           : []),
       ];
+      if (editingCourse) {
+        return updateAdminCourse(editingCourse.id, {
+          slug: slug.trim(),
+          isPublished,
+          displayOrder: editingCourse.displayOrder,
+          translations,
+        });
+      }
       return createAdminCourse({
         slug: slug.trim(),
         isPublished,
@@ -53,6 +82,7 @@ export default function AdminCoursesPage() {
     },
     onSuccess: () => {
       setShowForm(false);
+      setEditingCourse(null);
       setSlug("");
       setTitleAr("");
       setTitleEn("");
@@ -99,6 +129,19 @@ export default function AdminCoursesPage() {
     const [moved] = copy.splice(index, 1);
     copy.splice(target, 0, moved);
     reorderMutation.mutate(copy.map((c) => c.id));
+  }
+
+  function startEditCourse(c: AdminCourseDto) {
+    const ar = c.translations?.find((tr) => tr.languageCode === "ar");
+    const en = c.translations?.find((tr) => tr.languageCode === "en");
+    setEditingCourse(c);
+    setSlug(c.slug ?? "");
+    setTitleAr(ar?.title ?? "");
+    setTitleEn(en?.title ?? "");
+    setDescAr(ar?.description ?? "");
+    setDescEn(en?.description ?? "");
+    setIsPublished(c.isPublished);
+    setShowForm(true);
   }
 
   function handleSubmit(e: FormEvent) {
@@ -272,6 +315,29 @@ export default function AdminCoursesPage() {
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-end gap-1.5">
                       <PermissionGate permission={PERMISSIONS.COURSES_WRITE}>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => startEditCourse(c)}
+                          aria-label={tCommon("edit")}
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() =>
+                            setRubricsCourse({
+                              id: c.id,
+                              title: ar?.title || c.slug || c.id,
+                            })
+                          }
+                          aria-label="Rubrics"
+                        >
+                          <ClipboardList className="h-3.5 w-3.5" />
+                        </Button>
                         <label className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg border border-border bg-background px-2.5 text-xs font-medium hover:border-eleven-emerald">
                           <ImagePlus className="h-3.5 w-3.5" />
                           <span className="hidden sm:inline">
@@ -315,6 +381,24 @@ export default function AdminCoursesPage() {
           </tbody>
         </table>
       </div>
+
+      {coursesQuery.data && (
+        <PaginationBar
+          page={coursesQuery.data.page}
+          totalPages={coursesQuery.data.totalPages}
+          hasPreviousPage={coursesQuery.data.hasPreviousPage}
+          hasNextPage={coursesQuery.data.hasNextPage}
+          onPageChange={setPage}
+        />
+      )}
+
+      {rubricsCourse && (
+        <CourseRubricsDrawer
+          courseId={rubricsCourse.id}
+          courseTitle={rubricsCourse.title}
+          onClose={() => setRubricsCourse(null)}
+        />
+      )}
     </div>
   );
 }

@@ -27,16 +27,22 @@ export async function generateMetadata({
 
 export default async function InstructorsPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{ page?: string }>;
 }) {
   const { locale } = await params;
+  const { page } = await searchParams;
   const appLocale = locale as AppLocale;
   setRequestLocale(appLocale);
 
-  const [t, instructorsPage] = await Promise.all([
+  const currentPage = Math.max(1, Number(page) || 1);
+
+  const [t, tCommon, instructorsPage] = await Promise.all([
     getTranslations("public.instructorsPage"),
-    getPublicInstructors(appLocale, 1, 50),
+    getTranslations("common"),
+    getPublicInstructors(appLocale, currentPage, 12),
   ]);
 
   const rtl = isRtlLocale(appLocale);
@@ -115,6 +121,47 @@ export default async function InstructorsPage({
               {t("emptyDesc")}
             </p>
           </div>
+        )}
+        {instructorsPage.totalPages > 1 && (
+          <nav
+            aria-label="Pagination"
+            className="mt-12 flex items-center justify-center gap-3"
+          >
+            {instructorsPage.hasPreviousPage ? (
+              <Link
+                href={
+                  currentPage - 1 > 1
+                    ? `/instructors?page=${currentPage - 1}`
+                    : "/instructors"
+                }
+                className="inline-flex h-11 items-center rounded-lg border border-eleven-teal px-4 text-sm font-semibold text-eleven-alabaster hover:border-eleven-mint hover:text-eleven-mint"
+              >
+                {tCommon("previous")}
+              </Link>
+            ) : (
+              <span className="inline-flex h-11 items-center rounded-lg border border-eleven-teal/30 px-4 text-sm text-eleven-silver/40">
+                {tCommon("previous")}
+              </span>
+            )}
+            <span className="text-sm text-eleven-silver tabular-nums">
+              {tCommon("pageOf", {
+                page: instructorsPage.page,
+                total: instructorsPage.totalPages,
+              })}
+            </span>
+            {instructorsPage.hasNextPage ? (
+              <Link
+                href={`/instructors?page=${currentPage + 1}`}
+                className="inline-flex h-11 items-center rounded-lg border border-eleven-teal px-4 text-sm font-semibold text-eleven-alabaster hover:border-eleven-mint hover:text-eleven-mint"
+              >
+                {tCommon("next")}
+              </Link>
+            ) : (
+              <span className="inline-flex h-11 items-center rounded-lg border border-eleven-teal/30 px-4 text-sm text-eleven-silver/40">
+                {tCommon("next")}
+              </span>
+            )}
+          </nav>
         )}
       </div>
     </div>

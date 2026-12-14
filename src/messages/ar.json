@@ -1,6 +1,7 @@
 {
   "brand": {
     "name": "أكاديمية إليفن",
+    "nameAr": "أكاديمية إليفن",
     "nameEn": "Eleven Academy",
     "slogan": "ارتقِ إلى المستوى الحادي عشر.",
     "tagline": "خطوة أبعد من المألوف",
@@ -38,7 +39,20 @@
     "next": "التالي",
     "pageOf": "صفحة {page} من {total}",
     "viewAll": "عرض الكل",
-    "learnMore": "استعراض التفاصيل"
+    "learnMore": "استعراض التفاصيل",
+    "table": {
+      "student": "الطالب",
+      "user": "المستخدم",
+      "cohort": "الدفعة",
+      "status": "الحالة",
+      "notes": "ملاحظات",
+      "roles": "الأدوار",
+      "actions": "الإجراءات",
+      "dueDate": "تاريخ الاستحقاق",
+      "daysOverdue": "أيام التأخير",
+      "remaining": "المتبقي",
+      "paidTotal": "المدفوع / الإجمالي"
+    }
   },
   "auth": {
     "loginTitle": "تسجيل الدخول",

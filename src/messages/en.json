@@ -2,6 +2,7 @@
   "brand": {
     "name": "Eleven Academy",
     "nameAr": "أكاديمية إليفن",
+    "nameEn": "Eleven Academy",
     "slogan": "Level Up to Eleven.",
     "tagline": "One Step Beyond",
     "campus": "Gleem Campus, Alexandria"
@@ -38,7 +39,20 @@
     "next": "Next",
     "pageOf": "Page {page} of {total}",
     "viewAll": "View all",
-    "learnMore": "View details"
+    "learnMore": "View details",
+    "table": {
+      "student": "Student",
+      "user": "User",
+      "cohort": "Cohort",
+      "status": "Status",
+      "notes": "Notes",
+      "roles": "Roles",
+      "actions": "Actions",
+      "dueDate": "Due Date",
+      "daysOverdue": "Days Overdue",
+      "remaining": "Remaining",
+      "paidTotal": "Paid / Total"
+    }
   },
   "auth": {
     "loginTitle": "Sign In",

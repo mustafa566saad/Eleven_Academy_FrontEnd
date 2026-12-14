@@ -20,11 +20,13 @@ import { useAuth } from "@/lib/auth/auth-context";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { PERMISSIONS } from "@/lib/auth/rbac";
 import { PermissionGate } from "@/components/shared/permission-gate";
+import { PaginationBar } from "@/components/shared/pagination-bar";
 import { Button } from "@/components/ui/button";
 
 export default function AdminUsersAndRolesPage() {
   const t = useTranslations("admin.users");
   const tCommon = useTranslations("common");
+  const tTable = useTranslations("common.table");
   const queryClient = useQueryClient();
   const { user: currentUser, hasPermission, hasAnyPermission } = useAuth();
   const canReadUsers = hasPermission(PERMISSIONS.USERS_READ);
@@ -36,6 +38,7 @@ export default function AdminUsersAndRolesPage() {
 
   const [tab, setTab] = useState<"users" | "roles">("users");
   const [search, setSearch] = useState("");
+  const [usersPage, setUsersPage] = useState(1);
   const debouncedSearch = useDebouncedValue(search, 300);
   const [showUserForm, setShowUserForm] = useState(false);
   const [showRoleForm, setShowRoleForm] = useState(false);
@@ -58,11 +61,11 @@ export default function AdminUsersAndRolesPage() {
   const [selectedPerms, setSelectedPerms] = useState<string[]>([]);
 
   const usersQuery = useQuery({
-    queryKey: queryKeys.admin.users({ search: debouncedSearch }),
+    queryKey: queryKeys.admin.users({ search: debouncedSearch, page: usersPage }),
     queryFn: () =>
       listAdminUsers({
-        page: 1,
-        pageSize: 30,
+        page: usersPage,
+        pageSize: 25,
         search: debouncedSearch.trim() || undefined,
       }),
     enabled: tab === "users" && canReadUsers,
@@ -347,10 +350,10 @@ export default function AdminUsersAndRolesPage() {
             <table className="w-full text-start text-sm">
               <thead className="border-b border-border bg-muted/40 text-xs font-semibold text-muted-foreground">
                 <tr>
-                  <th className="px-4 py-3 text-start">User</th>
-                  <th className="px-4 py-3 text-start">Roles</th>
-                  <th className="px-4 py-3 text-start">Status</th>
-                  <th className="px-4 py-3 text-end">Actions</th>
+                  <th className="px-4 py-3 text-start">{tTable("user")}</th>
+                  <th className="px-4 py-3 text-start">{tTable("roles")}</th>
+                  <th className="px-4 py-3 text-start">{tTable("status")}</th>
+                  <th className="px-4 py-3 text-end">{tTable("actions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -427,6 +430,15 @@ export default function AdminUsersAndRolesPage() {
               </tbody>
             </table>
           </div>
+          {usersQuery.data && (
+            <PaginationBar
+              page={usersQuery.data.page}
+              totalPages={usersQuery.data.totalPages}
+              hasPreviousPage={usersQuery.data.hasPreviousPage}
+              hasNextPage={usersQuery.data.hasNextPage}
+              onPageChange={setUsersPage}
+            />
+          )}
         </div>
       )}
 

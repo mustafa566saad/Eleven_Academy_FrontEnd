@@ -15,6 +15,7 @@ import { formatApiError } from "@/lib/api/errors";
 import { PERMISSIONS } from "@/lib/auth/rbac";
 import { validateImageUpload } from "@/lib/validation/files";
 import { PermissionGate } from "@/components/shared/permission-gate";
+import { PaginationBar } from "@/components/shared/pagination-bar";
 import { Button } from "@/components/ui/button";
 
 export default function AdminInstructorsPage() {
@@ -27,11 +28,12 @@ export default function AdminInstructorsPage() {
   const [nameEn, setNameEn] = useState("");
   const [specAr, setSpecAr] = useState("");
   const [specEn, setSpecEn] = useState("");
+  const [page, setPage] = useState(1);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
 
   const query = useQuery({
-    queryKey: queryKeys.admin.instructors({ page: 1 }),
-    queryFn: () => listAdminInstructors(1, 50),
+    queryKey: queryKeys.admin.instructors({ page }),
+    queryFn: () => listAdminInstructors(page, 24),
   });
 
   const createMutation = useMutation({
@@ -222,6 +224,16 @@ export default function AdminInstructorsPage() {
           );
         })}
       </div>
+
+      {query.data && (
+        <PaginationBar
+          page={query.data.page}
+          totalPages={query.data.totalPages}
+          hasPreviousPage={query.data.hasPreviousPage}
+          hasNextPage={query.data.hasNextPage}
+          onPageChange={setPage}
+        />
+      )}
     </div>
   );
 }

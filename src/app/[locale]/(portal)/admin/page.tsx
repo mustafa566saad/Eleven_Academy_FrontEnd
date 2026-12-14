@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -19,12 +20,15 @@ import {
 } from "@/lib/api/endpoints/admin";
 import { formatEGP } from "@/lib/format/currency";
 import { formatCairoDate } from "@/lib/format/datetime";
+import { PaginationBar } from "@/components/shared/pagination-bar";
 
 export default function AdminDashboardPage() {
   const t = useTranslations("admin.dashboard");
+  const tTable = useTranslations("common.table");
   const locale = useLocale();
   const { hasPermission } = useAuth();
   const canReadReports = hasPermission(PERMISSIONS.REPORTS_READ);
+  const [overduePage, setOverduePage] = useState(1);
 
   const dashQuery = useQuery({
     queryKey: queryKeys.admin.dashboard(),
@@ -39,8 +43,8 @@ export default function AdminDashboardPage() {
   });
 
   const overdueQuery = useQuery({
-    queryKey: ["admin", "reports", "overdue"],
-    queryFn: () => getOverdueReport(1, 10),
+    queryKey: ["admin", "reports", "overdue", overduePage],
+    queryFn: () => getOverdueReport(overduePage, 10),
     enabled: canReadReports,
   });
 
@@ -197,11 +201,11 @@ export default function AdminDashboardPage() {
             <table className="w-full text-start text-xs">
               <thead className="border-b border-border text-muted-foreground">
                 <tr>
-                  <th className="py-2 text-start">Student</th>
-                  <th className="py-2 text-start">Cohort</th>
-                  <th className="py-2 text-start">Due Date</th>
-                  <th className="py-2 text-start">Days Overdue</th>
-                  <th className="py-2 text-end">Remaining</th>
+                  <th className="py-2 text-start">{tTable("student")}</th>
+                  <th className="py-2 text-start">{tTable("cohort")}</th>
+                  <th className="py-2 text-start">{tTable("dueDate")}</th>
+                  <th className="py-2 text-start">{tTable("daysOverdue")}</th>
+                  <th className="py-2 text-end">{tTable("remaining")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -227,6 +231,20 @@ export default function AdminDashboardPage() {
                 ))}
               </tbody>
             </table>
+            {overdueQuery.data && overdueQuery.data.totalCount > 10 && (
+              <PaginationBar
+                page={overdueQuery.data.page}
+                totalPages={Math.ceil(
+                  overdueQuery.data.totalCount / overdueQuery.data.pageSize
+                )}
+                hasPreviousPage={overdueQuery.data.page > 1}
+                hasNextPage={
+                  overdueQuery.data.page * overdueQuery.data.pageSize <
+                  overdueQuery.data.totalCount
+                }
+                onPageChange={setOverduePage}
+              />
+            )}
           </div>
         ) : null}
       </section>

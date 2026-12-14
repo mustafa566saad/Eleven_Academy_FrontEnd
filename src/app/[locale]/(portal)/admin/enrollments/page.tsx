@@ -21,6 +21,7 @@ import { useAuth } from "@/lib/auth/auth-context";
 import { PERMISSIONS } from "@/lib/auth/rbac";
 import { EnrollmentAction, EnrollmentStatus } from "@/types/enums";
 import { PermissionGate } from "@/components/shared/permission-gate";
+import { PaginationBar } from "@/components/shared/pagination-bar";
 import { Button } from "@/components/ui/button";
 
 function createIdempotencyKey(): string {
@@ -33,6 +34,7 @@ export default function AdminEnrollmentsPage() {
   const t = useTranslations("admin.enrollments");
   const tStudent = useTranslations("student");
   const tCommon = useTranslations("common");
+  const tTable = useTranslations("common.table");
   const locale = useLocale();
   const queryClient = useQueryClient();
   const { hasPermission } = useAuth();
@@ -60,6 +62,7 @@ export default function AdminEnrollmentsPage() {
 
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
   const [successBanner, setSuccessBanner] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
 
   const canReadEnrollments = hasPermission(PERMISSIONS.ENROLLMENTS_READ);
   const canReadUsers = hasPermission(PERMISSIONS.USERS_READ);
@@ -67,8 +70,8 @@ export default function AdminEnrollmentsPage() {
   const canReadPricing = hasPermission(PERMISSIONS.PRICING_READ);
 
   const enrollmentsQuery = useQuery({
-    queryKey: queryKeys.admin.enrollments({ page: 1 }),
-    queryFn: () => listAdminEnrollments(1, 30),
+    queryKey: queryKeys.admin.enrollments({ page }),
+    queryFn: () => listAdminEnrollments(page, 25),
     enabled: canReadEnrollments,
   });
 
@@ -465,11 +468,11 @@ export default function AdminEnrollmentsPage() {
         <table className="w-full text-start text-sm">
           <thead className="border-b border-border bg-muted/40 text-xs font-semibold text-muted-foreground">
             <tr>
-              <th className="px-4 py-3 text-start">Student</th>
-              <th className="px-4 py-3 text-start">Cohort</th>
-              <th className="px-4 py-3 text-start">Paid / Total</th>
-              <th className="px-4 py-3 text-start">Status</th>
-              <th className="px-4 py-3 text-end">Actions</th>
+              <th className="px-4 py-3 text-start">{tTable("student")}</th>
+              <th className="px-4 py-3 text-start">{tTable("cohort")}</th>
+              <th className="px-4 py-3 text-start">{tTable("paidTotal")}</th>
+              <th className="px-4 py-3 text-start">{tTable("status")}</th>
+              <th className="px-4 py-3 text-end">{tTable("actions")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -569,6 +572,16 @@ export default function AdminEnrollmentsPage() {
           </tbody>
         </table>
       </div>
+
+      {enrollmentsQuery.data && (
+        <PaginationBar
+          page={enrollmentsQuery.data.page}
+          totalPages={enrollmentsQuery.data.totalPages}
+          hasPreviousPage={enrollmentsQuery.data.hasPreviousPage}
+          hasNextPage={enrollmentsQuery.data.hasNextPage}
+          onPageChange={setPage}
+        />
+      )}
     </div>
   );
 }

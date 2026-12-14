@@ -28,6 +28,7 @@ import { validateDocumentUpload } from "@/lib/validation/files";
 import { LatePolicy } from "@/types/enums";
 import { useFileDownload } from "@/hooks/use-file-download";
 import { PaymentOverdueBanner } from "@/components/portal/payment-overdue-banner";
+import { PaginationBar } from "@/components/shared/pagination-bar";
 import { Button } from "@/components/ui/button";
 
 export default function StudentCohortAssignmentsPage() {
@@ -46,6 +47,7 @@ export default function StudentCohortAssignmentsPage() {
   const [files, setFiles] = useState<File[]>([]);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
   const [nowMs] = useState(() => Date.now());
 
   const { downloadFile, downloadingUrl } = useFileDownload((err) => {
@@ -53,8 +55,8 @@ export default function StudentCohortAssignmentsPage() {
   });
 
   const assignmentsQuery = useQuery({
-    queryKey: queryKeys.student.cohortAssignments(cohortId, 1),
-    queryFn: () => getMyCohortAssignments(cohortId, 1, 30),
+    queryKey: queryKeys.student.cohortAssignments(cohortId, page),
+    queryFn: () => getMyCohortAssignments(cohortId, page, 20),
   });
 
   const historyQuery = useQuery({
@@ -363,6 +365,16 @@ export default function StudentCohortAssignmentsPage() {
             <div className="rounded-xl border border-border bg-card p-8 text-center text-sm text-muted-foreground">
               {t("noAssignments")}
             </div>
+          )}
+
+          {assignmentsQuery.data && (
+            <PaginationBar
+              page={assignmentsQuery.data.page}
+              totalPages={assignmentsQuery.data.totalPages}
+              hasPreviousPage={assignmentsQuery.data.hasPreviousPage}
+              hasNextPage={assignmentsQuery.data.hasNextPage}
+              onPageChange={setPage}
+            />
           )}
         </div>
       )}

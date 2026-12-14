@@ -28,8 +28,25 @@ function InstallmentsTable({ enrollmentId }: { enrollmentId: string }) {
     );
   }
 
+  if (query.isError) {
+    return (
+      <div
+        role="alert"
+        className="mt-4 rounded-lg border border-destructive/40 bg-destructive/10 px-3.5 py-2.5 text-xs text-destructive"
+      >
+        {t("noPayments")}
+      </div>
+    );
+  }
+
   const data = query.data;
-  if (!data?.installments?.length) return null;
+  if (!data?.installments?.length) {
+    return (
+      <p className="mt-4 border-t border-border pt-3 text-xs text-muted-foreground">
+        —
+      </p>
+    );
+  }
 
   return (
     <div className="mt-4 space-y-3 border-t border-border pt-4">

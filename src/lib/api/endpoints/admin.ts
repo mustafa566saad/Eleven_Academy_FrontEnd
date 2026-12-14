@@ -21,11 +21,14 @@ import type {
   CreateAnnouncementRequest,
   CreateCohortRequest,
   CreateCourseRequest,
+  CreateCriterionRequest,
   CreateDiscountRequest,
   CreateEnrollmentRequest,
   CreateInstructorRequest,
   CreatePricingPlanRequest,
+  CreateRubricRequest,
   CreateSessionRequest,
+  CriterionResponse,
   FaqItemTranslationDto,
   OverdueReportResponse,
   PermissionDto,
@@ -34,9 +37,12 @@ import type {
   RecordPaymentRequest,
   RevenueReportResponse,
   RoleDto,
+  RubricResponse,
   SiteSettingDto,
   SiteSettingTranslationDto,
   TestimonialTranslationDto,
+  UpdateCriterionRequest,
+  UpdateRubricRequest,
 } from "@/types/admin";
 
 /* ---------------- Dashboard & Reports ---------------- */
@@ -101,6 +107,13 @@ export function createAdminRole(payload: {
   return apiClient.post<RoleDto>("/admin/roles", payload);
 }
 
+export function updateAdminRole(
+  id: string,
+  payload: { description?: string | null; permissions: string[] }
+) {
+  return apiClient.put<RoleDto>(`/admin/roles/${id}`, payload);
+}
+
 export function deleteAdminRole(id: string) {
   return apiClient.delete(`/admin/roles/${id}`);
 }
@@ -117,8 +130,66 @@ export function createAdminCourse(payload: CreateCourseRequest) {
   return apiClient.post<AdminCourseDto>("/admin/courses", payload);
 }
 
+export function updateAdminCourse(
+  id: string,
+  payload: CreateCourseRequest & { displayOrder: number }
+) {
+  return apiClient.put<AdminCourseDto>(`/admin/courses/${id}`, payload);
+}
+
 export function deleteAdminCourse(id: string) {
   return apiClient.delete(`/admin/courses/${id}`);
+}
+
+/* ---------------- Course Rubrics & Criteria ---------------- */
+
+export function listCourseRubrics(courseId: string) {
+  return apiClient.get<RubricResponse[]>(`/admin/courses/${courseId}/rubrics`);
+}
+
+export function createCourseRubric(
+  courseId: string,
+  payload: CreateRubricRequest
+) {
+  return apiClient.post<RubricResponse>(
+    `/admin/courses/${courseId}/rubrics`,
+    payload
+  );
+}
+
+export function updateAdminRubric(id: string, payload: UpdateRubricRequest) {
+  return apiClient.put<RubricResponse>(`/admin/rubrics/${id}`, payload);
+}
+
+export function deleteAdminRubric(id: string) {
+  return apiClient.delete(`/admin/rubrics/${id}`);
+}
+
+export function listRubricCriteria(rubricId: string) {
+  return apiClient.get<CriterionResponse[]>(
+    `/admin/rubrics/${rubricId}/criteria`
+  );
+}
+
+export function createRubricCriterion(
+  rubricId: string,
+  payload: CreateCriterionRequest
+) {
+  return apiClient.post<CriterionResponse>(
+    `/admin/rubrics/${rubricId}/criteria`,
+    payload
+  );
+}
+
+export function updateAdminCriterion(
+  id: string,
+  payload: UpdateCriterionRequest
+) {
+  return apiClient.put<CriterionResponse>(`/admin/criteria/${id}`, payload);
+}
+
+export function deleteAdminCriterion(id: string) {
+  return apiClient.delete(`/admin/criteria/${id}`);
 }
 
 export function uploadCourseThumbnail(courseId: string, file: File) {
@@ -269,6 +340,22 @@ export function createAdminSiteSetting(payload: {
   translations: SiteSettingTranslationDto[];
 }) {
   return apiClient.post<SiteSettingDto>("/admin/site-settings", payload);
+}
+
+export function updateAdminSiteSetting(
+  key: string,
+  payload: {
+    isPublic: boolean;
+    valueType?: string | null;
+    value?: string | null;
+    description?: string | null;
+    translations: SiteSettingTranslationDto[];
+  }
+) {
+  return apiClient.put<SiteSettingDto>(
+    `/admin/site-settings/${encodeURIComponent(key)}`,
+    payload
+  );
 }
 
 export function listAdminFaq() {

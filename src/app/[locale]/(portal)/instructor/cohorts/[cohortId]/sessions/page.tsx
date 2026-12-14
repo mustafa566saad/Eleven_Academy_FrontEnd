@@ -31,6 +31,7 @@ export default function InstructorSessionAttendancePage() {
   const { cohortId } = useParams<{ cohortId: string }>();
   const t = useTranslations("instructor.attendance");
   const tCommon = useTranslations("common");
+  const tTable = useTranslations("common.table");
   const locale = useLocale();
   const queryClient = useQueryClient();
   const { hasPermission } = useAuth();
@@ -313,9 +314,9 @@ export default function InstructorSessionAttendancePage() {
             <table className="w-full text-start text-sm">
               <thead className="border-b border-border bg-muted/40 text-xs font-semibold text-muted-foreground">
                 <tr>
-                  <th className="px-4 py-3 text-start">Student</th>
-                  <th className="px-4 py-3 text-start">Status</th>
-                  <th className="px-4 py-3 text-start">Notes</th>
+                  <th className="px-4 py-3 text-start">{tTable("student")}</th>
+                  <th className="px-4 py-3 text-start">{tTable("status")}</th>
+                  <th className="px-4 py-3 text-start">{tTable("notes")}</th>
                   <th className="px-4 py-3 text-end">{t("saveRow")}</th>
                 </tr>
               </thead>

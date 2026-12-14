@@ -14,6 +14,7 @@ import { AttendanceStatus } from "@/types/enums";
 export default function StudentAttendancePage() {
   const t = useTranslations("student.attendance");
   const tAtt = useTranslations("instructor.attendance");
+  const tTable = useTranslations("common.table");
   const locale = useLocale();
   const [selectedCohortId, setSelectedCohortId] = useState<string>("");
 
@@ -116,7 +117,7 @@ export default function StudentAttendancePage() {
               <tr>
                 <th className="px-4 py-3 text-start">{t("session")}</th>
                 <th className="px-4 py-3 text-start">{t("date")}</th>
-                <th className="px-4 py-3 text-end">Status</th>
+                <th className="px-4 py-3 text-end">{tTable("status")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">

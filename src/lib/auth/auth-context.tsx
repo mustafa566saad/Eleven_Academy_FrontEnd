@@ -29,6 +29,7 @@ import {
 } from "@/lib/auth/rbac";
 import type {
   AuthResponseDto,
+  GoogleLoginRequest,
   LoginRequest,
   RegisterRequest,
   UserDto,
@@ -39,6 +40,7 @@ interface AuthContextValue {
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (payload: LoginRequest) => Promise<AuthResponseDto>;
+  loginWithGoogle: (payload: GoogleLoginRequest) => Promise<AuthResponseDto>;
   register: (payload: RegisterRequest) => Promise<AuthResponseDto>;
   logout: () => Promise<void>;
   hasPermission: (permission: PermissionCode) => boolean;
@@ -137,6 +139,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [queryClient]
   );
 
+  const loginWithGoogle = useCallback(
+    async (payload: GoogleLoginRequest) => {
+      const res = await apiClient.post<AuthResponseDto>(
+        "/Auth/google",
+        payload,
+        { skipAuth: true }
+      );
+      queryClient.clear();
+      tokenStore.setSession(res);
+      setUser(res.user);
+      return res;
+    },
+    [queryClient]
+  );
+
   const register = useCallback(
     async (payload: RegisterRequest) => {
       const res = await apiClient.post<AuthResponseDto>(
@@ -178,6 +195,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isAuthenticated: Boolean(user),
       isLoading,
       login,
+      loginWithGoogle,
       register,
       logout,
       hasPermission: (p) => hasPermission(user, p),
@@ -185,7 +203,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       hasAllPermissions: (ps) => hasAllPermissions(user, ps),
       hasRole: (r) => hasRole(user, r),
     }),
-    [user, isLoading, login, register, logout]
+    [user, isLoading, login, loginWithGoogle, register, logout]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

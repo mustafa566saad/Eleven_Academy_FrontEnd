@@ -9,8 +9,9 @@ import { Eye, EyeOff, Loader2, Lock, Mail, Phone, User } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { useAuth } from "@/lib/auth/auth-context";
 import { getDefaultPortalPath } from "@/lib/auth/rbac";
-import { applyValidationErrorsToForm } from "@/lib/api/errors";
+import { applyValidationErrorsToForm, formatApiError } from "@/lib/api/errors";
 import { Button } from "@/components/ui/button";
+import { GoogleAuthButton } from "@/components/auth/google-auth-button";
 
 type RegisterFormValues = {
   firstName: string;
@@ -22,7 +23,7 @@ type RegisterFormValues = {
 
 export default function RegisterPage() {
   const t = useTranslations("auth");
-  const { register: registerAccount } = useAuth();
+  const { register: registerAccount, loginWithGoogle } = useAuth();
   const router = useRouter();
   const [serverError, setServerError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
@@ -72,6 +73,16 @@ export default function RegisterPage() {
     }
   }
 
+  async function handleGoogleCredential(idToken: string) {
+    setServerError(null);
+    try {
+      const res = await loginWithGoogle({ idToken });
+      router.replace(getDefaultPortalPath(res.user));
+    } catch (err) {
+      setServerError(formatApiError(err));
+    }
+  }
+
   return (
     <div className="text-start">
       {/* Mode Switcher */}
@@ -114,6 +125,22 @@ export default function RegisterPage() {
           {serverError}
         </div>
       )}
+
+      {/* One-Click Google Sign-Up */}
+      <GoogleAuthButton
+        mode="signup"
+        onCredential={handleGoogleCredential}
+        onError={(msg) => setServerError(msg)}
+        disabled={isSubmitting}
+      />
+
+      <div className="my-6 flex items-center gap-3">
+        <span className="h-px flex-1 bg-eleven-teal/40" aria-hidden="true" />
+        <span className="text-xs font-medium text-eleven-silver/75">
+          {t("orWithEmail")}
+        </span>
+        <span className="h-px flex-1 bg-eleven-teal/40" aria-hidden="true" />
+      </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

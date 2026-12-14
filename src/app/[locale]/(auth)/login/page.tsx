@@ -10,8 +10,9 @@ import { Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { useAuth } from "@/lib/auth/auth-context";
 import { getDefaultPortalPath } from "@/lib/auth/rbac";
-import { applyValidationErrorsToForm } from "@/lib/api/errors";
+import { applyValidationErrorsToForm, formatApiError } from "@/lib/api/errors";
 import { Button } from "@/components/ui/button";
+import { GoogleAuthButton } from "@/components/auth/google-auth-button";
 
 type LoginFormValues = {
   email: string;
@@ -20,7 +21,7 @@ type LoginFormValues = {
 
 export default function LoginPage() {
   const t = useTranslations("auth");
-  const { login } = useAuth();
+  const { login, loginWithGoogle } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
   const [serverError, setServerError] = useState<string | null>(null);
@@ -45,6 +46,23 @@ export default function LoginPage() {
     defaultValues: { email: "", password: "" },
   });
 
+  function redirectAfterAuth(user: Parameters<typeof getDefaultPortalPath>[0]) {
+    const redirectTo = searchParams.get("redirect");
+    if (
+      redirectTo &&
+      redirectTo.startsWith("/") &&
+      !redirectTo.startsWith("//") &&
+      !redirectTo.includes("\\")
+    ) {
+      const stripped = redirectTo.replace(/^\/(ar|en)(?=\/|$)/, "") || "/";
+      if (stripped.startsWith("/") && !stripped.startsWith("//")) {
+        router.replace(stripped);
+        return;
+      }
+    }
+    router.replace(getDefaultPortalPath(user));
+  }
+
   async function onSubmit(values: LoginFormValues) {
     setServerError(null);
     try {
@@ -52,23 +70,20 @@ export default function LoginPage() {
         email: values.email.trim(),
         password: values.password,
       });
-      const redirectTo = searchParams.get("redirect");
-      if (
-        redirectTo &&
-        redirectTo.startsWith("/") &&
-        !redirectTo.startsWith("//") &&
-        !redirectTo.includes("\\")
-      ) {
-        const stripped = redirectTo.replace(/^\/(ar|en)(?=\/|$)/, "") || "/";
-        if (stripped.startsWith("/") && !stripped.startsWith("//")) {
-          router.replace(stripped);
-          return;
-        }
-      }
-      router.replace(getDefaultPortalPath(res.user));
+      redirectAfterAuth(res.user);
     } catch (err) {
       const msg = applyValidationErrorsToForm(err, setError);
       if (msg) setServerError(msg);
+    }
+  }
+
+  async function handleGoogleCredential(idToken: string) {
+    setServerError(null);
+    try {
+      const res = await loginWithGoogle({ idToken });
+      redirectAfterAuth(res.user);
+    } catch (err) {
+      setServerError(formatApiError(err));
     }
   }
 
@@ -114,6 +129,22 @@ export default function LoginPage() {
           {serverError}
         </div>
       )}
+
+      {/* One-Click Google Sign-In */}
+      <GoogleAuthButton
+        mode="signin"
+        onCredential={handleGoogleCredential}
+        onError={(msg) => setServerError(msg)}
+        disabled={isSubmitting}
+      />
+
+      <div className="my-6 flex items-center gap-3">
+        <span className="h-px flex-1 bg-eleven-teal/40" aria-hidden="true" />
+        <span className="text-xs font-medium text-eleven-silver/75">
+          {t("orWithEmail")}
+        </span>
+        <span className="h-px flex-1 bg-eleven-teal/40" aria-hidden="true" />
+      </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
         <div>

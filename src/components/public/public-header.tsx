@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { useAuth } from "@/lib/auth/auth-context";
@@ -25,6 +25,12 @@ export function PublicHeader() {
   ];
 
   const portalHref = getDefaultPortalPath(user);
+  const portalLabel =
+    portalHref === "/admin"
+      ? tNav("adminDashboard")
+      : portalHref === "/instructor"
+        ? tNav("instructorPortal")
+        : tNav("studentPortal");
 
   return (
     <header className="sticky top-0 z-40 border-b border-eleven-teal/60 bg-eleven-obsidian/90 text-eleven-alabaster backdrop-blur-md">
@@ -58,7 +64,7 @@ export function PublicHeader() {
                 )}
               >
                 {active && (
-                  <motion.span
+                  <m.span
                     layoutId="public-nav-pill"
                     transition={{ type: "spring", stiffness: 380, damping: 30 }}
                     className="absolute inset-0 -z-10 rounded-lg border border-eleven-mint/30 bg-eleven-mint/10"
@@ -72,14 +78,14 @@ export function PublicHeader() {
 
         <div className="hidden md:flex items-center gap-3">
           <LocaleSwitcher />
-          <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
+          <m.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
             <Link
               href={isAuthenticated ? portalHref : "/login"}
               className="inline-flex h-10 items-center justify-center rounded-lg bg-eleven-mint px-4 text-sm font-bold text-eleven-obsidian shadow-[0_0_16px_rgba(0,254,162,0.22)] transition hover:bg-eleven-mint/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-eleven-mint focus-visible:ring-offset-2 focus-visible:ring-offset-eleven-obsidian"
             >
-              {isAuthenticated ? tNav("studentPortal") : tNav("login")}
+              {isAuthenticated ? portalLabel : tNav("login")}
             </Link>
-          </motion.div>
+          </m.div>
         </div>
 
         {/* Mobile controls (44x44px minimum touch target) */}
@@ -104,7 +110,7 @@ export function PublicHeader() {
       {/* Animated Mobile navigation drawer */}
       <AnimatePresence initial={false}>
         {mobileOpen && (
-          <motion.div
+          <m.div
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
@@ -143,7 +149,7 @@ export function PublicHeader() {
                   onClick={() => setMobileOpen(false)}
                   className="flex h-11 items-center justify-center rounded-lg bg-eleven-mint px-4 text-sm font-bold text-eleven-obsidian"
                 >
-                  {isAuthenticated ? tNav("studentPortal") : tNav("login")}
+                  {isAuthenticated ? portalLabel : tNav("login")}
                 </Link>
                 {!isAuthenticated && (
                   <Link
@@ -156,7 +162,7 @@ export function PublicHeader() {
                 )}
               </div>
             </nav>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </header>

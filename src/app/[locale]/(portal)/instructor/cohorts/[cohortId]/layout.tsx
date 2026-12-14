@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { useParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import {
   ArrowLeft,
   ArrowRight,
@@ -92,7 +92,7 @@ export default function InstructorCohortLayout({
                 )}
               >
                 {active && (
-                  <motion.span
+                  <m.span
                     layoutId="instructor-cohort-tab"
                     transition={{ type: "spring", stiffness: 380, damping: 30 }}
                     className="absolute inset-0 -z-10 rounded-lg border border-eleven-emerald/40 bg-eleven-emerald/10"

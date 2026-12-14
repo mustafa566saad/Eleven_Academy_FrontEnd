@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { apiClient } from "@/lib/api/client";
 import type { AppLocale } from "@/i18n/routing";
 import type { PagedResult } from "@/types/api";
@@ -122,8 +123,9 @@ const UUID_REGEX =
 
 /**
  * Resolves a public course either by UUID directly or by slug lookup via /courses?slug=...
+ * Wrapped in React.cache() so generateMetadata and CourseDetailPage share one lookup per render.
  */
-export async function getPublicCourseBySlugOrId(
+export const getPublicCourseBySlugOrId = cache(async function getPublicCourseBySlugOrId(
   locale: AppLocale,
   slugOrId: string
 ): Promise<CourseDetailDto | null> {
@@ -140,7 +142,7 @@ export async function getPublicCourseBySlugOrId(
   if (!matched) return null;
 
   return getPublicCourseById(locale, matched.id);
-}
+});
 
 export async function getPublicInstructors(
   locale: AppLocale,

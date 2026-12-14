@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import {
   ChevronLeft,
   ChevronRight,
@@ -99,7 +99,7 @@ export function TestimonialsCarousel({ items }: TestimonialsCarouselProps) {
 
       <div className="relative mt-6 min-h-[140px]">
         <AnimatePresence mode="wait" initial={false}>
-          <motion.div
+          <m.div
             key={current.id}
             initial={{ opacity: 0, x: slideOffset }}
             animate={{ opacity: 1, x: 0 }}
@@ -135,7 +135,7 @@ export function TestimonialsCarousel({ items }: TestimonialsCarouselProps) {
                 )}
               </div>
             </div>
-          </motion.div>
+          </m.div>
         </AnimatePresence>
       </div>
 
@@ -163,7 +163,7 @@ export function TestimonialsCarousel({ items }: TestimonialsCarouselProps) {
           </div>
 
           <div className="flex items-center gap-2">
-            <motion.button
+            <m.button
               whileTap={{ scale: 0.94 }}
               type="button"
               onClick={goPrev}
@@ -171,8 +171,8 @@ export function TestimonialsCarousel({ items }: TestimonialsCarouselProps) {
               className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-background text-foreground transition hover:border-eleven-emerald hover:text-eleven-emerald focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-eleven-emerald cursor-pointer"
             >
               <PrevIcon className="h-5 w-5" aria-hidden="true" />
-            </motion.button>
-            <motion.button
+            </m.button>
+            <m.button
               whileTap={{ scale: 0.94 }}
               type="button"
               onClick={() => setIsPaused((p) => !p)}
@@ -184,8 +184,8 @@ export function TestimonialsCarousel({ items }: TestimonialsCarouselProps) {
               ) : (
                 <Pause className="h-4 w-4" aria-hidden="true" />
               )}
-            </motion.button>
-            <motion.button
+            </m.button>
+            <m.button
               whileTap={{ scale: 0.94 }}
               type="button"
               onClick={goNext}
@@ -193,7 +193,7 @@ export function TestimonialsCarousel({ items }: TestimonialsCarouselProps) {
               className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-background text-foreground transition hover:border-eleven-emerald hover:text-eleven-emerald focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-eleven-emerald cursor-pointer"
             >
               <NextIcon className="h-5 w-5" aria-hidden="true" />
-            </motion.button>
+            </m.button>
           </div>
         </div>
       )}

@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { motion, type Variants } from "framer-motion";
+import { m, type Variants } from "framer-motion";
 
 const EXPO_EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -25,7 +25,7 @@ export function Reveal({
   scale = 1,
 }: RevealProps) {
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, y, x, scale }}
       whileInView={{ opacity: 1, y: 0, x: 0, scale: 1 }}
       viewport={{ once: true, amount: 0.15 }}
@@ -33,7 +33,7 @@ export function Reveal({
       className={className}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -70,7 +70,7 @@ export function StaggerGrid({
   staggerDelay?: number;
 }) {
   return (
-    <motion.div
+    <m.div
       variants={staggerContainerVariants}
       custom={staggerDelay}
       initial="hidden"
@@ -79,7 +79,7 @@ export function StaggerGrid({
       className={className}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -91,8 +91,8 @@ export function StaggerItem({
   className?: string;
 }) {
   return (
-    <motion.div variants={staggerItemVariants} className={className}>
+    <m.div variants={staggerItemVariants} className={className}>
       {children}
-    </motion.div>
+    </m.div>
   );
 }

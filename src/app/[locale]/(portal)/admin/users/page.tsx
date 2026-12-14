@@ -17,6 +17,7 @@ import {
 } from "@/lib/api/endpoints/admin";
 import { formatApiError } from "@/lib/api/errors";
 import { useAuth } from "@/lib/auth/auth-context";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { PERMISSIONS } from "@/lib/auth/rbac";
 import { PermissionGate } from "@/components/shared/permission-gate";
 import { Button } from "@/components/ui/button";
@@ -35,6 +36,7 @@ export default function AdminUsersAndRolesPage() {
 
   const [tab, setTab] = useState<"users" | "roles">("users");
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebouncedValue(search, 300);
   const [showUserForm, setShowUserForm] = useState(false);
   const [showRoleForm, setShowRoleForm] = useState(false);
   const [editingRolesUserId, setEditingRolesUserId] = useState<string | null>(
@@ -56,8 +58,13 @@ export default function AdminUsersAndRolesPage() {
   const [selectedPerms, setSelectedPerms] = useState<string[]>([]);
 
   const usersQuery = useQuery({
-    queryKey: queryKeys.admin.users({ search }),
-    queryFn: () => listAdminUsers({ page: 1, pageSize: 30, search: search || undefined }),
+    queryKey: queryKeys.admin.users({ search: debouncedSearch }),
+    queryFn: () =>
+      listAdminUsers({
+        page: 1,
+        pageSize: 30,
+        search: debouncedSearch.trim() || undefined,
+      }),
     enabled: tab === "users" && canReadUsers,
   });
 

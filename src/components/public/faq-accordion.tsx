@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { FaqItemDto } from "@/types/public";
@@ -38,7 +38,7 @@ export function FaqAccordion({ items }: FaqAccordionProps) {
             </button>
             <AnimatePresence initial={false}>
               {isOpen && (
-                <motion.div
+                <m.div
                   initial={{ height: 0, opacity: 0 }}
                   animate={{ height: "auto", opacity: 1 }}
                   exit={{ height: 0, opacity: 0 }}
@@ -48,7 +48,7 @@ export function FaqAccordion({ items }: FaqAccordionProps) {
                   <div className="px-6 pb-5 text-sm leading-relaxed text-muted-foreground">
                     {item.answer}
                   </div>
-                </motion.div>
+                </m.div>
               )}
             </AnimatePresence>
           </div>

@@ -34,8 +34,8 @@ const LOGO_ASSETS: Record<
   },
   "mark-color": {
     src: "/logos/Logo vl4 transperant.png",
-    width: 48,
-    height: 48,
+    width: 80,
+    height: 80,
     alt: "Eleven Academy Cyber-Quills Emblem",
   },
   "mark-vector": {

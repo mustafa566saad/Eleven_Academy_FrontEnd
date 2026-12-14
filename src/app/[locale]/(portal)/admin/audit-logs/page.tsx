@@ -8,6 +8,7 @@ import { useAuth } from "@/lib/auth/auth-context";
 import { PERMISSIONS } from "@/lib/auth/rbac";
 import { listAdminAuditLogs } from "@/lib/api/endpoints/admin";
 import { formatCairoDateTime } from "@/lib/format/datetime";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { Button } from "@/components/ui/button";
 
 export default function AdminAuditLogsPage() {
@@ -18,13 +19,14 @@ export default function AdminAuditLogsPage() {
   const canReadAudit = hasPermission(PERMISSIONS.AUDIT_LOGS_READ);
 
   const [entityName, setEntityName] = useState("");
+  const debouncedEntity = useDebouncedValue(entityName, 300);
   const [page, setPage] = useState(1);
 
   const logsQuery = useQuery({
-    queryKey: queryKeys.admin.auditLogs({ entityName, page }),
+    queryKey: queryKeys.admin.auditLogs({ entityName: debouncedEntity, page }),
     queryFn: () =>
       listAdminAuditLogs({
-        entityName: entityName.trim() || undefined,
+        entityName: debouncedEntity.trim() || undefined,
         page,
         pageSize: 25,
       }),

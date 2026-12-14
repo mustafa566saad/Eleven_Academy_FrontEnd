@@ -104,6 +104,37 @@ body {
   }
 }
 
+@keyframes eleven-orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes eleven-float {
+  0%,
+  100% {
+    transform: translateY(-4px);
+  }
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+@keyframes eleven-pulse-soft {
+  0%,
+  100% {
+    opacity: 0.32;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.56;
+    transform: scale(1.1);
+  }
+}
+
 .shimmer-sweep {
   background: linear-gradient(
     90deg,
@@ -115,9 +146,35 @@ body {
   animation: eleven-shimmer 3.2s infinite ease-in-out;
 }
 
+.hero-orbit-spin {
+  animation: eleven-orbit 22s linear infinite;
+  will-change: transform;
+}
+
+.hero-emblem-float {
+  animation: eleven-float 4.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.hero-orb-pulse {
+  animation: eleven-pulse-soft 8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.hero-orb-pulse-slow {
+  animation: eleven-pulse-soft 10s ease-in-out infinite reverse;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .shimmer-sweep {
     animation: none;
     display: none;
+  }
+  .hero-orbit-spin,
+  .hero-emblem-float,
+  .hero-orb-pulse,
+  .hero-orb-pulse-slow {
+    animation: none;
   }
 }

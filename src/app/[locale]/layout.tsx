@@ -13,7 +13,7 @@ import { AppProviders } from "@/components/providers/app-providers";
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["400", "600", "700", "800"],
   variable: "--font-plus-jakarta",
   display: "swap",
 });
@@ -27,9 +27,10 @@ const ibmPlexArabic = IBM_Plex_Sans_Arabic({
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: ["400", "600"],
   variable: "--font-jetbrains-mono",
   display: "swap",
+  preload: false,
 });
 
 export function generateStaticParams() {
@@ -70,7 +71,14 @@ export default async function LocaleLayout({
   }
 
   setRequestLocale(locale);
-  const messages = await getMessages();
+  const allMessages = await getMessages();
+  const rootMessages = {
+    brand: allMessages.brand,
+    nav: allMessages.nav,
+    common: allMessages.common,
+    auth: allMessages.auth,
+    public: allMessages.public,
+  };
   const dir = isRtlLocale(locale) ? "rtl" : "ltr";
 
   return (
@@ -81,7 +89,7 @@ export default async function LocaleLayout({
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
-        <NextIntlClientProvider locale={locale} messages={messages}>
+        <NextIntlClientProvider locale={locale} messages={rootMessages}>
           <AppProviders>{children}</AppProviders>
         </NextIntlClientProvider>
       </body>

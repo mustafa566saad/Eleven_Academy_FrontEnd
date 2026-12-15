@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import {
   Bell,
@@ -50,6 +50,42 @@ export function PortalShell({ children }: { children: ReactNode }) {
   const tInstructor = useTranslations("portal.instructor");
   const tAdmin = useTranslations("portal.admin");
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!sidebarOpen) return;
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const opener = menuButton.current;
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeButton.current?.focus();
+    function handleKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setSidebarOpen(false);
+      if (event.key !== "Tab") return;
+      const controls = closeButton.current?.closest("aside")
+        ?.querySelectorAll<HTMLElement>("a[href], button:not(:disabled)");
+      if (!controls?.length) return;
+      const first = controls[0];
+      const last = controls[controls.length - 1];
+      if (document.activeElement === (event.shiftKey ? first : last)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      }
+    }
+    function handleResize() {
+      if (desktop.matches) setSidebarOpen(false);
+    }
+    desktop.addEventListener("change", handleResize);
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.body.style.overflow = originalOverflow;
+      desktop.removeEventListener("change", handleResize);
+      document.removeEventListener("keydown", handleKey);
+      if (!desktop.matches) opener?.focus();
+    };
+  }, [sidebarOpen]);
 
   const isAdmin = canAccessAdmin(user);
   const isInstructor = hasRole(ROLES.INSTRUCTOR);
@@ -220,11 +256,15 @@ export function PortalShell({ children }: { children: ReactNode }) {
       )}
 
       <aside
+        id="portal-navigation"
+        role={sidebarOpen ? "dialog" : undefined}
+        aria-label={tNav("navigation")}
+        aria-modal={sidebarOpen || undefined}
         className={cn(
           "fixed inset-y-0 start-0 z-40 flex w-64 flex-col border-e border-eleven-teal/60 bg-eleven-obsidian text-eleven-alabaster transition-transform lg:static lg:translate-x-0",
           sidebarOpen
             ? "translate-x-0"
-            : "max-lg:-translate-x-full max-lg:rtl:translate-x-full"
+            : "max-lg:invisible max-lg:-translate-x-full max-lg:rtl:translate-x-full"
         )}
       >
         <div className="flex h-16 items-center justify-between border-b border-eleven-teal/50 px-4">
@@ -233,6 +273,7 @@ export function PortalShell({ children }: { children: ReactNode }) {
           </Link>
           <button
             type="button"
+            ref={closeButton}
             onClick={() => setSidebarOpen(false)}
             className="rounded-md p-1.5 text-eleven-silver hover:text-white lg:hidden"
             aria-label={tNav("closeMenu")}
@@ -294,10 +335,13 @@ export function PortalShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <div className="flex flex-1 flex-col min-w-0">
+      <div inert={sidebarOpen} className="flex flex-1 flex-col min-w-0">
         <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-border bg-card px-4 sm:px-6">
           <button
             type="button"
+            ref={menuButton}
+            aria-expanded={sidebarOpen}
+            aria-controls="portal-navigation"
             onClick={() => setSidebarOpen(true)}
             className="rounded-lg p-2 text-foreground hover:bg-muted lg:hidden"
             aria-label={tNav("openMenu")}

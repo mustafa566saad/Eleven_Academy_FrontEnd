@@ -1,5 +1,6 @@
 "use client";
 
+import { CourseText } from "@/components/public/course-text";
 import { ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { RemoteImage } from "@/components/shared/remote-image";
@@ -56,13 +57,13 @@ export function CourseCard({ course, locale, ctaLabel }: CourseCardProps) {
               href={href}
               className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-eleven-mint rounded"
             >
-              {course.title || "Untitled Course"}
+              <CourseText text={course.title || "Untitled Course"} />
             </Link>
           </h3>
 
           {(course.shortDescription || course.description) && (
             <p className="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-eleven-silver">
-              {course.shortDescription || course.description}
+              <CourseText text={course.shortDescription || course.description} />
             </p>
           )}
 

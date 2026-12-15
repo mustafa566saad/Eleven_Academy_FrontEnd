@@ -1,3 +1,4 @@
+import { PortalLink } from "@/components/public/portal-link";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import {
   ArrowLeft,
@@ -205,12 +206,7 @@ export default async function HomePage({
                   {tCourses("emptyDesc")}
                 </p>
                 <div className="mt-6">
-                  <Link
-                    href="/register"
-                    className="inline-flex h-11 items-center rounded-lg bg-eleven-mint px-5 text-sm font-bold text-eleven-obsidian transition hover:bg-eleven-mint/90"
-                  >
-                    {tCta("primary")}
-                  </Link>
+                  <PortalLink register className="inline-flex h-11 items-center rounded-lg bg-eleven-mint px-5 text-sm font-bold text-eleven-obsidian transition hover:bg-eleven-mint/90" />
                 </div>
               </SpotlightCard>
             </Reveal>
@@ -287,17 +283,7 @@ export default async function HomePage({
             {tCta("subheading")}
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-            <Link
-              href="/register"
-              className="group relative inline-flex h-12 items-center gap-2 overflow-hidden rounded-xl bg-eleven-mint px-6 text-base font-bold text-eleven-obsidian shadow-[0_0_24px_rgba(0,254,162,0.28)] transition hover:bg-eleven-mint/90"
-            >
-              <span className="shimmer-sweep pointer-events-none absolute inset-0" />
-              <span className="relative z-10">{tCta("primary")}</span>
-              <ArrowIcon
-                className="relative z-10 h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-1 rtl:group-hover:-translate-x-1"
-                aria-hidden="true"
-              />
-            </Link>
+            <PortalLink register className="inline-flex min-h-12 max-w-full justify-center py-2 items-center gap-2 overflow-hidden rounded-xl bg-eleven-mint px-6 text-base font-bold text-eleven-obsidian shadow-[0_0_24px_rgba(0,254,162,0.28)] transition hover:bg-eleven-mint/90" />
             <Link
               href="/packages"
               className="inline-flex h-12 items-center rounded-xl border border-eleven-teal px-6 text-base font-semibold text-eleven-alabaster transition hover:border-eleven-mint hover:text-eleven-mint"

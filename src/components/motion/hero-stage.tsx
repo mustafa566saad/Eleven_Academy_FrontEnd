@@ -73,10 +73,10 @@ export function HeroStage({
         className="pointer-events-none absolute -top-24 end-0 h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle,rgba(0,254,162,0.14)_0%,rgba(5,150,105,0.05)_48%,transparent_72%)] blur-3xl"
       />
 
-      <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-24">
+      <div className="relative mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-14 lg:px-8 lg:py-24">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
           {/* Start Column: Editorial Copy & Actions */}
-          <div className="order-2 text-start lg:order-1 lg:col-span-7">
+          <div className="min-w-0 text-start lg:col-span-7">
             {/* Campus Location Marker */}
             <m.div
               initial={{ opacity: 0, y: 12 }}
@@ -148,9 +148,9 @@ export function HeroStage({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ duration: 0.75, delay: 0.12, ease: EXPO_EASE }}
             style={{ y: emblemY }}
-            className="order-1 flex items-center justify-center lg:order-2 lg:col-span-5 lg:justify-end"
+            className="flex items-center justify-center lg:col-span-5 lg:justify-end"
           >
-            <div className="relative flex w-full max-w-[360px] flex-col items-center justify-center sm:max-w-[400px] lg:max-w-[420px]">
+            <div className="relative flex w-full max-w-72 flex-col items-center justify-center sm:max-w-[400px] lg:max-w-[420px]">
               {/* Architectural Corner Frame */}
               <div
                 aria-hidden="true"
@@ -173,11 +173,11 @@ export function HeroStage({
               />
 
               {/* Large Crisp Cyber-Quills Emblem */}
-              <div className="relative z-10 flex flex-col items-center px-8 py-10 sm:px-10 sm:py-12">
+              <div className="relative z-10 flex flex-col items-center px-6 py-8 sm:px-10 sm:py-12">
                 <div className="hero-emblem-float">
                   <BrandLogo
                     variant="hero-mark"
-                    className="h-52 w-52 drop-shadow-[0_18px_36px_rgba(0,0,0,0.65)] sm:h-64 sm:w-64 lg:h-72 lg:w-72"
+                    className="h-40 w-40 drop-shadow-[0_18px_36px_rgba(0,0,0,0.65)] sm:h-64 sm:w-64 lg:h-72 lg:w-72"
                     priority
                   />
                 </div>

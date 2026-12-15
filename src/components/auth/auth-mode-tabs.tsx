@@ -5,22 +5,21 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 
 interface AuthModeTabsProps {
+  returnTo?: string | null;
   active: "login" | "register";
 }
 
-export function AuthModeTabs({ active }: AuthModeTabsProps) {
+export function AuthModeTabs({ active, returnTo }: AuthModeTabsProps) {
   const t = useTranslations("auth");
 
   return (
-    <div
-      role="tablist"
+    <nav
       aria-label={active === "login" ? t("loginTitle") : t("registerTitle")}
       className="mb-7 grid grid-cols-2 rounded-xl border border-eleven-teal/55 bg-eleven-obsidian/80 p-1"
     >
       {active === "login" ? (
         <span
-          role="tab"
-          aria-selected="true"
+          aria-current="page"
           className="relative rounded-lg px-3 py-2.5 text-center text-sm font-bold text-eleven-obsidian"
         >
           <m.span
@@ -32,9 +31,7 @@ export function AuthModeTabs({ active }: AuthModeTabsProps) {
         </span>
       ) : (
         <Link
-          href="/login"
-          role="tab"
-          aria-selected="false"
+          href={returnTo ? { pathname: "/login", query: { redirect: returnTo } } : "/login"}
           className="rounded-lg px-3 py-2.5 text-center text-sm font-medium text-eleven-silver transition hover:text-white"
         >
           {t("tabLogin")}
@@ -43,8 +40,7 @@ export function AuthModeTabs({ active }: AuthModeTabsProps) {
 
       {active === "register" ? (
         <span
-          role="tab"
-          aria-selected="true"
+          aria-current="page"
           className="relative rounded-lg px-3 py-2.5 text-center text-sm font-bold text-eleven-obsidian"
         >
           <m.span
@@ -56,14 +52,12 @@ export function AuthModeTabs({ active }: AuthModeTabsProps) {
         </span>
       ) : (
         <Link
-          href="/register"
-          role="tab"
-          aria-selected="false"
+          href={returnTo ? { pathname: "/register", query: { redirect: returnTo } } : "/register"}
           className="rounded-lg px-3 py-2.5 text-center text-sm font-medium text-eleven-silver transition hover:text-white"
         >
           {t("tabRegister")}
         </Link>
       )}
-    </div>
+    </nav>
   );
 }

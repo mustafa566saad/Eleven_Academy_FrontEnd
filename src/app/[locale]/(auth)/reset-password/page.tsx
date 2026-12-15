@@ -23,10 +23,10 @@ export default function ResetPasswordPage() {
 
   const resetSchema = z
     .object({
-      email: z.string().email(),
-      token: z.string().min(1),
-      newPassword: z.string().min(8),
-      confirmPassword: z.string().min(8),
+      email: z.string().email(t("validation.emailInvalid")),
+      token: z.string().trim().min(1, t("resetHelp")),
+      newPassword: z.string().min(8, t("validation.passwordMinRegister")),
+      confirmPassword: z.string().min(8, t("validation.passwordMinRegister")),
     })
     .refine((data) => data.newPassword === data.confirmPassword, {
       message: t("passwordMismatch"),
@@ -125,10 +125,12 @@ export default function ResetPasswordPage() {
                   type="email"
                   autoComplete="email"
                   {...register("email")}
+                  aria-invalid={Boolean(errors.email)}
+                  aria-describedby={errors.email ? "email-error" : undefined}
                   className="h-11 w-full rounded-lg border border-eleven-teal bg-eleven-obsidian px-3.5 text-sm text-white focus:border-eleven-mint focus:outline-none focus:ring-1 focus:ring-eleven-mint"
                 />
                 {errors.email && (
-                  <p className="mt-1 text-xs text-red-400">
+                  <p id="email-error" role="alert" className="mt-1 text-xs text-red-400">
                     {errors.email.message}
                   </p>
                 )}
@@ -141,16 +143,24 @@ export default function ResetPasswordPage() {
                   htmlFor="reset-token"
                   className="mb-1.5 block text-sm font-medium text-eleven-alabaster"
                 >
-                  Token
+                  {t("resetCode")}
                 </label>
                 <input
                   id="reset-token"
                   type="text"
                   {...register("token")}
+                  aria-invalid={Boolean(errors.token)}
+                  aria-describedby={errors.token ? "token-error" : "reset-help"}
                   className="h-11 w-full rounded-lg border border-eleven-teal bg-eleven-obsidian px-3.5 text-sm font-mono text-white focus:border-eleven-mint focus:outline-none focus:ring-1 focus:ring-eleven-mint"
                 />
+                <p id="reset-help" className="mt-2 text-sm text-eleven-silver">
+                  {t("resetHelp")}{" "}
+                  <Link href="/forgot-password" className="text-eleven-mint hover:underline">
+                    {t("resetLink")}
+                  </Link>
+                </p>
                 {errors.token && (
-                  <p className="mt-1 text-xs text-red-400">
+                  <p id="token-error" role="alert" className="mt-1 text-xs text-red-400">
                     {errors.token.message}
                   </p>
                 )}
@@ -169,10 +179,12 @@ export default function ResetPasswordPage() {
                 type="password"
                 autoComplete="new-password"
                 {...register("newPassword")}
+                aria-invalid={Boolean(errors.newPassword)}
+                aria-describedby={errors.newPassword ? "newPassword-error" : undefined}
                 className="h-11 w-full rounded-lg border border-eleven-teal bg-eleven-obsidian px-3.5 text-sm text-white focus:border-eleven-mint focus:outline-none focus:ring-1 focus:ring-eleven-mint"
               />
               {errors.newPassword && (
-                <p className="mt-1 text-xs text-red-400">
+                <p id="newPassword-error" role="alert" className="mt-1 text-xs text-red-400">
                   {errors.newPassword.message}
                 </p>
               )}
@@ -190,10 +202,12 @@ export default function ResetPasswordPage() {
                 type="password"
                 autoComplete="new-password"
                 {...register("confirmPassword")}
+                aria-invalid={Boolean(errors.confirmPassword)}
+                aria-describedby={errors.confirmPassword ? "confirmPassword-error" : undefined}
                 className="h-11 w-full rounded-lg border border-eleven-teal bg-eleven-obsidian px-3.5 text-sm text-white focus:border-eleven-mint focus:outline-none focus:ring-1 focus:ring-eleven-mint"
               />
               {errors.confirmPassword && (
-                <p className="mt-1 text-xs text-red-400">
+                <p id="confirmPassword-error" role="alert" className="mt-1 text-xs text-red-400">
                   {errors.confirmPassword.message}
                 </p>
               )}

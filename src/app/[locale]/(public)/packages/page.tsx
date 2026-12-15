@@ -35,9 +35,11 @@ export default async function PackagesPage({
   const t = await getTranslations("public.packagesPage");
   const rtl = isRtlLocale(appLocale);
 
+  const plans = await getTranslations("public.enrollment");
   const packages = [
     {
-      name: rtl ? "معسكر مجاني / حصة تجريبية" : "Free Bootcamp / Trial Class",
+      id: "trial",
+      name: plans("trial"),
       price: 0,
       badge: t("freeLabel"),
       featured: false,
@@ -54,7 +56,8 @@ export default async function PackagesPage({
           ],
     },
     {
-      name: rtl ? "اشتراك مسار واحد" : "Single Track Subscription",
+      id: "single",
+      name: plans("single"),
       price: 1000,
       badge: rtl ? "الأكثر اختياراً" : "Core Track",
       featured: true,
@@ -71,13 +74,14 @@ export default async function PackagesPage({
           ],
     },
     {
-      name: rtl ? "باقة مسارين أو الأشقاء (خصم 40%)" : "2-Course or Sibling Bundle",
+      id: "bundle",
+      name: plans("bundle"),
       price: 1600,
       badge: rtl ? "وفّر 400 ج.م / شهرياً" : "Save 400 EGP / mo",
       featured: false,
       features: rtl
         ? [
-            "مساران متزامنان لطالب واحد أو 40% خصم للأخ الثاني",
+            "خصم 20% على إجمالي المسارين أو 40% على اشتراك الطفل الثاني",
             "متوسط 800 ج.م فقط لكل مسار أو طالب شهرياً",
             "دفع شهري مرن (كاش / InstaPay / Vodafone Cash)",
           ]
@@ -195,7 +199,7 @@ export default async function PackagesPage({
 
                 <div className="mt-8">
                   <Link
-                    href="/register"
+                    href={`/enroll?plan=${pkg.id}`}
                     className={`relative flex h-11 w-full items-center justify-center overflow-hidden rounded-xl text-sm font-bold transition ${
                       pkg.featured
                         ? "bg-eleven-mint text-eleven-obsidian hover:bg-eleven-mint/90"

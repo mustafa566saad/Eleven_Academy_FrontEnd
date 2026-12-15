@@ -11,14 +11,12 @@ import { forgotPassword } from "@/lib/api/endpoints/auth";
 import { applyValidationErrorsToForm } from "@/lib/api/errors";
 import { Button } from "@/components/ui/button";
 
-const forgotSchema = z.object({
-  email: z.string().email(),
-});
-
-type ForgotFormValues = z.infer<typeof forgotSchema>;
-
 export default function ForgotPasswordPage() {
   const t = useTranslations("auth");
+  const forgotSchema = z.object({
+    email: z.string().email(t("validation.emailInvalid")),
+  });
+  type ForgotFormValues = z.infer<typeof forgotSchema>;
   const [serverError, setServerError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
 
@@ -98,10 +96,12 @@ export default function ForgotPasswordPage() {
                 type="email"
                 autoComplete="email"
                 {...register("email")}
+                aria-invalid={Boolean(errors.email)}
+                aria-describedby={errors.email ? "email-error" : undefined}
                 className="h-11 w-full rounded-lg border border-eleven-teal bg-eleven-obsidian px-3.5 text-sm text-white focus:border-eleven-mint focus:outline-none focus:ring-1 focus:ring-eleven-mint"
               />
               {errors.email && (
-                <p className="mt-1 text-xs text-red-400">
+                <p id="email-error" role="alert" className="mt-1 text-xs text-red-400">
                   {errors.email.message}
                 </p>
               )}

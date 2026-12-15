@@ -40,6 +40,8 @@ export default function LoginPage() {
   const { login, loginWithGoogle } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
+  const redirect = searchParams.get("redirect");
+  const enrollment = redirect?.startsWith("/enroll?") ? redirect : null;
   const [serverError, setServerError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -105,7 +107,7 @@ export default function LoginPage() {
 
   return (
     <div className="text-start">
-      <AuthModeTabs active="login" />
+      <AuthModeTabs active="login" returnTo={enrollment} />
 
       <m.div
         initial={{ opacity: 0, y: 10 }}
@@ -178,11 +180,13 @@ export default function LoginPage() {
               autoComplete="email"
               placeholder={t("emailPlaceholder")}
               {...register("email")}
+              aria-invalid={Boolean(errors.email)}
+              aria-describedby={errors.email ? "email-error" : undefined}
               className="h-12 w-full rounded-xl border border-eleven-teal/70 bg-eleven-obsidian/90 pe-4 ps-10 text-sm text-white placeholder:text-eleven-silver/45 transition focus:border-eleven-mint focus:outline-none focus:ring-1 focus:ring-eleven-mint"
             />
           </div>
           {errors.email && (
-            <p className="mt-1.5 text-xs text-red-400">
+            <p id="email-error" role="alert" className="mt-1.5 text-xs text-red-400">
               {errors.email.message}
             </p>
           )}
@@ -218,6 +222,8 @@ export default function LoginPage() {
               autoComplete="current-password"
               placeholder={t("passwordPlaceholder")}
               {...register("password")}
+              aria-invalid={Boolean(errors.password)}
+              aria-describedby={errors.password ? "password-error" : undefined}
               className="h-12 w-full rounded-xl border border-eleven-teal/70 bg-eleven-obsidian/90 pe-11 ps-10 text-sm text-white placeholder:text-eleven-silver/45 transition focus:border-eleven-mint focus:outline-none focus:ring-1 focus:ring-eleven-mint"
             />
             <button
@@ -236,7 +242,7 @@ export default function LoginPage() {
             </button>
           </div>
           {errors.password && (
-            <p className="mt-1.5 text-xs text-red-400">
+            <p id="password-error" role="alert" className="mt-1.5 text-xs text-red-400">
               {errors.password.message}
             </p>
           )}
@@ -277,7 +283,7 @@ export default function LoginPage() {
       <p className="mt-6 border-t border-eleven-teal/25 pt-5 text-center text-sm text-eleven-silver">
         {t("noAccount")}{" "}
         <Link
-          href="/register"
+          href={enrollment ? { pathname: "/register", query: { redirect: enrollment } } : "/register"}
           className="font-semibold text-eleven-mint hover:underline"
         >
           {t("registerTitle")}

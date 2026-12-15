@@ -168,3 +168,23 @@ export async function getPublicInstructors(
     };
   }
 }
+
+export async function getInstructorOptions(locale: AppLocale) {
+  const first = await getPublicInstructors(locale, 1, 50);
+  const options = new Map<string, string>();
+  // Limit concurrent requests as the directory grows.
+  const addPage = ({ items }: PagedResult<InstructorDto>) => {
+    for (const { id, name } of items) {
+      if (name?.trim()) options.set(id, name.trim());
+    }
+  };
+  addPage(first);
+  for (let page = 2; page <= first.totalPages; page += 4) {
+    const count = Math.min(4, first.totalPages - page + 1);
+    const batch = await Promise.all(Array.from({ length: count }, (_, i) =>
+      getPublicInstructors(locale, page + i, 50)
+    ));
+    batch.forEach(addPage);
+  }
+  return options;
+}

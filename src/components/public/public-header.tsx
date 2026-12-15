@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { AnimatePresence, m } from "framer-motion";
 import { Menu, X } from "lucide-react";
@@ -15,6 +15,7 @@ export function PublicHeader() {
   const tNav = useTranslations("nav");
   const pathname = usePathname();
   const { user, isAuthenticated } = useAuth();
+  const menuButton = useRef<HTMLButtonElement>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const navLinks = [
@@ -33,7 +34,14 @@ export function PublicHeader() {
         : tNav("studentPortal");
 
   return (
-    <header className="sticky top-0 z-40 border-b border-eleven-teal/60 bg-eleven-obsidian/90 text-eleven-alabaster backdrop-blur-md">
+    <header
+      onKeyDown={(event) => {
+        if (mobileOpen && event.key === "Escape") {
+          setMobileOpen(false);
+          menuButton.current?.focus();
+        }
+      }}
+      className="sticky top-0 z-40 border-b border-eleven-teal/60 bg-eleven-obsidian/90 text-eleven-alabaster backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
@@ -94,6 +102,7 @@ export function PublicHeader() {
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
+            ref={menuButton}
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? tNav("closeMenu") : tNav("openMenu")}
             className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-eleven-teal/70 text-eleven-alabaster transition hover:border-eleven-mint hover:text-eleven-mint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-eleven-mint cursor-pointer"

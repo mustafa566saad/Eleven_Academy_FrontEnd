@@ -1,3 +1,4 @@
+import { PortalLink } from "@/components/public/portal-link";
 import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
@@ -55,12 +56,7 @@ export default async function PublicLayout({
               >
                 {tNav("instructors")}
               </Link>
-              <Link
-                href="/login"
-                className="transition-colors hover:text-eleven-mint"
-              >
-                {tNav("login")}
-              </Link>
+              <PortalLink className="transition-colors hover:text-eleven-mint" />
             </nav>
           </div>
 

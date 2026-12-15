@@ -45,6 +45,7 @@ export default async function InstructorsPage({
     getPublicInstructors(appLocale, currentPage, 12),
   ]);
 
+  const namedInstructors = instructorsPage.items.filter((inst) => inst.name?.trim());
   const rtl = isRtlLocale(appLocale);
   const ArrowIcon = rtl ? ArrowLeft : ArrowRight;
 
@@ -58,9 +59,9 @@ export default async function InstructorsPage({
           <p className="mt-3 text-base text-eleven-silver">{t("subtitle")}</p>
         </Reveal>
 
-        {instructorsPage.items.length > 0 ? (
+        {namedInstructors.length > 0 ? (
           <StaggerGrid className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {instructorsPage.items.map((inst) => {
+            {namedInstructors.map((inst) => {
               const photo = buildFileUrl(inst.photoUrl);
               return (
                 <StaggerItem key={inst.id} className="h-full">

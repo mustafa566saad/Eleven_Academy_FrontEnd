@@ -106,7 +106,7 @@ export function TestimonialsCarousel({ items }: TestimonialsCarouselProps) {
             exit={{ opacity: 0, x: -slideOffset }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
           >
-            <blockquote className="text-lg leading-relaxed text-foreground sm:text-xl">
+            <blockquote className="wrap-anywhere text-lg leading-relaxed text-foreground sm:text-xl">
               &ldquo;{current.content}&rdquo;
             </blockquote>
 
@@ -117,19 +117,19 @@ export function TestimonialsCarousel({ items }: TestimonialsCarouselProps) {
                   alt={current.authorName ?? "Community member"}
                   width={48}
                   height={48}
-                  className="h-12 w-12 rounded-full border border-border object-cover"
+                  className="h-12 w-12 shrink-0 rounded-full border border-border object-cover"
                   fallback={
-                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-eleven-obsidian text-sm font-bold text-eleven-mint">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-eleven-obsidian text-sm font-bold text-eleven-mint">
                       {(current.authorName ?? "E").slice(0, 1).toUpperCase()}
                     </div>
                   }
                 />
               ) : (
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-eleven-obsidian text-sm font-bold text-eleven-mint">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-eleven-obsidian text-sm font-bold text-eleven-mint">
                   {(current.authorName ?? "E").slice(0, 1).toUpperCase()}
                 </div>
               )}
-              <div className="text-start">
+              <div className="min-w-0 wrap-anywhere text-start">
                 <p className="font-bold text-foreground">
                   {current.authorName}
                 </p>
@@ -146,7 +146,7 @@ export function TestimonialsCarousel({ items }: TestimonialsCarouselProps) {
 
       {total > 1 && (
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-5">
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             {items.map((item, i) => (
               <button
                 key={item.id}

@@ -12,14 +12,12 @@ import { confirmEmail, resendConfirmation } from "@/lib/api/endpoints/auth";
 import { applyValidationErrorsToForm, isApiRequestError } from "@/lib/api/errors";
 import { Button } from "@/components/ui/button";
 
-const resendSchema = z.object({
-  email: z.string().email(),
-});
-
-type ResendFormValues = z.infer<typeof resendSchema>;
-
 export default function ConfirmEmailPage() {
   const t = useTranslations("auth");
+  const resendSchema = z.object({
+    email: z.string().email(t("validation.emailInvalid")),
+  });
+  type ResendFormValues = z.infer<typeof resendSchema>;
   const searchParams = useSearchParams();
   const userId = searchParams.get("userId");
   const token = searchParams.get("token");
@@ -148,10 +146,12 @@ export default function ConfirmEmailPage() {
                     type="email"
                     autoComplete="email"
                     {...register("email")}
+                    aria-invalid={Boolean(errors.email)}
+                    aria-describedby={errors.email ? "email-error" : undefined}
                     className="h-11 w-full rounded-lg border border-eleven-teal bg-eleven-obsidian px-3.5 text-sm text-white focus:border-eleven-mint focus:outline-none focus:ring-1 focus:ring-eleven-mint"
                   />
                   {errors.email && (
-                    <p className="mt-1 text-xs text-red-400">
+                    <p id="email-error" role="alert" className="mt-1 text-xs text-red-400">
                       {errors.email.message}
                     </p>
                   )}

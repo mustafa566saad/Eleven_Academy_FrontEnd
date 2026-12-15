@@ -8,6 +8,7 @@
     "campus": "Gleem Campus, Alexandria"
   },
   "nav": {
+    "navigation": "Portal navigation",
     "home": "Home",
     "courses": "Courses",
     "packages": "Packages & Pricing",
@@ -55,6 +56,11 @@
     }
   },
   "auth": {
+    "nameInvalid": "Enter a name using letters without numbers.",
+    "phoneInvalid": "Enter a phone number with 7 to 15 digits or leave this field blank.",
+    "resetCode": "Password reset code",
+    "resetHelp": "Open the link in your email or enter the reset code from the message.",
+    "resetLink": "Request a new reset link",
     "loginTitle": "Sign In",
     "loginSubtitle": "Access your Eleven Academy campus portal",
     "registerTitle": "Create Student Account",
@@ -157,6 +163,21 @@
     }
   },
   "public": {
+    "enrollment": {
+      "trial": "Free Bootcamp / Trial Class",
+      "single": "Single Track Subscription",
+      "bundle": "2-Course or Sibling Bundle",
+      "title": "Enrollment steps",
+      "approval": "Gleem Campus admissions confirms availability and start dates. Selecting a program or creating an account does not reserve a seat.",
+      "account": "Sign in or create a student account to return to your selection and prepare a message for admissions.",
+      "instructions": "Show this message to admissions at Gleem Campus in Alexandria or copy it to contact them. Use your account email when confirming enrollment.",
+      "message": "Hello, I would like to join {selection}. Which dates are available and how can I confirm my place?",
+      "call": "Call admissions",
+      "email": "Email admissions",
+      "copy": "Copy message",
+      "copied": "Message copied. Send it to admissions.",
+      "manualCopy": "Select the message and copy it manually."
+    },
     "hero": {
       "badge": "Gleem Campus, Alexandria",
       "title": "Don't Just Code.. Level Up to Software Engineering & Robotics.",
@@ -217,6 +238,8 @@
       "title": "Courses & Studio Programs",
       "subtitle": "Structured in-person tracks designed for measurable progression across every age tier.",
       "searchPlaceholder": "Search by course title or track...",
+      "selectedInstructor": "Selected mentor",
+      "detailsFallback": "Ask Gleem Campus admissions about the course content and schedule.",
       "allInstructors": "All mentors",
       "filterButton": "Search",
       "emptyTitle": "No courses matched your search",
@@ -225,7 +248,7 @@
       "whatYouLearn": "What You Will Build & Master",
       "courseInstructors": "Assigned Mentors",
       "primaryInstructor": "Lead Mentor",
-      "enrollCta": "Enroll via Student Portal",
+      "enrollCta": "Enrollment steps",
       "pricingCta": "View Packages & Discounts"
     },
     "instructorsPage": {

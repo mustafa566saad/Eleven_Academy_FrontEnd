@@ -7,7 +7,7 @@ import { CourseCard } from "@/components/public/course-card";
 import { Reveal, StaggerGrid, StaggerItem } from "@/components/motion/reveal";
 import {
   getPublicCourses,
-  getPublicInstructors,
+  getInstructorOptions,
 } from "@/lib/api/endpoints/public";
 
 export async function generateMetadata({
@@ -37,7 +37,7 @@ export default async function CoursesPage({
 
   const currentPage = Math.max(1, Number(page) || 1);
 
-  const [t, tCommon, coursesPage, instructorsPage] = await Promise.all([
+  const [t, tCommon, coursesPage, instructors] = await Promise.all([
     getTranslations("public.coursesPage"),
     getTranslations("common"),
     getPublicCourses(appLocale, {
@@ -46,7 +46,7 @@ export default async function CoursesPage({
       page: currentPage,
       pageSize: 12,
     }),
-    getPublicInstructors(appLocale, 1, 50),
+    getInstructorOptions(appLocale),
   ]);
 
   const hasFilters = Boolean(q?.trim() || instructorId);
@@ -72,6 +72,7 @@ export default async function CoursesPage({
 
         {/* Filter & Search Bar (URL-synced SSR form) */}
         <form
+          key={JSON.stringify([q, instructorId])}
           method="get"
           className="mt-8 flex flex-col gap-3 rounded-xl border border-eleven-teal/60 bg-[#11181d] p-4 sm:flex-row sm:items-center"
         >
@@ -93,7 +94,7 @@ export default async function CoursesPage({
             />
           </div>
 
-          {instructorsPage.items.length > 0 && (
+          {(instructors.size > 0 || instructorId) && (
             <div className="sm:w-56">
               <label htmlFor="instructor-filter" className="sr-only">
                 {t("allInstructors")}
@@ -105,9 +106,12 @@ export default async function CoursesPage({
                 className="h-11 w-full rounded-lg border border-eleven-teal bg-eleven-obsidian px-3 text-sm text-white focus:border-eleven-mint focus:outline-none focus:ring-1 focus:ring-eleven-mint"
               >
                 <option value="">{t("allInstructors")}</option>
-                {instructorsPage.items.map((inst) => (
-                  <option key={inst.id} value={inst.id}>
-                    {inst.name}
+                {instructorId && !instructors.has(instructorId) && (
+                  <option value={instructorId}>{t("selectedInstructor")}</option>
+                )}
+                {Array.from(instructors, ([id, name]) => (
+                  <option key={id} value={id}>
+                    {name}
                   </option>
                 ))}
               </select>

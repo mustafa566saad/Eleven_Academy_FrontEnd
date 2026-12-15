@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -36,6 +37,12 @@ type RegisterFormValues = {
 };
 
 export default function RegisterPage() {
+  return <Suspense><RegisterForm /></Suspense>;
+}
+
+function RegisterForm() {
+  const returnPath = useSearchParams().get("redirect");
+  const enrollment = returnPath?.startsWith("/enroll?") ? returnPath : null;
   const t = useTranslations("auth");
   const locale = useLocale() as AppLocale;
   const rtl = isRtlLocale(locale);
@@ -46,17 +53,28 @@ export default function RegisterPage() {
   const [serverError, setServerError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
 
-  const registerSchema = useMemo(
-    () =>
-      z.object({
-        firstName: z.string().trim().min(2, t("validation.firstNameMin")),
-        lastName: z.string().trim().min(2, t("validation.lastNameMin")),
-        email: z.string().email(t("validation.emailInvalid")),
-        phone: z.string().optional(),
-        password: z.string().min(8, t("validation.passwordMinRegister")),
-      }),
-    [t],
-  );
+  const registerSchema = useMemo(() => {
+    const name = (minimumMessage: string) =>
+      z.string().trim().min(2, minimumMessage)
+        .regex(/^[\p{L}\p{M} .’'-]+$/u, t("nameInvalid"))
+        .regex(/\p{L}/u, t("nameInvalid"));
+
+    return z.object({
+      firstName: name(t("validation.firstNameMin")),
+      lastName: name(t("validation.lastNameMin")),
+      email: z.string().email(t("validation.emailInvalid")),
+      phone: z.string().trim()
+        .transform((value) => value
+          .replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
+          .replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit))))
+        .refine((value) => {
+          if (!value) return true;
+          return /^\+?[\d ()-]+$/.test(value) && /^\d{7,15}$/.test(value.replace(/\D/g, ""));
+        }, t("phoneInvalid"))
+        .optional(),
+      password: z.string().min(8, t("validation.passwordMinRegister")),
+    });
+  }, [t]);
 
   const {
     register,
@@ -84,7 +102,7 @@ export default function RegisterPage() {
         phone: values.phone?.trim() || null,
         password: values.password,
       });
-      router.replace(getDefaultPortalPath(res.user));
+      router.replace(enrollment ?? getDefaultPortalPath(res.user));
     } catch (err) {
       const msg = applyValidationErrorsToForm(err, setError);
       if (msg) setServerError(msg);
@@ -95,7 +113,7 @@ export default function RegisterPage() {
     setServerError(null);
     try {
       const res = await loginWithGoogle({ idToken });
-      router.replace(getDefaultPortalPath(res.user));
+      router.replace(enrollment ?? getDefaultPortalPath(res.user));
     } catch (err) {
       setServerError(formatApiError(err));
     }
@@ -103,7 +121,7 @@ export default function RegisterPage() {
 
   return (
     <div className="text-start">
-      <AuthModeTabs active="register" />
+      <AuthModeTabs active="register" returnTo={enrollment} />
 
       <m.div
         initial={{ opacity: 0, y: 10 }}
@@ -177,11 +195,13 @@ export default function RegisterPage() {
                 autoComplete="given-name"
                 placeholder={t("firstNamePlaceholder")}
                 {...register("firstName")}
+                aria-invalid={Boolean(errors.firstName)}
+                aria-describedby={errors.firstName ? "firstName-error" : undefined}
                 className="h-11 w-full rounded-xl border border-eleven-teal/70 bg-eleven-obsidian/90 pe-3.5 ps-10 text-sm text-white placeholder:text-eleven-silver/45 transition focus:border-eleven-mint focus:outline-none focus:ring-1 focus:ring-eleven-mint"
               />
             </div>
             {errors.firstName && (
-              <p className="mt-1 text-xs text-red-400">
+              <p id="firstName-error" role="alert" className="mt-1 text-xs text-red-400">
                 {errors.firstName.message}
               </p>
             )}
@@ -200,10 +220,12 @@ export default function RegisterPage() {
               autoComplete="family-name"
               placeholder={t("lastNamePlaceholder")}
               {...register("lastName")}
+              aria-invalid={Boolean(errors.lastName)}
+              aria-describedby={errors.lastName ? "lastName-error" : undefined}
               className="h-11 w-full rounded-xl border border-eleven-teal/70 bg-eleven-obsidian/90 px-4 text-sm text-white placeholder:text-eleven-silver/45 transition focus:border-eleven-mint focus:outline-none focus:ring-1 focus:ring-eleven-mint"
             />
             {errors.lastName && (
-              <p className="mt-1 text-xs text-red-400">
+              <p id="lastName-error" role="alert" className="mt-1 text-xs text-red-400">
                 {errors.lastName.message}
               </p>
             )}
@@ -233,11 +255,13 @@ export default function RegisterPage() {
               autoComplete="email"
               placeholder={t("emailPlaceholder")}
               {...register("email")}
+              aria-invalid={Boolean(errors.email)}
+              aria-describedby={errors.email ? "email-error" : undefined}
               className="h-11 w-full rounded-xl border border-eleven-teal/70 bg-eleven-obsidian/90 pe-4 ps-10 text-sm text-white placeholder:text-eleven-silver/45 transition focus:border-eleven-mint focus:outline-none focus:ring-1 focus:ring-eleven-mint"
             />
           </div>
           {errors.email && (
-            <p className="mt-1 text-xs text-red-400">{errors.email.message}</p>
+            <p id="email-error" role="alert" className="mt-1 text-xs text-red-400">{errors.email.message}</p>
           )}
         </m.div>
 
@@ -264,11 +288,13 @@ export default function RegisterPage() {
               autoComplete="tel"
               placeholder={t("phonePlaceholder")}
               {...register("phone")}
+              aria-invalid={Boolean(errors.phone)}
+              aria-describedby={errors.phone ? "phone-error" : undefined}
               className="h-11 w-full rounded-xl border border-eleven-teal/70 bg-eleven-obsidian/90 pe-4 ps-10 text-sm text-white placeholder:text-eleven-silver/45 transition focus:border-eleven-mint focus:outline-none focus:ring-1 focus:ring-eleven-mint"
             />
           </div>
           {errors.phone && (
-            <p className="mt-1 text-xs text-red-400">{errors.phone.message}</p>
+            <p id="phone-error" role="alert" className="mt-1 text-xs text-red-400">{errors.phone.message}</p>
           )}
         </m.div>
 
@@ -294,6 +320,8 @@ export default function RegisterPage() {
               autoComplete="new-password"
               placeholder={t("passwordPlaceholder")}
               {...register("password")}
+              aria-invalid={Boolean(errors.password)}
+              aria-describedby={errors.password ? "password-error" : "password-hint"}
               className="h-11 w-full rounded-xl border border-eleven-teal/70 bg-eleven-obsidian/90 pe-11 ps-10 text-sm text-white placeholder:text-eleven-silver/45 transition focus:border-eleven-mint focus:outline-none focus:ring-1 focus:ring-eleven-mint"
             />
             <button
@@ -312,11 +340,11 @@ export default function RegisterPage() {
             </button>
           </div>
           {errors.password ? (
-            <p className="mt-1 text-xs text-red-400">
+            <p id="password-error" role="alert" className="mt-1 text-xs text-red-400">
               {errors.password.message}
             </p>
           ) : (
-            <p className="mt-1 text-xs text-eleven-silver/75">
+            <p id="password-hint" className="mt-1 text-xs text-eleven-silver/75">
               {t("passwordHint")}
             </p>
           )}
@@ -357,7 +385,7 @@ export default function RegisterPage() {
       <p className="mt-6 border-t border-eleven-teal/25 pt-5 text-center text-sm text-eleven-silver">
         {t("hasAccount")}{" "}
         <Link
-          href="/login"
+          href={enrollment ? { pathname: "/login", query: { redirect: enrollment } } : "/login"}
           className="font-semibold text-eleven-mint hover:underline"
         >
           {t("loginTitle")}

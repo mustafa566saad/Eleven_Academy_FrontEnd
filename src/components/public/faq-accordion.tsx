@@ -27,7 +27,7 @@ export function FaqAccordion({ items }: FaqAccordionProps) {
               onClick={() => setOpenId(isOpen ? null : item.id)}
               className="flex w-full items-center justify-between gap-4 px-6 py-5 text-start text-base font-semibold text-foreground transition hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-eleven-emerald cursor-pointer"
             >
-              <span>{item.question}</span>
+              <span className="min-w-0 wrap-anywhere">{item.question}</span>
               <ChevronDown
                 className={cn(
                   "h-5 w-5 shrink-0 text-muted-foreground transition-transform duration-300",
@@ -45,7 +45,7 @@ export function FaqAccordion({ items }: FaqAccordionProps) {
                   transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
                   className="overflow-hidden"
                 >
-                  <div className="px-6 pb-5 text-sm leading-relaxed text-muted-foreground">
+                  <div className="wrap-anywhere px-6 pb-5 text-sm leading-relaxed text-muted-foreground">
                     {item.answer}
                   </div>
                 </m.div>

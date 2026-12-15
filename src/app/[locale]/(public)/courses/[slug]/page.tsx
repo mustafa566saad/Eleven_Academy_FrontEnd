@@ -1,3 +1,4 @@
+import { CourseText } from "@/components/public/course-text";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { RemoteImage } from "@/components/shared/remote-image";
@@ -46,6 +47,7 @@ export default async function CourseDetailPage({
   const BackIcon = rtl ? ArrowRight : ArrowLeft;
   const thumbnail = buildFileUrl(course.thumbnailUrl);
 
+  const mentors = course.instructors?.filter((inst) => inst.name?.trim()) ?? [];
   const outcomes = (course.whatYouLearn ?? "")
     .split(/\r?\n/)
     .map((line) => line.replace(/^[-•*\d.)\s]+/, "").trim())
@@ -67,18 +69,18 @@ export default async function CourseDetailPage({
           <div className="mt-6 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
             <div className="text-start lg:col-span-7">
               <h1 className="text-3xl font-extrabold leading-tight text-white sm:text-4xl lg:text-5xl">
-                {course.title}
+                <CourseText text={course.title} />
               </h1>
 
-              {course.shortDescription && (
+              {(course.shortDescription || (!course.description && !outcomes.length)) && (
                 <p className="mt-4 max-w-2xl text-base leading-relaxed text-eleven-silver sm:text-lg">
-                  {course.shortDescription}
+                  <CourseText text={course.shortDescription || t("detailsFallback")} />
                 </p>
               )}
 
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <Link
-                  href="/register"
+                  href={`/enroll?course=${encodeURIComponent(course.slug || course.id)}`}
                   className="inline-flex h-12 items-center justify-center rounded-xl bg-eleven-mint px-6 text-base font-bold text-eleven-obsidian transition hover:bg-eleven-mint/90"
                 >
                   {t("enrollCta")}
@@ -117,7 +119,7 @@ export default async function CourseDetailPage({
             {course.description && (
               <div className="prose-invert max-w-[75ch]">
                 <p className="whitespace-pre-line text-base leading-relaxed text-eleven-silver">
-                  {course.description}
+                  <CourseText text={course.description} />
                 </p>
               </div>
             )}
@@ -147,13 +149,13 @@ export default async function CourseDetailPage({
 
           {/* Assigned Mentors Sidebar */}
           <aside className="lg:col-span-4">
-            {course.instructors && course.instructors.length > 0 && (
+            {mentors.length > 0 && (
               <div className="rounded-2xl border border-eleven-teal/60 bg-[#11181d] p-6 text-start">
                 <h2 className="text-lg font-bold text-white">
                   {t("courseInstructors")}
                 </h2>
                 <ul className="mt-5 space-y-4">
-                  {course.instructors.map((inst) => {
+                  {mentors.map((inst) => {
                     const photo = buildFileUrl(inst.photoUrl);
                     return (
                       <li

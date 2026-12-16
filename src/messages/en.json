@@ -211,6 +211,11 @@
       "emptyDesc": "Create your portal account or visit Gleem to reserve a seat in our upcoming free bootcamps.",
       "viewCatalog": "Browse all courses"
     },
+    "featuredInstructors": {
+      "heading": "Meet Our Mentors & Instructors",
+      "subheading": "Practicing engineers and specialists leading every hands-on studio at Gleem.",
+      "viewAll": "View all instructors"
+    },
     "gallery": {
       "heading": "Inside Gleem",
       "subheading": "Real moments from our robotics labs, coding studios, and live Demo Days."

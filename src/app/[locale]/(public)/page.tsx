@@ -14,6 +14,7 @@ import { HeroStage } from "@/components/motion/hero-stage";
 import { Reveal, StaggerGrid, StaggerItem } from "@/components/motion/reveal";
 import { SpotlightCard } from "@/components/motion/spotlight-card";
 import { CourseCard } from "@/components/public/course-card";
+import { InstructorCard } from "@/components/public/instructor-card";
 import { CampusGallery } from "@/components/public/campus-gallery";
 import { TestimonialsCarousel } from "@/components/public/testimonials-carousel";
 import { FaqAccordion } from "@/components/public/faq-accordion";
@@ -21,6 +22,7 @@ import {
   getFaqItems,
   getGallery,
   getPublicCourses,
+  getPublicInstructors,
   getSiteSettings,
   getTestimonials,
 } from "@/lib/api/endpoints/public";
@@ -34,26 +36,41 @@ export default async function HomePage({
   const appLocale = locale as AppLocale;
   setRequestLocale(appLocale);
 
-  const [tHero, tTracks, tCourses, tGallery, tTestimonials, tFaq, tCta, tCommon] =
-    await Promise.all([
-      getTranslations("public.hero"),
-      getTranslations("public.tracks"),
-      getTranslations("public.featuredCourses"),
-      getTranslations("public.gallery"),
-      getTranslations("public.testimonials"),
-      getTranslations("public.faq"),
-      getTranslations("public.cta"),
-      getTranslations("common"),
-    ]);
+  const [
+    tHero,
+    tTracks,
+    tCourses,
+    tInstructors,
+    tGallery,
+    tTestimonials,
+    tFaq,
+    tCta,
+    tCommon,
+  ] = await Promise.all([
+    getTranslations("public.hero"),
+    getTranslations("public.tracks"),
+    getTranslations("public.featuredCourses"),
+    getTranslations("public.featuredInstructors"),
+    getTranslations("public.gallery"),
+    getTranslations("public.testimonials"),
+    getTranslations("public.faq"),
+    getTranslations("public.cta"),
+    getTranslations("common"),
+  ]);
 
-  const [settings, coursesPage, gallery, testimonials, faqItems] =
+  const [settings, coursesPage, instructorsPage, gallery, testimonials, faqItems] =
     await Promise.all([
       getSiteSettings(appLocale),
       getPublicCourses(appLocale, { page: 1, pageSize: 6 }),
+      getPublicInstructors(appLocale, 1, 8),
       getGallery(),
       getTestimonials(appLocale),
       getFaqItems(appLocale),
     ]);
+
+  const featuredInstructors = instructorsPage.items.filter((inst) =>
+    inst.name?.trim()
+  );
 
   const rtl = isRtlLocale(appLocale);
   const ArrowIcon = rtl ? ArrowLeft : ArrowRight;
@@ -214,9 +231,46 @@ export default async function HomePage({
         </div>
       </section>
 
-      {/* 4. Campus Gallery (when published) */}
-      {gallery.length > 0 && (
+      {/* 4. Mentors & Instructors (when published) */}
+      {featuredInstructors.length > 0 && (
         <section className="border-t border-eleven-teal/40 bg-[#0d1317] py-16 text-eleven-alabaster lg:py-24">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <Reveal className="mx-auto max-w-2xl text-center">
+              <h2 className="text-2xl font-bold text-white sm:text-3xl">
+                {tInstructors("heading")}
+              </h2>
+              <p className="mt-2 text-base text-eleven-silver">
+                {tInstructors("subheading")}
+              </p>
+            </Reveal>
+
+            <StaggerGrid className="mt-12 flex flex-wrap items-start justify-center gap-x-8 gap-y-10 sm:gap-x-12">
+              {featuredInstructors.map((inst) => (
+                <StaggerItem key={inst.id} className="w-48 sm:w-56">
+                  <InstructorCard instructor={inst} />
+                </StaggerItem>
+              ))}
+            </StaggerGrid>
+
+            <Reveal delay={0.1} className="mt-12 flex justify-center">
+              <Link
+                href="/instructors"
+                className="group inline-flex h-11 items-center gap-2 rounded-lg border border-eleven-teal px-5 text-sm font-semibold text-eleven-mint transition hover:border-eleven-mint"
+              >
+                <span>{tInstructors("viewAll")}</span>
+                <ArrowIcon
+                  className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-1 rtl:group-hover:-translate-x-1"
+                  aria-hidden="true"
+                />
+              </Link>
+            </Reveal>
+          </div>
+        </section>
+      )}
+
+      {/* 5. Campus Gallery (when published) */}
+      {gallery.length > 0 && (
+        <section className="border-t border-eleven-teal/40 bg-eleven-obsidian py-16 text-eleven-alabaster lg:py-24">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <Reveal className="mb-10 max-w-2xl text-start">
               <h2 className="text-2xl font-bold text-white sm:text-3xl">

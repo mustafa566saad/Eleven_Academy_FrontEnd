@@ -4,10 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { ImageOff, ImagePlus, X, ZoomIn } from "lucide-react";
+import { ImageOff, ImagePlus, RefreshCw, Trash2, X, ZoomIn } from "lucide-react";
 import { PermissionGate } from "@/components/shared/permission-gate";
 import { buildFileUrl } from "@/lib/api/client";
-import { uploadCourseThumbnail, uploadInstructorPhoto } from "@/lib/api/endpoints/admin";
+import {
+  deleteCourseThumbnail,
+  deleteInstructorPhoto,
+  uploadCourseThumbnail,
+  uploadInstructorPhoto,
+} from "@/lib/api/endpoints/admin";
 import { formatApiError } from "@/lib/api/errors";
 import { PERMISSIONS } from "@/lib/auth/rbac";
 import { validateImageUpload } from "@/lib/validation/files";
@@ -87,7 +92,6 @@ export function CatalogImage(props: CatalogImageProps) {
   const isCourse = "course" in props;
   const key = isCourse ? props.course.thumbnailKey : props.instructor.photoKey;
   const url = isCourse ? props.course.thumbnailUrl : props.instructor.photoUrl;
-  const label = t(isCourse ? "uploadThumbnail" : "uploadPhoto");
   const permission = isCourse ? PERMISSIONS.COURSES_WRITE : PERMISSIONS.INSTRUCTORS_WRITE;
 
   useEffect(() => {
@@ -102,14 +106,36 @@ export function CatalogImage(props: CatalogImageProps) {
       else await uploadInstructorPhoto(props.instructor.id, file, setPercent);
     },
     onSuccess: () => {
+      remove.reset();
       void queryClient.invalidateQueries({
         queryKey: ["admin", isCourse ? "courses" : "instructors"],
       });
     },
     onError: () => setPreview(null),
   });
+
+  const remove = useMutation({
+    mutationFn: async () => {
+      if (isCourse) await deleteCourseThumbnail(props.course.id);
+      else await deleteInstructorPhoto(props.instructor.id);
+    },
+    onSuccess: () => {
+      setPreview(null);
+      setValidationError(null);
+      upload.reset();
+      void queryClient.invalidateQueries({
+        queryKey: ["admin", isCourse ? "courses" : "instructors"],
+      });
+    },
+  });
+
   const src = preview || buildFileUrl(url || key);
+  const hasImage = Boolean(src);
   const name = preview && upload.variables ? upload.variables.name : fileName(key || url || "");
+  const label = hasImage
+    ? t(isCourse ? "changeThumbnail" : "changePhoto")
+    : t(isCourse ? "uploadThumbnail" : "uploadPhoto");
+  const isBusy = upload.isPending || remove.isPending;
 
   return (
     <div className="flex min-w-0 flex-col items-start gap-2 text-xs">
@@ -120,27 +146,49 @@ export function CatalogImage(props: CatalogImageProps) {
         </div>
       )}
       <PermissionGate permission={permission}>
-        <label className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-lg border border-border bg-background px-2.5 font-medium hover:border-eleven-emerald focus-within:ring-2 has-disabled:cursor-wait has-disabled:opacity-60">
-          <ImagePlus className="size-3.5 shrink-0" />
-          {label}
-          <input
-            type="file"
-            accept=".jpg,.jpeg,.png,.webp"
-            className="sr-only"
-            disabled={upload.isPending}
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              event.target.value = "";
-              if (!file) return;
-              const error = validateImageUpload(file);
-              setValidationError(error);
-              if (error) return;
-              setPreview(URL.createObjectURL(file));
-              setPercent(0);
-              upload.mutate(file);
-            }}
-          />
-        </label>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <label className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-lg border border-border bg-background px-2.5 font-medium hover:border-eleven-emerald focus-within:ring-2 has-disabled:cursor-wait has-disabled:opacity-60">
+            {hasImage ? (
+              <RefreshCw className="size-3.5 shrink-0" />
+            ) : (
+              <ImagePlus className="size-3.5 shrink-0" />
+            )}
+            <span>{label}</span>
+            <input
+              type="file"
+              accept=".jpg,.jpeg,.png,.webp"
+              className="sr-only"
+              disabled={isBusy}
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                event.target.value = "";
+                if (!file) return;
+                const error = validateImageUpload(file);
+                setValidationError(error);
+                if (error) return;
+                remove.reset();
+                setPreview(URL.createObjectURL(file));
+                setPercent(0);
+                upload.mutate(file);
+              }}
+            />
+          </label>
+
+          {hasImage && (
+            <button
+              type="button"
+              disabled={isBusy}
+              onClick={() => remove.mutate()}
+              aria-label={t("deleteImage")}
+              title={t("deleteImage")}
+              className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-lg border border-destructive/40 bg-destructive/10 px-2.5 font-medium text-destructive transition hover:bg-destructive/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive disabled:cursor-wait disabled:opacity-60"
+            >
+              <Trash2 className="size-3.5 shrink-0" />
+              <span>{t("deleteImage")}</span>
+            </button>
+          )}
+        </div>
+
         <div role="status" className="w-full break-words empty:hidden">
           {validationError ? (
             <span className="text-destructive">{validationError}</span>
@@ -149,12 +197,21 @@ export function CatalogImage(props: CatalogImageProps) {
               <progress className="block w-full accent-eleven-emerald" aria-label={label} max={100} value={percent} />
               {percent === 100 ? t("confirmingUpload") : t("uploading", { percent })}
             </>
+          ) : remove.isPending ? (
+            <span className="text-muted-foreground">{t("deletingImage")}</span>
           ) : upload.isSuccess ? (
             <span className="text-eleven-emerald">{t("uploaded")}</span>
+          ) : remove.isSuccess ? (
+            <span className="text-eleven-emerald">{t("imageDeleted")}</span>
           ) : upload.isError ? (
             <span className="text-destructive">
               {t("uploadFailed")} — <bdi className="break-all">{upload.variables.name}</bdi>
               <span className="block">{formatApiError(upload.error)}</span>
+            </span>
+          ) : remove.isError ? (
+            <span className="text-destructive">
+              {t("deleteImageFailed")}
+              <span className="block">{formatApiError(remove.error)}</span>
             </span>
           ) : null}
         </div>

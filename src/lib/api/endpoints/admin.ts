@@ -212,6 +212,10 @@ export function uploadCourseThumbnail(
   );
 }
 
+export function deleteCourseThumbnail(courseId: string) {
+  return apiClient.delete(`/admin/courses/${courseId}/thumbnail`);
+}
+
 export function reorderAdminCourses(ids: string[]) {
   return apiClient.put<AdminCourseDto[]>("/admin/courses/reorder", { ids });
 }
@@ -226,6 +230,13 @@ export function listAdminInstructors(page = 1, pageSize = 30) {
 
 export function createAdminInstructor(payload: CreateInstructorRequest) {
   return apiClient.post<AdminInstructorDto>("/admin/instructors", payload);
+}
+
+export function updateAdminInstructor(
+  id: string,
+  payload: CreateInstructorRequest,
+) {
+  return apiClient.put<AdminInstructorDto>(`/admin/instructors/${id}`, payload);
 }
 
 export function deleteAdminInstructor(id: string) {
@@ -244,6 +255,10 @@ export function uploadInstructorPhoto(
     formData,
     { onUploadProgress },
   );
+}
+
+export function deleteInstructorPhoto(id: string) {
+  return apiClient.delete(`/admin/instructors/${id}/photo`);
 }
 
 /* ---------------- Cohorts & Sessions ---------------- */

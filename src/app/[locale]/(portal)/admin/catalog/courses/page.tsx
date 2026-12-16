@@ -292,7 +292,7 @@ export default function AdminCoursesPage() {
                     )}
                   </td>
                   <td className="px-4 py-3">
-                    <div className="w-48">
+                    <div className="min-w-52">
                       <CatalogImage course={c} />
                     </div>
                   </td>

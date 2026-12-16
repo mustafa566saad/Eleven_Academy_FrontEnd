@@ -28,7 +28,7 @@ export function CampusGallery({ items }: CampusGalleryProps) {
             <div className="relative aspect-[4/3] overflow-hidden">
               <RemoteImage
                 src={item.src}
-                alt={`Eleven Academy Gleem Campus studio ${idx + 1}`}
+                alt={`Eleven Academy Gleem studio ${idx + 1}`}
                 fill
                 loading="lazy"
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"

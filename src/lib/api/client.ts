@@ -145,6 +145,7 @@ export interface ApiRequestOptions extends Omit<
 > {
   params?: Record<string, string | number | boolean | undefined | null>;
   body?: unknown;
+  onUploadProgress?: (percent: number) => void;
   headers?: Record<string, string>;
   locale?: "ar" | "en";
   /** Skip attaching Bearer token & 401 refresh retry (e.g. public/auth endpoints) */
@@ -158,7 +159,7 @@ async function executeFetch(
   options: ApiRequestOptions,
   accessToken: string | null,
 ): Promise<Response> {
-  const { body, headers: customHeaders, locale, skipAuth, ...rest } = options;
+  const { body, headers: customHeaders, locale, skipAuth, onUploadProgress, ...rest } = options;
   const resolvedLocale = locale ?? currentClientLocale;
 
   const headers = new Headers(customHeaders);
@@ -172,6 +173,30 @@ async function executeFetch(
   if (body instanceof FormData) {
     // Let the browser set the multipart/form-data boundary automatically
     headers.delete("Content-Type");
+    if (onUploadProgress) {
+      // XHR exposes upload progress. Keep response parsing and auth retries in apiFetch.
+      return new Promise<Response>((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open(rest.method ?? "POST", url);
+        headers.forEach((value, key) => xhr.setRequestHeader(key, value));
+        xhr.withCredentials = rest.credentials === "include";
+        onUploadProgress(0);
+        xhr.upload.onprogress = ({ loaded, total }) => {
+          if (total) onUploadProgress(Math.floor((loaded / total) * 100));
+        };
+        xhr.upload.onload = () => onUploadProgress(100);
+        xhr.onerror = () => reject(new TypeError("Failed to fetch"));
+        xhr.onabort = () => reject(new DOMException("Upload aborted", "AbortError"));
+        xhr.onload = () => {
+          resolve(new Response([204, 205, 304].includes(xhr.status) ? null : xhr.responseText, {
+            status: xhr.status,
+            statusText: xhr.statusText,
+            headers: { "Content-Type": xhr.getResponseHeader("Content-Type") ?? "" },
+          }));
+        };
+        xhr.send(body);
+      });
+    }
     serializedBody = body;
   } else if (body !== undefined && body !== null) {
     if (!headers.has("Content-Type")) {

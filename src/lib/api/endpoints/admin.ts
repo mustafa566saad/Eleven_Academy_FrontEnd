@@ -198,12 +198,17 @@ export function deleteAdminCriterion(id: string) {
   return apiClient.delete(`/admin/criteria/${id}`);
 }
 
-export function uploadCourseThumbnail(courseId: string, file: File) {
+export function uploadCourseThumbnail(
+  courseId: string,
+  file: File,
+  onUploadProgress?: (percent: number) => void,
+) {
   const formData = new FormData();
   formData.append("File", file);
   return apiClient.upload<AdminCourseDto>(
     `/admin/courses/${courseId}/thumbnail`,
     formData,
+    { onUploadProgress },
   );
 }
 
@@ -227,12 +232,17 @@ export function deleteAdminInstructor(id: string) {
   return apiClient.delete(`/admin/instructors/${id}`);
 }
 
-export function uploadInstructorPhoto(id: string, file: File) {
+export function uploadInstructorPhoto(
+  id: string,
+  file: File,
+  onUploadProgress?: (percent: number) => void,
+) {
   const formData = new FormData();
   formData.append("File", file);
   return apiClient.upload<AdminInstructorDto>(
     `/admin/instructors/${id}/photo`,
     formData,
+    { onUploadProgress },
   );
 }
 

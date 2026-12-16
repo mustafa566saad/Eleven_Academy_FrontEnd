@@ -7,7 +7,6 @@ import {
   ArrowDown,
   ArrowUp,
   ClipboardList,
-  ImagePlus,
   Pencil,
   Plus,
   Trash2,
@@ -20,10 +19,9 @@ import {
   listAdminCourses,
   reorderAdminCourses,
   updateAdminCourse,
-  uploadCourseThumbnail,
 } from "@/lib/api/endpoints/admin";
 import { formatApiError } from "@/lib/api/errors";
-import { validateImageUpload } from "@/lib/validation/files";
+import { CatalogImage } from "@/components/portal/catalog-image";
 import { PERMISSIONS } from "@/lib/auth/rbac";
 import type { AdminCourseDto } from "@/types/admin";
 import { PermissionGate } from "@/components/shared/permission-gate";
@@ -89,15 +87,6 @@ export default function AdminCoursesPage() {
       setDescAr("");
       setDescEn("");
       setErrorBanner(null);
-      void queryClient.invalidateQueries({ queryKey: ["admin", "courses"] });
-    },
-    onError: (err) => setErrorBanner(formatApiError(err, tCommon("error"))),
-  });
-
-  const thumbMutation = useMutation({
-    mutationFn: ({ id, file }: { id: string; file: File }) =>
-      uploadCourseThumbnail(id, file),
-    onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["admin", "courses"] });
     },
     onError: (err) => setErrorBanner(formatApiError(err, tCommon("error"))),
@@ -251,6 +240,7 @@ export default function AdminCoursesPage() {
               <th className="px-4 py-3 text-start">#</th>
               <th className="px-4 py-3 text-start">{t("slug")}</th>
               <th className="px-4 py-3 text-start">{t("titleAr")}</th>
+              <th className="px-4 py-3 text-start">{t("thumbnail")}</th>
               <th className="px-4 py-3 text-start">Status</th>
               <th className="px-4 py-3 text-end">Actions</th>
             </tr>
@@ -302,6 +292,11 @@ export default function AdminCoursesPage() {
                     )}
                   </td>
                   <td className="px-4 py-3">
+                    <div className="w-48">
+                      <CatalogImage course={c} />
+                    </div>
+                  </td>
+                  <td className="px-4 py-3">
                     <span
                       className={`rounded px-2 py-0.5 text-xs font-semibold ${
                         c.isPublished
@@ -338,30 +333,6 @@ export default function AdminCoursesPage() {
                         >
                           <ClipboardList className="h-3.5 w-3.5" />
                         </Button>
-                        <label className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg border border-border bg-background px-2.5 text-xs font-medium hover:border-eleven-emerald">
-                          <ImagePlus className="h-3.5 w-3.5" />
-                          <span className="hidden sm:inline">
-                            {t("uploadThumbnail")}
-                          </span>
-                          <input
-                            type="file"
-                            accept=".jpg,.jpeg,.png,.webp"
-                            className="sr-only"
-                            onChange={(e) => {
-                              const f = e.target.files?.[0];
-                              if (f) {
-                                const err = validateImageUpload(f);
-                                if (err) {
-                                  setErrorBanner(err);
-                                } else {
-                                  setErrorBanner(null);
-                                  thumbMutation.mutate({ id: c.id, file: f });
-                                }
-                              }
-                              e.target.value = "";
-                            }}
-                          />
-                        </label>
                       </PermissionGate>
                       <PermissionGate permission={PERMISSIONS.COURSES_DELETE}>
                         <Button

@@ -5,7 +5,7 @@
     "nameEn": "Eleven Academy",
     "slogan": "Level Up to Eleven.",
     "tagline": "One Step Beyond",
-    "campus": "Gleem Campus, Alexandria"
+    "campus": "Gleem, Alexandria"
   },
   "nav": {
     "navigation": "Portal navigation",
@@ -64,7 +64,7 @@
     "loginTitle": "Sign In",
     "loginSubtitle": "Access your Eleven Academy campus portal",
     "registerTitle": "Create Student Account",
-    "registerSubtitle": "Register your account to join Gleem Campus tracks and cohorts",
+    "registerSubtitle": "Register your account to join Gleem tracks and cohorts",
     "confirmEmailTitle": "Confirm Your Email",
     "confirmEmailChecking": "Verifying your confirmation link...",
     "confirmEmailSuccess": "Your email address is confirmed. You can sign in now.",
@@ -118,7 +118,7 @@
       "lastNameMin": "Last name must be at least 2 characters"
     },
     "showcase": {
-      "campus": "Gleem Campus, Alexandria",
+      "campus": "Gleem, Alexandria",
       "headline": "Your Eleven Academy Learning & Studio Portal",
       "description": "Track your in-person studio schedule, mentor rubric feedback, weekly projects, and installment status in one workspace.",
       "point1Title": "Small Studio Cohorts (5–10 learners)",
@@ -168,9 +168,9 @@
       "single": "Single Track Subscription",
       "bundle": "2-Course or Sibling Bundle",
       "title": "Enrollment steps",
-      "approval": "Gleem Campus admissions confirms availability and start dates. Selecting a program or creating an account does not reserve a seat.",
+      "approval": "Gleem admissions confirms availability and start dates. Selecting a program or creating an account does not reserve a seat.",
       "account": "Sign in or create a student account to return to your selection and prepare a message for admissions.",
-      "instructions": "Show this message to admissions at Gleem Campus in Alexandria or copy it to contact them. Use your account email when confirming enrollment.",
+      "instructions": "Show this message to admissions at Gleem in Alexandria or copy it to contact them. Use your account email when confirming enrollment.",
       "message": "Hello, I would like to join {selection}. Which dates are available and how can I confirm my place?",
       "call": "Call admissions",
       "email": "Email admissions",
@@ -179,7 +179,7 @@
       "manualCopy": "Select the message and copy it manually."
     },
     "hero": {
-      "badge": "Gleem Campus, Alexandria",
+      "badge": "Gleem, Alexandria",
       "title": "Don't Just Code.. Level Up to Software Engineering & Robotics.",
       "subtitle": "In-person small studio cohorts (5–10 learners) led by vetted mentors turning kids, teens, and adults into real builders.",
       "primaryCta": "Explore Courses",
@@ -206,13 +206,13 @@
     },
     "featuredCourses": {
       "heading": "Available Courses",
-      "subheading": "Browse published in-person programs open for enrollment at Gleem Campus.",
+      "subheading": "Browse published in-person programs open for enrollment at Gleem.",
       "emptyTitle": "New cohorts are opening soon",
-      "emptyDesc": "Create your portal account or visit Gleem Campus to reserve a seat in our upcoming free bootcamps.",
+      "emptyDesc": "Create your portal account or visit Gleem to reserve a seat in our upcoming free bootcamps.",
       "viewCatalog": "Browse all courses"
     },
     "gallery": {
-      "heading": "Inside Gleem Campus",
+      "heading": "Inside Gleem",
       "subheading": "Real moments from our robotics labs, coding studios, and live Demo Days."
     },
     "testimonials": {
@@ -230,7 +230,7 @@
     },
     "cta": {
       "heading": "Ready to Level Up to Eleven?",
-      "subheading": "Book a Gleem Campus tour or create your portal account to enroll in the next cohort.",
+      "subheading": "Book a Gleem tour or create your portal account to enroll in the next cohort.",
       "primary": "Create Student Account",
       "secondary": "View Packages & Pricing"
     },
@@ -239,7 +239,7 @@
       "subtitle": "Structured in-person tracks designed for measurable progression across every age tier.",
       "searchPlaceholder": "Search by course title or track...",
       "selectedInstructor": "Selected mentor",
-      "detailsFallback": "Ask Gleem Campus admissions about the course content and schedule.",
+      "detailsFallback": "Ask Gleem admissions about the course content and schedule.",
       "allInstructors": "All mentors",
       "filterButton": "Search",
       "emptyTitle": "No courses matched your search",
@@ -425,7 +425,7 @@
     "openCohortWorkspace": "Open Cohort Workspace",
     "viewAssignments": "Assignments",
     "noEnrollmentsTitle": "No active enrollments yet",
-    "noEnrollmentsDesc": "Explore Eleven Academy tracks or contact Gleem Campus admissions to activate your enrollment.",
+    "noEnrollmentsDesc": "Explore Eleven Academy tracks or contact Gleem admissions to activate your enrollment.",
     "browseCourses": "Explore Courses",
     "enrollmentsTitle": "My Enrollments & Installment Schedule",
     "totalAmount": "Total",
@@ -551,6 +551,14 @@
       "published": "Published",
       "draft": "Draft",
       "uploadThumbnail": "Upload Thumbnail",
+      "thumbnail": "Thumbnail",
+      "previewImage": "Enlarge {name}",
+      "closePreview": "Close preview",
+      "imageUnavailable": "Image unavailable",
+      "uploading": "Uploading {percent}%",
+      "confirmingUpload": "Waiting for confirmation…",
+      "uploaded": "Uploaded successfully 100%",
+      "uploadFailed": "Upload failed",
       "instructorsTitle": "Instructors & Mentors",
       "createInstructor": "New Instructor",
       "nameAr": "Name (Arabic — required)",

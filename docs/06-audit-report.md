@@ -31,7 +31,7 @@
 ---
 
 #### [SEC-01] Cross-User Authenticated Data Disclosure via Unpurged TanStack Query (`QueryClient`) Cache (`Medium`)
-- **Lower-trust principal:** A subsequent user on the same browser tab (e.g., `Student` User B on a shared Gleem Campus studio workstation or shared family computer after `Student` or `Admin` User A signs out).
+- **Lower-trust principal:** A subsequent user on the same browser tab (e.g., `Student` User B on a shared Gleem studio workstation or shared family computer after `Student` or `Admin` User A signs out).
 - **Accepted input / action:** User A clicks **Logout** (`src/app/[locale]/(portal)/layout.tsx:248`) or expires (`src/lib/auth/auth-context.tsx:61-64`); User B signs in (`src/app/[locale]/(auth)/login/page.tsx:42-49`) and opens `/student/*` or navigates directly to `/admin/*` or `/instructor/*`.
 - **Intended control:** `AuthProvider.logout()` (`src/lib/auth/auth-context.tsx:118-135`) and `setSessionExpiredHandler` (`lines 61-64`) are intended to purge all authenticated client state on session end.
 - **Crossed trust boundary:** Cross-principal client memory cache (`User A` → `User B`, including cross-role `Admin`/`Instructor` → `Student`).

@@ -3,17 +3,16 @@
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { ImagePlus, Plus, Trash2, X } from "lucide-react";
+import { Plus, Trash2, X } from "lucide-react";
 import { queryKeys } from "@/lib/api/query-keys";
 import {
   createAdminInstructor,
   deleteAdminInstructor,
   listAdminInstructors,
-  uploadInstructorPhoto,
 } from "@/lib/api/endpoints/admin";
 import { formatApiError } from "@/lib/api/errors";
 import { PERMISSIONS } from "@/lib/auth/rbac";
-import { validateImageUpload } from "@/lib/validation/files";
+import { CatalogImage } from "@/components/portal/catalog-image";
 import { PermissionGate } from "@/components/shared/permission-gate";
 import { PaginationBar } from "@/components/shared/pagination-bar";
 import { Button } from "@/components/ui/button";
@@ -64,15 +63,6 @@ export default function AdminInstructorsPage() {
       setSpecAr("");
       setSpecEn("");
       setErrorBanner(null);
-      void queryClient.invalidateQueries({ queryKey: ["admin", "instructors"] });
-    },
-    onError: (err) => setErrorBanner(formatApiError(err, tCommon("error"))),
-  });
-
-  const photoMutation = useMutation({
-    mutationFn: ({ id, file }: { id: string; file: File }) =>
-      uploadInstructorPhoto(id, file),
-    onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["admin", "instructors"] });
     },
     onError: (err) => setErrorBanner(formatApiError(err, tCommon("error"))),
@@ -184,31 +174,8 @@ export default function AdminInstructorsPage() {
                 )}
               </div>
 
-              <div className="mt-4 flex items-center justify-end gap-2 border-t border-border pt-3">
-                <PermissionGate permission={PERMISSIONS.INSTRUCTORS_WRITE}>
-                  <label className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg border border-border bg-background px-2.5 text-xs font-medium hover:border-eleven-emerald">
-                    <ImagePlus className="h-3.5 w-3.5" />
-                    <span>{t("uploadPhoto")}</span>
-                    <input
-                      type="file"
-                      accept=".jpg,.jpeg,.png,.webp"
-                      className="sr-only"
-                      onChange={(e) => {
-                        const f = e.target.files?.[0];
-                        if (f) {
-                          const err = validateImageUpload(f);
-                          if (err) {
-                            setErrorBanner(err);
-                          } else {
-                            setErrorBanner(null);
-                            photoMutation.mutate({ id: inst.id, file: f });
-                          }
-                        }
-                        e.target.value = "";
-                      }}
-                    />
-                  </label>
-                </PermissionGate>
+              <div className="mt-4 flex items-end justify-between gap-2 border-t border-border pt-3">
+                <CatalogImage instructor={inst} />
                 <PermissionGate permission={PERMISSIONS.INSTRUCTORS_DELETE}>
                   <Button
                     type="button"

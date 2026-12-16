@@ -1,7 +1,7 @@
 # Eleven Academy Frontend — Master Documentation
 
 > **Product:** Eleven Academy (`أكاديمية إليفن`) — Bilingual (`ar` RTL + `en` LTR) Campus, Learning & Academy Management Platform  
-> **Location:** Gleem Campus, Alexandria, Egypt · Currency: `EGP` · Timezone: `Africa/Cairo`  
+> **Location:** Gleem, Alexandria, Egypt · Currency: `EGP` · Timezone: `Africa/Cairo`  
 > **Stack:** Next.js `16.5.1` (App Router + Turbopack) · React `19.3.1` · TypeScript `5` · Tailwind CSS `4.3` · `next-intl` · TanStack Query · React Hook Form + Zod  
 > **Design Governance:** Grounded in the Official Brand Blueprint + `frontend-design` + `ui-ux-pro-max` + `design-system` + `brand` skills
 

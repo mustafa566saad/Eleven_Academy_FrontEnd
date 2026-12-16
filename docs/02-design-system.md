@@ -75,7 +75,7 @@ All interactive components in `src/components/ui/` must implement every applicab
 |                                         [AR/EN] [Sign In (Mint)]  |
 +-------------------------------------------------------------------+
 | [Hero — Obsidian Canvas, Centered / Asymmetric Focal Emblem]      |
-|  Gleem Campus Badge -> Headline -> Subtitle -> [Explore] [Portal] |
+|  Gleem Badge -> Headline -> Subtitle -> [Explore] [Portal] |
 +-------------------------------------------------------------------+
 | [Tracks & Featured Courses — Live /api/v1/courses]                |
 |  Eleven Code | Eleven Robotics & AI | Studio Cohorts              |

@@ -52,8 +52,8 @@ export async function generateMetadata({
       template: isAr ? "%s | أكاديمية إليفن" : "%s | Eleven Academy",
     },
     description: isAr
-      ? "أكاديمية إليفن — تأسيس علمي ومهاري في البرمجة والروبوتات والذكاء الاصطناعي في حرم جليم، الإسكندرية."
-      : "Eleven Academy — Mentor-led Software Engineering, Robotics, and AI studios at Gleem Campus, Alexandria.",
+      ? "أكاديمية إليفن — تأسيس علمي ومهاري في البرمجة والروبوتات والذكاء الاصطناعي في جليم، الإسكندرية."
+      : "Eleven Academy — Mentor-led Software Engineering, Robotics, and AI studios at Gleem, Alexandria.",
   };
 }
 

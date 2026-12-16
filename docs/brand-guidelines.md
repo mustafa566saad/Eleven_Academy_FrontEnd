@@ -1,6 +1,6 @@
 # Eleven Academy — Brand Guidelines (Canonical Source of Truth)
 
-> Extracted from **Eleven Academy Brand Identity System & Launch Blueprint (Master Edition — Gleem Campus, Alexandria)** and structured for the `brand` and `design-system` skills.
+> Extracted from **Eleven Academy Brand Identity System & Launch Blueprint (Master Edition — Gleem, Alexandria)** and structured for the `brand` and `design-system` skills.
 
 ---
 
@@ -36,7 +36,7 @@ Every public page and portal flow must simultaneously satisfy three distinct aud
 | **Primary Slogan** | `Level Up to Eleven.` | `ارتقِ إلى المستوى الحادي عشر. (خطوة أبعد من المألوف)` |
 | **Kids & Robotics Hook** | `Level Up Their Minds to Eleven.` | `أطفال يبنون بالذكاء الاصطناعي... لا يستبدلهم` |
 | **Adults & Core Tracks** | `Don't Just Code.. Level Up to Software Engineering.` | `تأسيس علمي ومهاري يصنع الفارق.. من الصغار إلى المحترفين` |
-| **Campus** | `Gleem Campus, Alexandria` | `حرم جليم، الإسكندرية` |
+| **Campus** | `Gleem, Alexandria` | `جليم، الإسكندرية` |
 
 ### Voice Archetypes & UX Writing Rules
 - **Primary Archetype — The Architect / Guide:** Structured, clear, rigorous, mentor-led.

@@ -9,6 +9,7 @@ import {
   CreditCard,
   FileText,
   GraduationCap,
+  House,
   Layers,
   LayoutDashboard,
   LogOut,
@@ -130,6 +131,12 @@ export function PortalShell({ children }: { children: ReactNode }) {
   }
 
   const navItems: NavItem[] = [
+    {
+      href: "/",
+      label: tNav("home"),
+      icon: House,
+      visible: true,
+    },
     {
       href: "/student",
       label: tStudent("dashboard"),
@@ -384,6 +391,13 @@ export function PortalShell({ children }: { children: ReactNode }) {
           </button>
 
           <div className="ms-auto flex items-center gap-3">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-muted"
+            >
+              <House className="size-4" aria-hidden />
+              {tNav("home")}
+            </Link>
             <LocaleSwitcher />
           </div>
         </header>

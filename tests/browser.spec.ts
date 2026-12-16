@@ -18,6 +18,10 @@ const paged = (items: unknown[]) => ({
   items,
   totalCount: items.length,
 });
+const previewPng = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=",
+  "base64",
+);
 async function setup(page: Page, path: string, locale = "en", variant = "") {
   const admin = path.startsWith("/admin"),
     logs: string[] = [];
@@ -212,7 +216,11 @@ async function setup(page: Page, path: string, locale = "en", variant = "") {
       });
     if (url === "/admin/users") return send(paged([user]));
     if (url === "/admin/courses")
-      return send(paged([{ id: gid.courseId, slug: "Design course" }]));
+      return send(paged([{ id: gid.courseId, slug: "Design course", thumbnailKey: "images/old%20cover.png" }]));
+    if (url === "/admin/instructors")
+      return send(paged([{ id: "mentor", photoUrl: "/api/v1/files/images/mentor.png" }]));
+    if (url.startsWith("/files/images/"))
+      return route.fulfill({ contentType: "image/png", body: previewPng });
     if (url === "/admin/cohorts")
       return send(paged([{ ...gid, code: "Studio" }]));
     if (url === "/admin/pricing/plans")
@@ -237,6 +245,64 @@ async function setup(page: Page, path: string, locale = "en", variant = "") {
   await page.waitForURL("**" + path.split("?")[0] + "**");
   return { events, logs };
 }
+
+test("course thumbnail waits for confirmation and supports retry", async ({ page }) => {
+  await setup(page, "/admin/catalog/courses");
+  await expect(page.getByRole("banner").getByRole("link", { name: "Home" })).toHaveAttribute("href", "/en");
+  await expect(page.getByRole("navigation").getByRole("link", { name: "Home", exact: true })).toHaveAttribute("href", "/en");
+  const oldCover = page.getByRole("button", { name: "Enlarge old cover.png" });
+  await oldCover.click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("img", { name: "old cover.png" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  const input = page.locator('input[type="file"]');
+  const file = { name: "new.png", mimeType: "image/png", buffer: previewPng };
+  const endpoint = "**/admin/courses/*/thumbnail*";
+  await page.route(endpoint, (route) => route.fulfill({ status: 400, json: { title: "Rejected" } }));
+  await input.setInputFiles(file);
+  await expect(page.getByRole("status").filter({ hasText: "Upload failed" })).toBeVisible();
+  await expect(input).toBeEnabled();
+  await expect(oldCover).toBeVisible();
+  const pending = new Promise<import("@playwright/test").Route>((resolve) => {
+    void page.route(endpoint, (route) => resolve(route));
+  });
+  await input.setInputFiles(file);
+  const request = await pending;
+  await expect(input).toBeDisabled();
+  await expect(page.getByRole("progressbar", { name: "Upload Thumbnail" })).toBeVisible();
+  await expect(page.getByText("Uploaded successfully 100%")).toHaveCount(0);
+  await request.fulfill({ json: { thumbnailKey: "images/new.png" } });
+  await expect(page.getByText("Uploaded successfully 100%")).toBeVisible();
+  await expect(page.getByText("new.png", { exact: true }).filter({ visible: true })).toBeVisible();
+  await page.getByRole("button", { name: "Enlarge new.png" }).click();
+  await expect(dialog.getByRole("img")).toHaveJSProperty("naturalWidth", 1);
+  await dialog.getByRole("button", { name: "Close preview" }).click();
+  await expect(dialog).toBeHidden();
+});
+
+test("mentor photo preview, upload and sidebar home in Arabic", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await setup(page, "/admin/catalog/instructors", "ar");
+  await page.getByRole("button", { name: /تكبير صورة.*mentor.png/ }).click();
+  await page.getByRole("button", { name: "إغلاق المعاينة" }).click();
+  await page.route("**/admin/instructors/mentor/photo*", (route) =>
+    route.fulfill({ json: { photoKey: "images/profile.png" } }),
+  );
+  await page.getByLabel("رفع صورة").setInputFiles({
+    name: "profile.png", mimeType: "image/png", buffer: previewPng,
+  });
+  await expect(page.getByText(/تم الرفع بنجاح/)).toBeVisible();
+  await page.getByRole("button", { name: /تكبير صورة.*profile.png/ }).click();
+  await expect(page.getByRole("dialog").getByRole("img")).toHaveJSProperty("naturalWidth", 1);
+  await page.keyboard.press("Escape");
+  await page.locator('button[aria-controls="portal-navigation"]').click();
+  const home = page.getByRole("navigation").getByRole("link", { name: "الرئيسية", exact: true });
+  await expect(home).toHaveAttribute("href", "/ar");
+  await home.click();
+  await expect(page).toHaveURL(/\/ar\/?$/);
+});
+
 test("package checkout, coupon replacement and submission", async ({
   page,
 }) => {

@@ -1,5 +1,9 @@
 "use client";
 
+import { Link, usePathname } from "@/i18n/navigation";
+import { useAuth } from "@/lib/auth/auth-context";
+import { PERMISSIONS } from "@/lib/auth/rbac";
+import { NotificationType } from "@/types/enums";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
@@ -16,6 +20,9 @@ import { PaginationBar } from "@/components/shared/pagination-bar";
 import { Button } from "@/components/ui/button";
 
 export default function StudentNotificationsPage() {
+  const admin = usePathname().startsWith("/admin/");
+  const { hasPermission, hasRole } = useAuth();
+  const labels = useTranslations("admissions");
   const t = useTranslations("student.notifications");
   const locale = useLocale();
   const queryClient = useQueryClient();
@@ -135,6 +142,25 @@ export default function StudentNotificationsPage() {
                     <p className="text-xs leading-relaxed text-muted-foreground">
                       {item.message}
                     </p>
+                    {item.type === NotificationType.Admission &&
+                      item.relatedEntityId &&
+                      (admin
+                        ? hasPermission(PERMISSIONS.ADMISSIONS_READ)
+                        : hasRole("Student")) && (
+                        <Link
+                          className="inline-block py-3 text-sm font-bold text-eleven-mint"
+                          onClick={() => {
+                            if (!item.isRead) markReadMutation.mutate(item.id);
+                          }}
+                          href={
+                            (admin ? "/admin" : "/student") +
+                            "/enrollment-requests/" +
+                            item.relatedEntityId
+                          }
+                        >
+                          {labels("details")}
+                        </Link>
+                      )}
                     <p className="text-[11px] text-muted-foreground tabular-nums">
                       {formatCairoDateTime(item.createdAt, locale)}
                     </p>
@@ -159,17 +185,19 @@ export default function StudentNotificationsPage() {
               {t("emptyInbox")}
             </div>
           )}
-          {notificationsQuery.data && notificationsQuery.data.totalPages > 1 && (
-            <PaginationBar
-              page={notificationsQuery.data.page}
-              totalPages={notificationsQuery.data.totalPages}
-              hasPreviousPage={notificationsQuery.data.page > 1}
-              hasNextPage={
-                notificationsQuery.data.page < notificationsQuery.data.totalPages
-              }
-              onPageChange={setNotifPage}
-            />
-          )}
+          {notificationsQuery.data &&
+            notificationsQuery.data.totalPages > 1 && (
+              <PaginationBar
+                page={notificationsQuery.data.page}
+                totalPages={notificationsQuery.data.totalPages}
+                hasPreviousPage={notificationsQuery.data.page > 1}
+                hasNextPage={
+                  notificationsQuery.data.page <
+                  notificationsQuery.data.totalPages
+                }
+                onPageChange={setNotifPage}
+              />
+            )}
         </div>
       )}
 

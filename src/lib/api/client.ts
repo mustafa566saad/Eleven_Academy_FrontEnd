@@ -1,5 +1,5 @@
 import type { AuthResponseDto } from "@/types/auth";
-import { parseProblemDetails } from "./errors";
+import { ApiRequestError, parseProblemDetails } from "./errors";
 import { tokenStore } from "@/lib/auth/token-store";
 
 const RAW_BASE_URL =
@@ -21,6 +21,10 @@ function getEffectiveApiPrefix(): string {
 
 let currentClientLocale: "ar" | "en" = "ar";
 let onSessionExpiredCallback: (() => void) | null = null;
+let onSessionRefresh: ((user: AuthResponseDto["user"]) => void) | null = null;
+export function setSessionRefreshHandler(handler: typeof onSessionRefresh) {
+  onSessionRefresh = handler;
+}
 let refreshPromise: Promise<AuthResponseDto | null> | null = null;
 
 export function setApiClientLocale(locale: "ar" | "en"): void {
@@ -31,7 +35,9 @@ export function setSessionExpiredHandler(handler: (() => void) | null): void {
   onSessionExpiredCallback = handler;
 }
 
-export function buildFileUrl(keyOrUrl: string | null | undefined): string | null {
+export function buildFileUrl(
+  keyOrUrl: string | null | undefined,
+): string | null {
   if (!keyOrUrl) return null;
   if (/^https?:\/\//i.test(keyOrUrl)) return keyOrUrl;
   // Always return same-origin relative /api/v1/files/... path on both SSR and client
@@ -46,7 +52,7 @@ export function buildFileUrl(keyOrUrl: string | null | undefined): string | null
 function buildUrl(
   path: string,
   params?: Record<string, string | number | boolean | undefined | null>,
-  locale?: "ar" | "en"
+  locale?: "ar" | "en",
 ): string {
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
   const url = new URL(`${getEffectiveApiPrefix()}${normalizedPath}`);
@@ -103,6 +109,7 @@ async function performRefreshRequest(): Promise<AuthResponseDto | null> {
 
     const data = (await response.json()) as AuthResponseDto;
     tokenStore.setSession(data);
+    onSessionRefresh?.(data.user);
     return data;
   } catch {
     return null;
@@ -119,9 +126,8 @@ export async function refreshAccessToken(): Promise<AuthResponseDto | null> {
         "locks" in navigator &&
         typeof navigator.locks?.request === "function"
       ) {
-        return await navigator.locks.request(
-          "eleven_auth_refresh",
-          () => performRefreshRequest()
+        return await navigator.locks.request("eleven_auth_refresh", () =>
+          performRefreshRequest(),
         );
       }
       return await performRefreshRequest();
@@ -133,8 +139,10 @@ export async function refreshAccessToken(): Promise<AuthResponseDto | null> {
   return refreshPromise;
 }
 
-export interface ApiRequestOptions
-  extends Omit<RequestInit, "body" | "headers"> {
+export interface ApiRequestOptions extends Omit<
+  RequestInit,
+  "body" | "headers"
+> {
   params?: Record<string, string | number | boolean | undefined | null>;
   body?: unknown;
   headers?: Record<string, string>;
@@ -148,7 +156,7 @@ export interface ApiRequestOptions
 async function executeFetch(
   url: string,
   options: ApiRequestOptions,
-  accessToken: string | null
+  accessToken: string | null,
 ): Promise<Response> {
   const { body, headers: customHeaders, locale, skipAuth, ...rest } = options;
   const resolvedLocale = locale ?? currentClientLocale;
@@ -169,8 +177,7 @@ async function executeFetch(
     if (!headers.has("Content-Type")) {
       headers.set("Content-Type", "application/json");
     }
-    serializedBody =
-      typeof body === "string" ? body : JSON.stringify(body);
+    serializedBody = typeof body === "string" ? body : JSON.stringify(body);
   }
 
   return fetch(url, {
@@ -182,7 +189,7 @@ async function executeFetch(
 
 export async function apiFetch<T>(
   path: string,
-  options: ApiRequestOptions = {}
+  options: ApiRequestOptions = {},
 ): Promise<T> {
   const url = buildUrl(path, options.params, options.locale);
   const accessToken = options.skipAuth ? null : tokenStore.getAccessToken();
@@ -203,6 +210,16 @@ export async function apiFetch<T>(
 
   if (!response.ok) {
     throw await parseProblemDetails(response);
+  }
+
+  // An upstream redirect can return a successful HTML page instead of an
+  // API response. Never interpret it as a DTO or a successful mutation.
+  if (
+    response.headers.get("content-type")?.includes("text/html") &&
+    options.responseType !== "text" &&
+    options.responseType !== "blob"
+  ) {
+    throw new ApiRequestError(502, { status: 502, title: "Service.Unavailable" });
   }
 
   if (response.status === 204 || options.responseType === "void") {
@@ -232,40 +249,40 @@ export const apiClient = {
   post<T>(
     path: string,
     body?: unknown,
-    options?: Omit<ApiRequestOptions, "method" | "body">
+    options?: Omit<ApiRequestOptions, "method" | "body">,
   ) {
     return apiFetch<T>(path, { ...options, method: "POST", body });
   },
   put<T>(
     path: string,
     body?: unknown,
-    options?: Omit<ApiRequestOptions, "method" | "body">
+    options?: Omit<ApiRequestOptions, "method" | "body">,
   ) {
     return apiFetch<T>(path, { ...options, method: "PUT", body });
   },
   patch<T>(
     path: string,
     body?: unknown,
-    options?: Omit<ApiRequestOptions, "method" | "body">
+    options?: Omit<ApiRequestOptions, "method" | "body">,
   ) {
     return apiFetch<T>(path, { ...options, method: "PATCH", body });
   },
   delete<T = void>(
     path: string,
-    options?: Omit<ApiRequestOptions, "method" | "body">
+    options?: Omit<ApiRequestOptions, "method" | "body">,
   ) {
     return apiFetch<T>(path, { ...options, method: "DELETE" });
   },
   upload<T>(
     path: string,
     formData: FormData,
-    options?: Omit<ApiRequestOptions, "method" | "body">
+    options?: Omit<ApiRequestOptions, "method" | "body">,
   ) {
     return apiFetch<T>(path, { ...options, method: "POST", body: formData });
   },
   downloadBlob(
     path: string,
-    options?: Omit<ApiRequestOptions, "method" | "responseType">
+    options?: Omit<ApiRequestOptions, "method" | "responseType">,
   ) {
     return apiFetch<Blob>(path, {
       ...options,

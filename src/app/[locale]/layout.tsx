@@ -78,6 +78,7 @@ export default async function LocaleLayout({
     common: allMessages.common,
     auth: allMessages.auth,
     public: allMessages.public,
+    admissions: allMessages.admissions,
   };
   const dir = isRtlLocale(locale) ? "rtl" : "ltr";
 

@@ -1,8 +1,12 @@
-import { CourseText } from "@/components/public/course-text";
-import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { EnrollmentSteps } from "@/components/public/enrollment-steps";
-import { getPublicCourseBySlugOrId, getSiteSettings } from "@/lib/api/endpoints/public";
+import { Link } from "@/i18n/navigation";
+import {
+  CourseBooking,
+  Packages,
+} from "@/components/public/enrollment-steps";
+import {
+  getSiteSettings,
+} from "@/lib/api/endpoints/public";
 import type { AppLocale } from "@/i18n/routing";
 
 export default async function EnrollmentPage({
@@ -10,39 +14,46 @@ export default async function EnrollmentPage({
   searchParams,
 }: {
   params: Promise<{ locale: AppLocale }>;
-  searchParams: Promise<{ course?: string; plan?: string }>;
+  searchParams: Promise<{
+    course?: string;
+    plan?: string;
+    packageId?: string;
+    groups?: string;
+    planId?: string;
+  }>;
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const { course, plan } = await searchParams;
-  const t = await getTranslations("public.enrollment");
+  const { course, packageId, groups, planId, plan } = await searchParams;
+  const t = await getTranslations("admissions");
   const settings = await getSiteSettings(locale);
-  let selection: string;
-  let query: string;
-  if (typeof course === "string" && course) {
-    const item = await getPublicCourseBySlugOrId(locale, course);
-    if (!item?.title) notFound();
-    selection = item.title;
-    query = new URLSearchParams({ course }).toString();
-  } else if (plan === "trial" || plan === "single" || plan === "bundle") {
-    selection = t(plan);
-    query = new URLSearchParams({ plan }).toString();
-  } else {
-    notFound();
-  }
-
+  const phone = settings["contact.phone"]?.trim(),
+    email = settings["contact.email"]?.trim();
+  const selection = {
+    groups: typeof groups === "string" ? groups : "",
+    plan: typeof planId === "string" ? planId : "",
+  };
   return (
-    <section className="mx-auto max-w-2xl px-4 py-10 sm:px-6 lg:py-16">
-      <p className="font-semibold text-eleven-mint">{t("title")}</p>
-      <h1 className="mt-3 wrap-anywhere text-3xl font-bold text-white">
-        <CourseText text={selection} />
+    <section className="mx-auto max-w-4xl space-y-6 px-4 py-12">
+      <h1 className="text-3xl font-bold">
+        {t("submit")}
       </h1>
-      <EnrollmentSteps
-        selection={selection}
-        returnPath={`/enroll?${query}`}
-        phone={settings["contact.phone"]?.trim()}
-        email={settings["contact.email"]?.trim()}
-      />
+      {typeof course === "string" && course ? (
+        <CourseBooking course={course} {...selection} />
+      ) : packageId || plan === "bundle" ? (
+        <Packages id={packageId} {...selection} />
+      ) : null}
+      <Link className="block py-3 font-bold text-eleven-mint" href="/courses">
+        {t("discover")}
+      </Link>
+      <div className="flex flex-wrap gap-4">
+        {phone && (
+          <a dir="ltr" href={"tel:" + phone}>
+            {phone}
+          </a>
+        )}
+        {email && <a href={"mailto:" + email}>{email}</a>}
+      </div>
     </section>
   );
 }

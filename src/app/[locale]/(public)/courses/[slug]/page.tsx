@@ -1,3 +1,4 @@
+import { EnrollmentSteps } from "@/components/public/enrollment-steps";
 import { CourseText } from "@/components/public/course-text";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -72,9 +73,12 @@ export default async function CourseDetailPage({
                 <CourseText text={course.title} />
               </h1>
 
-              {(course.shortDescription || (!course.description && !outcomes.length)) && (
+              {(course.shortDescription ||
+                (!course.description && !outcomes.length)) && (
                 <p className="mt-4 max-w-2xl text-base leading-relaxed text-eleven-silver sm:text-lg">
-                  <CourseText text={course.shortDescription || t("detailsFallback")} />
+                  <CourseText
+                    text={course.shortDescription || t("detailsFallback")}
+                  />
                 </p>
               )}
 
@@ -180,10 +184,7 @@ export default async function CourseDetailPage({
                           />
                         ) : (
                           <div className="flex h-12 w-12 items-center justify-center rounded-full border border-eleven-teal bg-eleven-obsidian text-eleven-mint">
-                            <UserRound
-                              className="h-5 w-5"
-                              aria-hidden="true"
-                            />
+                            <UserRound className="h-5 w-5" aria-hidden="true" />
                           </div>
                         )}
                         <div className="min-w-0">
@@ -207,6 +208,7 @@ export default async function CourseDetailPage({
             )}
           </aside>
         </div>
+        <EnrollmentSteps courseId={course.id} />
       </div>
     </div>
   );

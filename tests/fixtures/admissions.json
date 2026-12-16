@@ -1,0 +1,1592 @@
+{
+  "groups": {
+    "items": [
+      {
+        "id": "5c16be23-9fdb-4c44-831d-0dc9891fe88c",
+        "courseId": "de4b0d24-e831-4700-a301-8995e442ba52",
+        "code": "abd421127f0d4b9696cc7fc577dd66ec",
+        "startDate": "2026-12-15",
+        "endDate": "2027-02-15",
+        "location": "Online",
+        "instructors": [],
+        "schedule": [],
+        "capacity": 1,
+        "availableSeats": 1,
+        "isFull": false,
+        "canWaitlist": false,
+        "isTrial": false
+      }
+    ],
+    "page": 1,
+    "pageSize": 10,
+    "totalCount": 1,
+    "totalPages": 1,
+    "hasPreviousPage": false,
+    "hasNextPage": false
+  },
+  "plans": {
+    "items": [
+      {
+        "id": "f9fdb6ad-3aa4-49b0-9c34-e3e5f1c6b08e",
+        "courseId": "de4b0d24-e831-4700-a301-8995e442ba52",
+        "name": "Test",
+        "type": 2,
+        "price": 1000,
+        "discountedPrice": null,
+        "installmentsCount": 2,
+        "installments": [
+          500,
+          500
+        ],
+        "currency": "EGP"
+      }
+    ],
+    "page": 1,
+    "pageSize": 10,
+    "totalCount": 1,
+    "totalPages": 1,
+    "hasPreviousPage": false,
+    "hasNextPage": false
+  },
+  "price": {
+    "selection": {
+      "cohortId": "5c16be23-9fdb-4c44-831d-0dc9891fe88c",
+      "planId": "f9fdb6ad-3aa4-49b0-9c34-e3e5f1c6b08e",
+      "packageId": null,
+      "couponCodes": [],
+      "additionalCohortIds": []
+    },
+    "kind": 0,
+    "originalAmount": 1000,
+    "subtotal": 1000,
+    "discountTotal": 0,
+    "total": 1000,
+    "currency": "EGP",
+    "planType": 2,
+    "applied": [],
+    "installments": [
+      500,
+      500
+    ],
+    "schedule": [
+      {
+        "sequence": 1,
+        "dueDate": "2026-12-15",
+        "amount": 500
+      },
+      {
+        "sequence": 2,
+        "dueDate": "2027-01-15",
+        "amount": 500
+      }
+    ],
+    "activationAmount": 500,
+    "quoteReference": "C2254CE5596F84729EE0C75277DE2AD2FE57B53A3113A95F47B420B9FE03F09A",
+    "recheckAtApproval": true
+  },
+  "discount": {
+    "selection": {
+      "cohortId": "5c16be23-9fdb-4c44-831d-0dc9891fe88c",
+      "planId": "f9fdb6ad-3aa4-49b0-9c34-e3e5f1c6b08e",
+      "packageId": null,
+      "couponCodes": [
+        "ELEVEN20"
+      ],
+      "additionalCohortIds": []
+    },
+    "kind": 0,
+    "originalAmount": 1000,
+    "subtotal": 1000,
+    "discountTotal": 200,
+    "total": 800,
+    "currency": "EGP",
+    "planType": 2,
+    "applied": [
+      {
+        "id": "cccd040b-11f9-4ca1-92f0-b14e500eea8a",
+        "code": "ELEVEN20",
+        "type": 1,
+        "value": 20,
+        "amountOff": 200,
+        "allocations": {
+          "5c16be23-9fdb-4c44-831d-0dc9891fe88c": 200
+        }
+      }
+    ],
+    "installments": [
+      400,
+      400
+    ],
+    "schedule": [
+      {
+        "sequence": 1,
+        "dueDate": "2026-12-15",
+        "amount": 400
+      },
+      {
+        "sequence": 2,
+        "dueDate": "2027-01-15",
+        "amount": 400
+      }
+    ],
+    "activationAmount": 400,
+    "quoteReference": "C309EB5A0A616BBDF7F80A98DE3E3CEDF0A1CE6B31BDE5402D7F85F6D6C57439",
+    "recheckAtApproval": true
+  },
+  "pending": {
+    "request": {
+      "id": "cfe4d707-2020-4b5d-9fa4-cea9e821670f",
+      "requestNumber": "EA-10006",
+      "status": 0,
+      "courseId": "de4b0d24-e831-4700-a301-8995e442ba52",
+      "cohortId": "5c16be23-9fdb-4c44-831d-0dc9891fe88c",
+      "kind": 0,
+      "createdAt": "2026-12-15T18:33:02.9626346+00:00",
+      "deadline": null,
+      "needsConfirmation": false,
+      "total": 800
+    },
+    "quote": {
+      "selection": {
+        "cohortId": "5c16be23-9fdb-4c44-831d-0dc9891fe88c",
+        "planId": "f9fdb6ad-3aa4-49b0-9c34-e3e5f1c6b08e",
+        "packageId": null,
+        "couponCodes": [
+          "ELEVEN20"
+        ],
+        "additionalCohortIds": []
+      },
+      "kind": 0,
+      "originalAmount": 1000,
+      "subtotal": 1000,
+      "discountTotal": 200,
+      "total": 800,
+      "currency": "EGP",
+      "planType": 2,
+      "applied": [
+        {
+          "id": "cccd040b-11f9-4ca1-92f0-b14e500eea8a",
+          "code": "ELEVEN20",
+          "type": 1,
+          "value": 20,
+          "amountOff": 200,
+          "allocations": {
+            "5c16be23-9fdb-4c44-831d-0dc9891fe88c": 200
+          }
+        }
+      ],
+      "installments": [
+        400,
+        400
+      ],
+      "schedule": [
+        {
+          "sequence": 1,
+          "dueDate": "2026-12-15",
+          "amount": 400
+        },
+        {
+          "sequence": 2,
+          "dueDate": "2027-01-15",
+          "amount": 400
+        }
+      ],
+      "activationAmount": 400,
+      "quoteReference": "C309EB5A0A616BBDF7F80A98DE3E3CEDF0A1CE6B31BDE5402D7F85F6D6C57439",
+      "recheckAtApproval": true
+    },
+    "seats": [
+      {
+        "cohortId": "5c16be23-9fdb-4c44-831d-0dc9891fe88c",
+        "courseId": "de4b0d24-e831-4700-a301-8995e442ba52",
+        "code": "abd421127f0d4b9696cc7fc577dd66ec",
+        "title": "Test Course",
+        "instructors": [],
+        "enrollmentId": null
+      }
+    ],
+    "studentNotes": "Morning group",
+    "reason": null,
+    "updatedAt": "2026-12-15T18:33:02.9626346+00:00",
+    "reviewedAt": null,
+    "approvedAt": null,
+    "cancelledAt": null,
+    "received": 0,
+    "amountDue": 0,
+    "returnDue": 0,
+    "canCancel": true,
+    "canReconfirm": true,
+    "history": [
+      {
+        "previous": null,
+        "status": 0,
+        "at": "2026-12-15T18:33:02.9626346+00:00",
+        "reason": null
+      }
+    ],
+    "version": "AAAAAAAACFM="
+  },
+  "approved": {
+    "detail": {
+      "request": {
+        "id": "cfe4d707-2020-4b5d-9fa4-cea9e821670f",
+        "requestNumber": "EA-10006",
+        "status": 1,
+        "courseId": "de4b0d24-e831-4700-a301-8995e442ba52",
+        "cohortId": "5c16be23-9fdb-4c44-831d-0dc9891fe88c",
+        "kind": 0,
+        "createdAt": "2026-12-15T18:33:02.9626346+00:00",
+        "deadline": "2026-12-17T18:33:02.9626346+00:00",
+        "needsConfirmation": false,
+        "total": 800
+      },
+      "quote": {
+        "selection": {
+          "cohortId": "5c16be23-9fdb-4c44-831d-0dc9891fe88c",
+          "planId": "f9fdb6ad-3aa4-49b0-9c34-e3e5f1c6b08e",
+          "packageId": null,
+          "couponCodes": [
+            "ELEVEN20"
+          ],
+          "additionalCohortIds": []
+        },
+        "kind": 0,
+        "originalAmount": 1000,
+        "subtotal": 1000,
+        "discountTotal": 200,
+        "total": 800,
+        "currency": "EGP",
+        "planType": 2,
+        "applied": [
+          {
+            "id": "cccd040b-11f9-4ca1-92f0-b14e500eea8a",
+            "code": "ELEVEN20",
+            "type": 1,
+            "value": 20,
+            "amountOff": 200,
+            "allocations": {
+              "5c16be23-9fdb-4c44-831d-0dc9891fe88c": 200
+            }
+          }
+        ],
+        "installments": [
+          400,
+          400
+        ],
+        "schedule": [
+          {
+            "sequence": 1,
+            "dueDate": "2026-12-15",
+            "amount": 400
+          },
+          {
+            "sequence": 2,
+            "dueDate": "2027-01-15",
+            "amount": 400
+          }
+        ],
+        "activationAmount": 400,
+        "quoteReference": "C309EB5A0A616BBDF7F80A98DE3E3CEDF0A1CE6B31BDE5402D7F85F6D6C57439",
+        "recheckAtApproval": true
+      },
+      "seats": [
+        {
+          "cohortId": "5c16be23-9fdb-4c44-831d-0dc9891fe88c",
+          "courseId": "de4b0d24-e831-4700-a301-8995e442ba52",
+          "code": "abd421127f0d4b9696cc7fc577dd66ec",
+          "title": "Test Course",
+          "instructors": [],
+          "enrollmentId": null
+        }
+      ],
+      "studentNotes": "Morning group",
+      "reason": null,
+      "updatedAt": "2026-12-15T18:33:02.9626346+00:00",
+      "reviewedAt": "2026-12-15T18:33:02.9626346+00:00",
+      "approvedAt": "2026-12-15T18:33:02.9626346+00:00",
+      "cancelledAt": null,
+      "received": 0,
+      "amountDue": 400,
+      "returnDue": 0,
+      "canCancel": true,
+      "canReconfirm": false,
+      "history": [
+        {
+          "previous": null,
+          "status": 0,
+          "at": "2026-12-15T18:33:02.9626346+00:00",
+          "reason": null
+        },
+        {
+          "previous": 0,
+          "status": 1,
+          "at": "2026-12-15T18:33:02.9626346+00:00",
+          "reason": null
+        }
+      ],
+      "version": "AAAAAAAACFQ="
+    },
+    "studentId": "56cb3629-f2d0-4066-b559-80fabba19b6c",
+    "studentName": "Test Student",
+    "email": "96e87e15b7894ad6bc6176fb4374defc@example.test",
+    "adminNotes": "Internal",
+    "reviewerId": "6076127c-97fd-4ebb-baf3-e364ffa6e72f",
+    "waitlistPosition": null,
+    "history": [
+      {
+        "event": {
+          "previous": null,
+          "status": 0,
+          "at": "2026-12-15T18:33:02.9626346+00:00",
+          "reason": null
+        },
+        "actor": "56cb3629-f2d0-4066-b559-80fabba19b6c",
+        "adminNotes": null
+      },
+      {
+        "event": {
+          "previous": 0,
+          "status": 1,
+          "at": "2026-12-15T18:33:02.9626346+00:00",
+          "reason": null
+        },
+        "actor": "6076127c-97fd-4ebb-baf3-e364ffa6e72f",
+        "adminNotes": "Internal"
+      }
+    ],
+    "uses": [
+      {
+        "discountId": "cccd040b-11f9-4ca1-92f0-b14e500eea8a",
+        "code": "ELEVEN20",
+        "status": 1,
+        "savings": 200,
+        "reservedUntil": "2026-12-17T18:33:02.9626346+00:00"
+      }
+    ],
+    "receipts": []
+  },
+  "partial": {
+    "detail": {
+      "request": {
+        "id": "cfe4d707-2020-4b5d-9fa4-cea9e821670f",
+        "requestNumber": "EA-10006",
+        "status": 1,
+        "courseId": "de4b0d24-e831-4700-a301-8995e442ba52",
+        "cohortId": "5c16be23-9fdb-4c44-831d-0dc9891fe88c",
+        "kind": 0,
+        "createdAt": "2026-12-15T18:33:02.9626346+00:00",
+        "deadline": "2026-12-17T18:33:02.9626346+00:00",
+        "needsConfirmation": false,
+        "total": 800
+      },
+      "quote": {
+        "selection": {
+          "cohortId": "5c16be23-9fdb-4c44-831d-0dc9891fe88c",
+          "planId": "f9fdb6ad-3aa4-49b0-9c34-e3e5f1c6b08e",
+          "packageId": null,
+          "couponCodes": [
+            "ELEVEN20"
+          ],
+          "additionalCohortIds": []
+        },
+        "kind": 0,
+        "originalAmount": 1000,
+        "subtotal": 1000,
+        "discountTotal": 200,
+        "total": 800,
+        "currency": "EGP",
+        "planType": 2,
+        "applied": [
+          {
+            "id": "cccd040b-11f9-4ca1-92f0-b14e500eea8a",
+            "code": "ELEVEN20",
+            "type": 1,
+            "value": 20,
+            "amountOff": 200,
+            "allocations": {
+              "5c16be23-9fdb-4c44-831d-0dc9891fe88c": 200
+            }
+          }
+        ],
+        "installments": [
+          400,
+          400
+        ],
+        "schedule": [
+          {
+            "sequence": 1,
+            "dueDate": "2026-12-15",
+            "amount": 400
+          },
+          {
+            "sequence": 2,
+            "dueDate": "2027-01-15",
+            "amount": 400
+          }
+        ],
+        "activationAmount": 400,
+        "quoteReference": "C309EB5A0A616BBDF7F80A98DE3E3CEDF0A1CE6B31BDE5402D7F85F6D6C57439",
+        "recheckAtApproval": true
+      },
+      "seats": [
+        {
+          "cohortId": "5c16be23-9fdb-4c44-831d-0dc9891fe88c",
+          "courseId": "de4b0d24-e831-4700-a301-8995e442ba52",
+          "code": "abd421127f0d4b9696cc7fc577dd66ec",
+          "title": "Test Course",
+          "instructors": [],
+          "enrollmentId": null
+        }
+      ],
+      "studentNotes": "Morning group",
+      "reason": null,
+      "updatedAt": "2026-12-15T18:33:02.9626346+00:00",
+      "reviewedAt": "2026-12-15T18:33:02.9626346+00:00",
+      "approvedAt": "2026-12-15T18:33:02.9626346+00:00",
+      "cancelledAt": null,
+      "received": 100,
+      "amountDue": 300,
+      "returnDue": 0,
+      "canCancel": true,
+      "canReconfirm": false,
+      "history": [
+        {
+          "previous": null,
+          "status": 0,
+          "at": "2026-12-15T18:33:02.9626346+00:00",
+          "reason": null
+        },
+        {
+          "previous": 0,
+          "status": 1,
+          "at": "2026-12-15T18:33:02.9626346+00:00",
+          "reason": null
+        }
+      ],
+      "version": "AAAAAAAACFQ="
+    },
+    "studentId": "56cb3629-f2d0-4066-b559-80fabba19b6c",
+    "studentName": "Test Student",
+    "email": "96e87e15b7894ad6bc6176fb4374defc@example.test",
+    "adminNotes": "Internal",
+    "reviewerId": "6076127c-97fd-4ebb-baf3-e364ffa6e72f",
+    "waitlistPosition": null,
+    "history": [
+      {
+        "event": {
+          "previous": null,
+          "status": 0,
+          "at": "2026-12-15T18:33:02.9626346+00:00",
+          "reason": null
+        },
+        "actor": "56cb3629-f2d0-4066-b559-80fabba19b6c",
+        "adminNotes": null
+      },
+      {
+        "event": {
+          "previous": 0,
+          "status": 1,
+          "at": "2026-12-15T18:33:02.9626346+00:00",
+          "reason": null
+        },
+        "actor": "6076127c-97fd-4ebb-baf3-e364ffa6e72f",
+        "adminNotes": "Internal"
+      }
+    ],
+    "uses": [
+      {
+        "discountId": "cccd040b-11f9-4ca1-92f0-b14e500eea8a",
+        "code": "ELEVEN20",
+        "status": 1,
+        "savings": 200,
+        "reservedUntil": "2026-12-17T18:33:02.9626346+00:00"
+      }
+    ],
+    "receipts": [
+      {
+        "id": "0ff9f0fc-42b9-41aa-6e55-08df5ad9e315",
+        "amount": 100,
+        "at": "2026-12-15T18:33:02.9626346+00:00",
+        "receivedBy": "6076127c-97fd-4ebb-baf3-e364ffa6e72f",
+        "notes": null,
+        "paymentId": null,
+        "returnDue": false,
+        "returnedAt": null,
+        "returnedBy": null
+      }
+    ]
+  },
+  "active": {
+    "detail": {
+      "request": {
+        "id": "cfe4d707-2020-4b5d-9fa4-cea9e821670f",
+        "requestNumber": "EA-10006",
+        "status": 6,
+        "courseId": "de4b0d24-e831-4700-a301-8995e442ba52",
+        "cohortId": "5c16be23-9fdb-4c44-831d-0dc9891fe88c",
+        "kind": 0,
+        "createdAt": "2026-12-15T18:33:02.9626346+00:00",
+        "deadline": "2026-12-17T18:33:02.9626346+00:00",
+        "needsConfirmation": false,
+        "total": 800
+      },
+      "quote": {
+        "selection": {
+          "cohortId": "5c16be23-9fdb-4c44-831d-0dc9891fe88c",
+          "planId": "f9fdb6ad-3aa4-49b0-9c34-e3e5f1c6b08e",
+          "packageId": null,
+          "couponCodes": [
+            "ELEVEN20"
+          ],
+          "additionalCohortIds": []
+        },
+        "kind": 0,
+        "originalAmount": 1000,
+        "subtotal": 1000,
+        "discountTotal": 200,
+        "total": 800,
+        "currency": "EGP",
+        "planType": 2,
+        "applied": [
+          {
+            "id": "cccd040b-11f9-4ca1-92f0-b14e500eea8a",
+            "code": "ELEVEN20",
+            "type": 1,
+            "value": 20,
+            "amountOff": 200,
+            "allocations": {
+              "5c16be23-9fdb-4c44-831d-0dc9891fe88c": 200
+            }
+          }
+        ],
+        "installments": [
+          400,
+          400
+        ],
+        "schedule": [
+          {
+            "sequence": 1,
+            "dueDate": "2026-12-15",
+            "amount": 400
+          },
+          {
+            "sequence": 2,
+            "dueDate": "2027-01-15",
+            "amount": 400
+          }
+        ],
+        "activationAmount": 400,
+        "quoteReference": "C309EB5A0A616BBDF7F80A98DE3E3CEDF0A1CE6B31BDE5402D7F85F6D6C57439",
+        "recheckAtApproval": true
+      },
+      "seats": [
+        {
+          "cohortId": "5c16be23-9fdb-4c44-831d-0dc9891fe88c",
+          "courseId": "de4b0d24-e831-4700-a301-8995e442ba52",
+          "code": "abd421127f0d4b9696cc7fc577dd66ec",
+          "title": "Test Course",
+          "instructors": [],
+          "enrollmentId": "b522ce0b-5f08-49d1-b743-be11882a19b2"
+        }
+      ],
+      "studentNotes": "Morning group",
+      "reason": null,
+      "updatedAt": "2026-12-15T18:33:02.9626346+00:00",
+      "reviewedAt": "2026-12-15T18:33:02.9626346+00:00",
+      "approvedAt": "2026-12-15T18:33:02.9626346+00:00",
+      "cancelledAt": null,
+      "received": 400,
+      "amountDue": 400,
+      "returnDue": 0,
+      "canCancel": false,
+      "canReconfirm": false,
+      "history": [
+        {
+          "previous": null,
+          "status": 0,
+          "at": "2026-12-15T18:33:02.9626346+00:00",
+          "reason": null
+        },
+        {
+          "previous": 0,
+          "status": 1,
+          "at": "2026-12-15T18:33:02.9626346+00:00",
+          "reason": null
+        },
+        {
+          "previous": 1,
+          "status": 6,
+          "at": "2026-12-15T18:33:02.9626346+00:00",
+          "reason": null
+        }
+      ],
+      "version": "AAAAAAAACFY="
+    },
+    "studentId": "56cb3629-f2d0-4066-b559-80fabba19b6c",
+    "studentName": "Test Student",
+    "email": "96e87e15b7894ad6bc6176fb4374defc@example.test",
+    "adminNotes": "Internal",
+    "reviewerId": "6076127c-97fd-4ebb-baf3-e364ffa6e72f",
+    "waitlistPosition": null,
+    "history": [
+      {
+        "event": {
+          "previous": null,
+          "status": 0,
+          "at": "2026-12-15T18:33:02.9626346+00:00",
+          "reason": null
+        },
+        "actor": "56cb3629-f2d0-4066-b559-80fabba19b6c",
+        "adminNotes": null
+      },
+      {
+        "event": {
+          "previous": 0,
+          "status": 1,
+          "at": "2026-12-15T18:33:02.9626346+00:00",
+          "reason": null
+        },
+        "actor": "6076127c-97fd-4ebb-baf3-e364ffa6e72f",
+        "adminNotes": "Internal"
+      },
+      {
+        "event": {
+          "previous": 1,
+          "status": 6,
+          "at": "2026-12-15T18:33:02.9626346+00:00",
+          "reason": null
+        },
+        "actor": "6076127c-97fd-4ebb-baf3-e364ffa6e72f",
+        "adminNotes": null
+      }
+    ],
+    "uses": [
+      {
+        "discountId": "cccd040b-11f9-4ca1-92f0-b14e500eea8a",
+        "code": "ELEVEN20",
+        "status": 0,
+        "savings": 200,
+        "reservedUntil": "2026-12-17T18:33:02.9626346+00:00"
+      }
+    ],
+    "receipts": [
+      {
+        "id": "0ff9f0fc-42b9-41aa-6e55-08df5ad9e315",
+        "amount": 100,
+        "at": "2026-12-15T18:33:02.9626346+00:00",
+        "receivedBy": "6076127c-97fd-4ebb-baf3-e364ffa6e72f",
+        "notes": null,
+        "paymentId": "cda07635-4c86-4c66-b2fa-ba42f8ff60b0",
+        "returnDue": false,
+        "returnedAt": null,
+        "returnedBy": null
+      },
+      {
+        "id": "9e81ed76-329a-4ede-6e56-08df5ad9e315",
+        "amount": 300,
+        "at": "2026-12-15T18:33:02.9626346+00:00",
+        "receivedBy": "6076127c-97fd-4ebb-baf3-e364ffa6e72f",
+        "notes": null,
+        "paymentId": "7f90e08e-2ea9-4d68-bf5e-4fefafb717a5",
+        "returnDue": false,
+        "returnedAt": null,
+        "returnedBy": null
+      }
+    ]
+  },
+  "expired": {
+    "detail": {
+      "request": {
+        "id": "e5c6a9ca-9927-48b6-9d7f-41ff55a8d9d2",
+        "requestNumber": "EA-10015",
+        "status": 5,
+        "courseId": "780fc4d1-70ce-46a0-bae4-7fda1788c9bb",
+        "cohortId": "d35a26b5-1fc6-404f-b7e6-84cf49a1cf2a",
+        "kind": 0,
+        "createdAt": "2026-12-15T18:33:02.9626346+00:00",
+        "deadline": "2026-12-17T18:33:02.9626346+00:00",
+        "needsConfirmation": false,
+        "total": 900
+      },
+      "quote": {
+        "selection": {
+          "cohortId": "d35a26b5-1fc6-404f-b7e6-84cf49a1cf2a",
+          "planId": "6e5c4827-ef7d-44b4-961a-24ead56f50f5",
+          "packageId": null,
+          "couponCodes": [
+            "F062505FDF1B41EAA9632770EB527A05"
+          ],
+          "additionalCohortIds": []
+        },
+        "kind": 0,
+        "originalAmount": 1000,
+        "subtotal": 1000,
+        "discountTotal": 100,
+        "total": 900,
+        "currency": "EGP",
+        "planType": 1,
+        "applied": [
+          {
+            "id": "c59c5dea-4a82-446f-b274-a3e36e546fc8",
+            "code": "F062505FDF1B41EAA9632770EB527A05",
+            "type": 2,
+            "value": 100,
+            "amountOff": 100,
+            "allocations": {
+              "d35a26b5-1fc6-404f-b7e6-84cf49a1cf2a": 100
+            }
+          }
+        ],
+        "installments": [
+          900
+        ],
+        "schedule": [
+          {
+            "sequence": 1,
+            "dueDate": "2026-12-15",
+            "amount": 900
+          }
+        ],
+        "activationAmount": 900,
+        "quoteReference": "4D7A84ACFFFB775E2581783BB58FF7CC58EE704558B40EC61761CA94CB02D819",
+        "recheckAtApproval": true
+      },
+      "seats": [
+        {
+          "cohortId": "d35a26b5-1fc6-404f-b7e6-84cf49a1cf2a",
+          "courseId": "780fc4d1-70ce-46a0-bae4-7fda1788c9bb",
+          "code": "174072a990294113ad2a91a6c2748072",
+          "title": "Test Course",
+          "instructors": [],
+          "enrollmentId": null
+        }
+      ],
+      "studentNotes": null,
+      "reason": null,
+      "updatedAt": "2026-12-17T19:33:02.9626346+00:00",
+      "reviewedAt": "2026-12-15T18:33:02.9626346+00:00",
+      "approvedAt": "2026-12-15T18:33:02.9626346+00:00",
+      "cancelledAt": null,
+      "received": 20,
+      "amountDue": 0,
+      "returnDue": 20,
+      "canCancel": false,
+      "canReconfirm": false,
+      "history": [
+        {
+          "previous": null,
+          "status": 0,
+          "at": "2026-12-15T18:33:02.9626346+00:00",
+          "reason": null
+        },
+        {
+          "previous": 0,
+          "status": 1,
+          "at": "2026-12-15T18:33:02.9626346+00:00",
+          "reason": null
+        },
+        {
+          "previous": 1,
+          "status": 5,
+          "at": "2026-12-17T19:33:02.9626346+00:00",
+          "reason": null
+        }
+      ],
+      "version": "AAAAAAAACLk="
+    },
+    "studentId": "00aa9b89-3adc-4626-b043-2ef5f625e8ab",
+    "studentName": "Test Student",
+    "email": "0a33e82f6c274d9f83a6b26aa4171b92@example.test",
+    "adminNotes": null,
+    "reviewerId": "2a59cf7e-d23c-4dac-b3c5-ef498025d81d",
+    "waitlistPosition": null,
+    "history": [
+      {
+        "event": {
+          "previous": null,
+          "status": 0,
+          "at": "2026-12-15T18:33:02.9626346+00:00",
+          "reason": null
+        },
+        "actor": "00aa9b89-3adc-4626-b043-2ef5f625e8ab",
+        "adminNotes": null
+      },
+      {
+        "event": {
+          "previous": 0,
+          "status": 1,
+          "at": "2026-12-15T18:33:02.9626346+00:00",
+          "reason": null
+        },
+        "actor": "2a59cf7e-d23c-4dac-b3c5-ef498025d81d",
+        "adminNotes": null
+      },
+      {
+        "event": {
+          "previous": 1,
+          "status": 5,
+          "at": "2026-12-17T19:33:02.9626346+00:00",
+          "reason": null
+        },
+        "actor": null,
+        "adminNotes": null
+      }
+    ],
+    "uses": [
+      {
+        "discountId": "c59c5dea-4a82-446f-b274-a3e36e546fc8",
+        "code": "F062505FDF1B41EAA9632770EB527A05",
+        "status": 2,
+        "savings": 100,
+        "reservedUntil": "2026-12-17T18:33:02.9626346+00:00"
+      }
+    ],
+    "receipts": [
+      {
+        "id": "7df495a5-c277-4bac-6e5b-08df5ad9e315",
+        "amount": 20,
+        "at": "2026-12-15T18:33:02.9626346+00:00",
+        "receivedBy": "2a59cf7e-d23c-4dac-b3c5-ef498025d81d",
+        "notes": null,
+        "paymentId": null,
+        "returnDue": true,
+        "returnedAt": null,
+        "returnedBy": null
+      }
+    ]
+  },
+  "returned": {
+    "detail": {
+      "request": {
+        "id": "e5c6a9ca-9927-48b6-9d7f-41ff55a8d9d2",
+        "requestNumber": "EA-10015",
+        "status": 5,
+        "courseId": "780fc4d1-70ce-46a0-bae4-7fda1788c9bb",
+        "cohortId": "d35a26b5-1fc6-404f-b7e6-84cf49a1cf2a",
+        "kind": 0,
+        "createdAt": "2026-12-15T18:33:02.9626346+00:00",
+        "deadline": "2026-12-17T18:33:02.9626346+00:00",
+        "needsConfirmation": false,
+        "total": 900
+      },
+      "quote": {
+        "selection": {
+          "cohortId": "d35a26b5-1fc6-404f-b7e6-84cf49a1cf2a",
+          "planId": "6e5c4827-ef7d-44b4-961a-24ead56f50f5",
+          "packageId": null,
+          "couponCodes": [
+            "F062505FDF1B41EAA9632770EB527A05"
+          ],
+          "additionalCohortIds": []
+        },
+        "kind": 0,
+        "originalAmount": 1000,
+        "subtotal": 1000,
+        "discountTotal": 100,
+        "total": 900,
+        "currency": "EGP",
+        "planType": 1,
+        "applied": [
+          {
+            "id": "c59c5dea-4a82-446f-b274-a3e36e546fc8",
+            "code": "F062505FDF1B41EAA9632770EB527A05",
+            "type": 2,
+            "value": 100,
+            "amountOff": 100,
+            "allocations": {
+              "d35a26b5-1fc6-404f-b7e6-84cf49a1cf2a": 100
+            }
+          }
+        ],
+        "installments": [
+          900
+        ],
+        "schedule": [
+          {
+            "sequence": 1,
+            "dueDate": "2026-12-15",
+            "amount": 900
+          }
+        ],
+        "activationAmount": 900,
+        "quoteReference": "4D7A84ACFFFB775E2581783BB58FF7CC58EE704558B40EC61761CA94CB02D819",
+        "recheckAtApproval": true
+      },
+      "seats": [
+        {
+          "cohortId": "d35a26b5-1fc6-404f-b7e6-84cf49a1cf2a",
+          "courseId": "780fc4d1-70ce-46a0-bae4-7fda1788c9bb",
+          "code": "174072a990294113ad2a91a6c2748072",
+          "title": "Test Course",
+          "instructors": [],
+          "enrollmentId": null
+        }
+      ],
+      "studentNotes": null,
+      "reason": null,
+      "updatedAt": "2026-12-17T19:33:02.9626346+00:00",
+      "reviewedAt": "2026-12-15T18:33:02.9626346+00:00",
+      "approvedAt": "2026-12-15T18:33:02.9626346+00:00",
+      "cancelledAt": null,
+      "received": 0,
+      "amountDue": 0,
+      "returnDue": 0,
+      "canCancel": false,
+      "canReconfirm": false,
+      "history": [
+        {
+          "previous": null,
+          "status": 0,
+          "at": "2026-12-15T18:33:02.9626346+00:00",
+          "reason": null
+        },
+        {
+          "previous": 0,
+          "status": 1,
+          "at": "2026-12-15T18:33:02.9626346+00:00",
+          "reason": null
+        },
+        {
+          "previous": 1,
+          "status": 5,
+          "at": "2026-12-17T19:33:02.9626346+00:00",
+          "reason": null
+        }
+      ],
+      "version": "AAAAAAAACLk="
+    },
+    "studentId": "00aa9b89-3adc-4626-b043-2ef5f625e8ab",
+    "studentName": "Test Student",
+    "email": "0a33e82f6c274d9f83a6b26aa4171b92@example.test",
+    "adminNotes": null,
+    "reviewerId": "2a59cf7e-d23c-4dac-b3c5-ef498025d81d",
+    "waitlistPosition": null,
+    "history": [
+      {
+        "event": {
+          "previous": null,
+          "status": 0,
+          "at": "2026-12-15T18:33:02.9626346+00:00",
+          "reason": null
+        },
+        "actor": "00aa9b89-3adc-4626-b043-2ef5f625e8ab",
+        "adminNotes": null
+      },
+      {
+        "event": {
+          "previous": 0,
+          "status": 1,
+          "at": "2026-12-15T18:33:02.9626346+00:00",
+          "reason": null
+        },
+        "actor": "2a59cf7e-d23c-4dac-b3c5-ef498025d81d",
+        "adminNotes": null
+      },
+      {
+        "event": {
+          "previous": 1,
+          "status": 5,
+          "at": "2026-12-17T19:33:02.9626346+00:00",
+          "reason": null
+        },
+        "actor": null,
+        "adminNotes": null
+      }
+    ],
+    "uses": [
+      {
+        "discountId": "c59c5dea-4a82-446f-b274-a3e36e546fc8",
+        "code": "F062505FDF1B41EAA9632770EB527A05",
+        "status": 2,
+        "savings": 100,
+        "reservedUntil": "2026-12-17T18:33:02.9626346+00:00"
+      }
+    ],
+    "receipts": [
+      {
+        "id": "7df495a5-c277-4bac-6e5b-08df5ad9e315",
+        "amount": 20,
+        "at": "2026-12-15T18:33:02.9626346+00:00",
+        "receivedBy": "2a59cf7e-d23c-4dac-b3c5-ef498025d81d",
+        "notes": null,
+        "paymentId": null,
+        "returnDue": false,
+        "returnedAt": "2026-12-17T19:33:02.9626346+00:00",
+        "returnedBy": "2a59cf7e-d23c-4dac-b3c5-ef498025d81d"
+      }
+    ]
+  },
+  "changed": {
+    "request": {
+      "id": "3fb79307-90ad-48a8-9c39-8fbe7429be4a",
+      "requestNumber": "EA-10010",
+      "status": 0,
+      "courseId": "35e45a66-8f14-4103-93ed-ecb843231bb3",
+      "cohortId": "307b3e5d-80b4-45d6-afde-8ab8db376558",
+      "kind": 0,
+      "createdAt": "2026-12-15T18:33:02.9626346+00:00",
+      "deadline": null,
+      "needsConfirmation": true,
+      "total": 1000
+    },
+    "quote": {
+      "selection": {
+        "cohortId": "307b3e5d-80b4-45d6-afde-8ab8db376558",
+        "planId": "eac28a26-2481-4a68-a602-8ab2f2905009",
+        "packageId": null,
+        "couponCodes": [],
+        "additionalCohortIds": []
+      },
+      "kind": 0,
+      "originalAmount": 1000,
+      "subtotal": 1000,
+      "discountTotal": 0,
+      "total": 1000,
+      "currency": "EGP",
+      "planType": 1,
+      "applied": [],
+      "installments": [
+        1000
+      ],
+      "schedule": [
+        {
+          "sequence": 1,
+          "dueDate": "2026-12-15",
+          "amount": 1000
+        }
+      ],
+      "activationAmount": 1000,
+      "quoteReference": "FB99FCC4381926F094DFC307250AF37878FA724857AD0C82C6CF05549B6F093C",
+      "recheckAtApproval": true
+    },
+    "seats": [
+      {
+        "cohortId": "307b3e5d-80b4-45d6-afde-8ab8db376558",
+        "courseId": "35e45a66-8f14-4103-93ed-ecb843231bb3",
+        "code": "e654ac92315a4a05bcbd97bfedc9964b",
+        "title": "Test Course",
+        "instructors": [],
+        "enrollmentId": null
+      }
+    ],
+    "studentNotes": null,
+    "reason": null,
+    "updatedAt": "2026-12-15T18:33:02.9626346+00:00",
+    "reviewedAt": null,
+    "approvedAt": null,
+    "cancelledAt": null,
+    "received": 0,
+    "amountDue": 0,
+    "returnDue": 0,
+    "canCancel": true,
+    "canReconfirm": true,
+    "history": [
+      {
+        "previous": null,
+        "status": 0,
+        "at": "2026-12-15T18:33:02.9626346+00:00",
+        "reason": null
+      }
+    ],
+    "version": "AAAAAAAACI8="
+  },
+  "newQuote": {
+    "selection": {
+      "cohortId": "307b3e5d-80b4-45d6-afde-8ab8db376558",
+      "planId": "eac28a26-2481-4a68-a602-8ab2f2905009",
+      "packageId": null,
+      "couponCodes": [],
+      "additionalCohortIds": []
+    },
+    "kind": 0,
+    "originalAmount": 1100,
+    "subtotal": 1100,
+    "discountTotal": 0,
+    "total": 1100,
+    "currency": "EGP",
+    "planType": 1,
+    "applied": [],
+    "installments": [
+      1100
+    ],
+    "schedule": [
+      {
+        "sequence": 1,
+        "dueDate": "2026-12-15",
+        "amount": 1100
+      }
+    ],
+    "activationAmount": 1100,
+    "quoteReference": "05F80BC9352AFD68BF4711EB422AA0AE667774489A815E1EC572CE2E877FF13B",
+    "recheckAtApproval": true
+  },
+  "reconfirmed": {
+    "request": {
+      "id": "3fb79307-90ad-48a8-9c39-8fbe7429be4a",
+      "requestNumber": "EA-10010",
+      "status": 0,
+      "courseId": "35e45a66-8f14-4103-93ed-ecb843231bb3",
+      "cohortId": "307b3e5d-80b4-45d6-afde-8ab8db376558",
+      "kind": 0,
+      "createdAt": "2026-12-15T18:33:02.9626346+00:00",
+      "deadline": null,
+      "needsConfirmation": false,
+      "total": 1100
+    },
+    "quote": {
+      "selection": {
+        "cohortId": "307b3e5d-80b4-45d6-afde-8ab8db376558",
+        "planId": "eac28a26-2481-4a68-a602-8ab2f2905009",
+        "packageId": null,
+        "couponCodes": [],
+        "additionalCohortIds": []
+      },
+      "kind": 0,
+      "originalAmount": 1100,
+      "subtotal": 1100,
+      "discountTotal": 0,
+      "total": 1100,
+      "currency": "EGP",
+      "planType": 1,
+      "applied": [],
+      "installments": [
+        1100
+      ],
+      "schedule": [
+        {
+          "sequence": 1,
+          "dueDate": "2026-12-15",
+          "amount": 1100
+        }
+      ],
+      "activationAmount": 1100,
+      "quoteReference": "05F80BC9352AFD68BF4711EB422AA0AE667774489A815E1EC572CE2E877FF13B",
+      "recheckAtApproval": true
+    },
+    "seats": [
+      {
+        "cohortId": "307b3e5d-80b4-45d6-afde-8ab8db376558",
+        "courseId": "35e45a66-8f14-4103-93ed-ecb843231bb3",
+        "code": "e654ac92315a4a05bcbd97bfedc9964b",
+        "title": "Test Course",
+        "instructors": [],
+        "enrollmentId": null
+      }
+    ],
+    "studentNotes": null,
+    "reason": null,
+    "updatedAt": "2026-12-15T18:33:02.9626346+00:00",
+    "reviewedAt": null,
+    "approvedAt": null,
+    "cancelledAt": null,
+    "received": 0,
+    "amountDue": 0,
+    "returnDue": 0,
+    "canCancel": true,
+    "canReconfirm": true,
+    "history": [
+      {
+        "previous": null,
+        "status": 0,
+        "at": "2026-12-15T18:33:02.9626346+00:00",
+        "reason": null
+      },
+      {
+        "previous": 0,
+        "status": 0,
+        "at": "2026-12-15T18:33:02.9626346+00:00",
+        "reason": null
+      }
+    ],
+    "version": "AAAAAAAACJA="
+  },
+  "cancelled": {
+    "request": {
+      "id": "3fb79307-90ad-48a8-9c39-8fbe7429be4a",
+      "requestNumber": "EA-10010",
+      "status": 4,
+      "courseId": "35e45a66-8f14-4103-93ed-ecb843231bb3",
+      "cohortId": "307b3e5d-80b4-45d6-afde-8ab8db376558",
+      "kind": 0,
+      "createdAt": "2026-12-15T18:33:02.9626346+00:00",
+      "deadline": "2026-12-17T18:33:02.9626346+00:00",
+      "needsConfirmation": false,
+      "total": 1100
+    },
+    "quote": {
+      "selection": {
+        "cohortId": "307b3e5d-80b4-45d6-afde-8ab8db376558",
+        "planId": "eac28a26-2481-4a68-a602-8ab2f2905009",
+        "packageId": null,
+        "couponCodes": [],
+        "additionalCohortIds": []
+      },
+      "kind": 0,
+      "originalAmount": 1100,
+      "subtotal": 1100,
+      "discountTotal": 0,
+      "total": 1100,
+      "currency": "EGP",
+      "planType": 1,
+      "applied": [],
+      "installments": [
+        1100
+      ],
+      "schedule": [
+        {
+          "sequence": 1,
+          "dueDate": "2026-12-15",
+          "amount": 1100
+        }
+      ],
+      "activationAmount": 1100,
+      "quoteReference": "05F80BC9352AFD68BF4711EB422AA0AE667774489A815E1EC572CE2E877FF13B",
+      "recheckAtApproval": true
+    },
+    "seats": [
+      {
+        "cohortId": "307b3e5d-80b4-45d6-afde-8ab8db376558",
+        "courseId": "35e45a66-8f14-4103-93ed-ecb843231bb3",
+        "code": "e654ac92315a4a05bcbd97bfedc9964b",
+        "title": "Test Course",
+        "instructors": [],
+        "enrollmentId": null
+      }
+    ],
+    "studentNotes": null,
+    "reason": null,
+    "updatedAt": "2026-12-15T18:33:02.9626346+00:00",
+    "reviewedAt": "2026-12-15T18:33:02.9626346+00:00",
+    "approvedAt": "2026-12-15T18:33:02.9626346+00:00",
+    "cancelledAt": "2026-12-15T18:33:02.9626346+00:00",
+    "received": 0,
+    "amountDue": 0,
+    "returnDue": 0,
+    "canCancel": false,
+    "canReconfirm": false,
+    "history": [
+      {
+        "previous": null,
+        "status": 0,
+        "at": "2026-12-15T18:33:02.9626346+00:00",
+        "reason": null
+      },
+      {
+        "previous": 0,
+        "status": 0,
+        "at": "2026-12-15T18:33:02.9626346+00:00",
+        "reason": null
+      },
+      {
+        "previous": 0,
+        "status": 1,
+        "at": "2026-12-15T18:33:02.9626346+00:00",
+        "reason": null
+      },
+      {
+        "previous": 1,
+        "status": 4,
+        "at": "2026-12-15T18:33:02.9626346+00:00",
+        "reason": null
+      }
+    ],
+    "version": "AAAAAAAACJI="
+  },
+  "trial": {
+    "request": {
+      "id": "53957734-9234-4777-8598-02f3cde19e31",
+      "requestNumber": "EA-10011",
+      "status": 0,
+      "courseId": "35e45a66-8f14-4103-93ed-ecb843231bb3",
+      "cohortId": "307b3e5d-80b4-45d6-afde-8ab8db376558",
+      "kind": 2,
+      "createdAt": "2026-12-15T18:33:02.9626346+00:00",
+      "deadline": null,
+      "needsConfirmation": false,
+      "total": 0
+    },
+    "quote": {
+      "selection": {
+        "cohortId": "307b3e5d-80b4-45d6-afde-8ab8db376558",
+        "planId": null,
+        "packageId": null,
+        "couponCodes": null,
+        "additionalCohortIds": null
+      },
+      "kind": 2,
+      "originalAmount": 0,
+      "subtotal": 0,
+      "discountTotal": 0,
+      "total": 0,
+      "currency": "EGP",
+      "planType": null,
+      "applied": [],
+      "installments": [],
+      "schedule": [],
+      "activationAmount": 0,
+      "quoteReference": "C9AC95696C6B51EB1CB1FEC31FAAA49C0ED811C86DEDE24CA3993DABB8DA675F",
+      "recheckAtApproval": true
+    },
+    "seats": [
+      {
+        "cohortId": "307b3e5d-80b4-45d6-afde-8ab8db376558",
+        "courseId": "35e45a66-8f14-4103-93ed-ecb843231bb3",
+        "code": "e654ac92315a4a05bcbd97bfedc9964b",
+        "title": "Test Course",
+        "instructors": [],
+        "enrollmentId": null
+      }
+    ],
+    "studentNotes": null,
+    "reason": null,
+    "updatedAt": "2026-12-15T18:33:02.9626346+00:00",
+    "reviewedAt": null,
+    "approvedAt": null,
+    "cancelledAt": null,
+    "received": 0,
+    "amountDue": 0,
+    "returnDue": 0,
+    "canCancel": true,
+    "canReconfirm": true,
+    "history": [
+      {
+        "previous": null,
+        "status": 0,
+        "at": "2026-12-15T18:33:02.9626346+00:00",
+        "reason": null
+      }
+    ],
+    "version": "AAAAAAAACJM="
+  },
+  "offer": {
+    "id": "cccd040b-11f9-4ca1-92f0-b14e500eea8a",
+    "code": "ELEVEN20",
+    "name": "20% off the selected course",
+    "type": 1,
+    "value": 20,
+    "scope": 2,
+    "scopeEntityId": "de4b0d24-e831-4700-a301-8995e442ba52",
+    "globalLimit": 1,
+    "usageCount": 0,
+    "perUserLimit": 1,
+    "startsAt": "2026-12-15T18:33:02.9626346+00:00",
+    "endsAt": "2026-12-22T18:33:02.9626346+00:00",
+    "isActive": true,
+    "stacking": 1,
+    "createdAt": "2026-12-15T18:33:14.9256782+00:00",
+    "updatedAt": null,
+    "perStudentLimit": 1,
+    "maxDiscountAmount": 300,
+    "eligibleStudentIds": [
+      "56cb3629-f2d0-4066-b559-80fabba19b6c"
+    ],
+    "courseIds": [
+      "de4b0d24-e831-4700-a301-8995e442ba52"
+    ],
+    "cohortIds": null,
+    "packageIds": null,
+    "planIds": null,
+    "version": "AAAAAAAACE8=",
+    "isAvailable": true,
+    "reserved": 0
+  },
+  "stats": {
+    "redeemed": 1,
+    "reserved": 0,
+    "remaining": 0,
+    "uniqueStudents": 1,
+    "periodRedemptions": 1,
+    "discountGranted": 200,
+    "netSales": 700,
+    "refunds": 100,
+    "currency": "EGP"
+  },
+  "history": {
+    "items": [
+      {
+        "id": "8cf42ef4-b17b-4a10-7e24-08df5ad9d88d",
+        "studentId": "56cb3629-f2d0-4066-b559-80fabba19b6c",
+        "requestId": "cfe4d707-2020-4b5d-9fa4-cea9e821670f",
+        "enrollmentId": "b522ce0b-5f08-49d1-b743-be11882a19b2",
+        "status": 0,
+        "code": "ELEVEN20",
+        "savings": 200,
+        "appliedAt": "2026-12-15T18:33:02.9626346+00:00",
+        "redeemedAt": "2026-12-15T18:33:02.9626346+00:00",
+        "reservedUntil": "2026-12-17T18:33:02.9626346+00:00",
+        "releasedAt": null
+      }
+    ],
+    "page": 1,
+    "pageSize": 10,
+    "totalCount": 1,
+    "totalPages": 1,
+    "hasPreviousPage": false,
+    "hasNextPage": false
+  },
+  "packages": {
+    "items": [
+      {
+        "id": "a3e7bae3-35c0-4721-b013-f7ab9b63ad23",
+        "name": "1ef99d65287649e0878d5819394b4373",
+        "description": "",
+        "price": 2000,
+        "currency": "EGP",
+        "courseIds": [
+          "4f22d7f8-92de-4a07-ac92-d6b48660dcf2",
+          "42b79352-5e5f-4830-8041-faed1a381b66"
+        ]
+      }
+    ],
+    "page": 1,
+    "pageSize": 10,
+    "totalCount": 1,
+    "totalPages": 1,
+    "hasPreviousPage": false,
+    "hasNextPage": false
+  },
+  "bundle": {
+    "selection": {
+      "cohortId": "46c4f853-fb64-406d-b52b-8e5b548f3422",
+      "planId": "60d6896d-4e6e-4c6c-829c-4498f55ae31e",
+      "packageId": "a3e7bae3-35c0-4721-b013-f7ab9b63ad23",
+      "couponCodes": [
+        "F96FC3880E75415AA5960BD1DD70CBFB"
+      ],
+      "additionalCohortIds": [
+        "f7b99011-5a1a-494f-bc69-8460265bd390"
+      ]
+    },
+    "kind": 1,
+    "originalAmount": 2000,
+    "subtotal": 2000,
+    "discountTotal": 300,
+    "total": 1700,
+    "currency": "EGP",
+    "planType": 1,
+    "applied": [
+      {
+        "id": "1ce494d1-2025-4e5a-9fc5-88fcf13f0b4b",
+        "code": "F96FC3880E75415AA5960BD1DD70CBFB",
+        "type": 1,
+        "value": 20,
+        "amountOff": 300,
+        "allocations": {
+          "46c4f853-fb64-406d-b52b-8e5b548f3422": 150,
+          "f7b99011-5a1a-494f-bc69-8460265bd390": 150
+        }
+      }
+    ],
+    "installments": [
+      1700
+    ],
+    "schedule": [
+      {
+        "sequence": 1,
+        "dueDate": "2026-12-15",
+        "amount": 1700
+      }
+    ],
+    "activationAmount": 1700,
+    "quoteReference": "7A0BD05E762E6C67FEDA9F4C6A8D37E7DA40AB7E7624DD813FFED42149D2B620",
+    "recheckAtApproval": true
+  },
+  "booked": {
+    "request": {
+      "id": "7219299f-b351-4329-a0e8-8d59c78d69d6",
+      "requestNumber": "EA-10007",
+      "status": 0,
+      "courseId": "4f22d7f8-92de-4a07-ac92-d6b48660dcf2",
+      "cohortId": "46c4f853-fb64-406d-b52b-8e5b548f3422",
+      "kind": 1,
+      "createdAt": "2026-12-15T18:33:02.9626346+00:00",
+      "deadline": null,
+      "needsConfirmation": false,
+      "total": 1700
+    },
+    "quote": {
+      "selection": {
+        "cohortId": "46c4f853-fb64-406d-b52b-8e5b548f3422",
+        "planId": "60d6896d-4e6e-4c6c-829c-4498f55ae31e",
+        "packageId": "a3e7bae3-35c0-4721-b013-f7ab9b63ad23",
+        "couponCodes": [
+          "F96FC3880E75415AA5960BD1DD70CBFB"
+        ],
+        "additionalCohortIds": [
+          "f7b99011-5a1a-494f-bc69-8460265bd390"
+        ]
+      },
+      "kind": 1,
+      "originalAmount": 2000,
+      "subtotal": 2000,
+      "discountTotal": 300,
+      "total": 1700,
+      "currency": "EGP",
+      "planType": 1,
+      "applied": [
+        {
+          "id": "1ce494d1-2025-4e5a-9fc5-88fcf13f0b4b",
+          "code": "F96FC3880E75415AA5960BD1DD70CBFB",
+          "type": 1,
+          "value": 20,
+          "amountOff": 300,
+          "allocations": {
+            "46c4f853-fb64-406d-b52b-8e5b548f3422": 150,
+            "f7b99011-5a1a-494f-bc69-8460265bd390": 150
+          }
+        }
+      ],
+      "installments": [
+        1700
+      ],
+      "schedule": [
+        {
+          "sequence": 1,
+          "dueDate": "2026-12-15",
+          "amount": 1700
+        }
+      ],
+      "activationAmount": 1700,
+      "quoteReference": "7A0BD05E762E6C67FEDA9F4C6A8D37E7DA40AB7E7624DD813FFED42149D2B620",
+      "recheckAtApproval": true
+    },
+    "seats": [
+      {
+        "cohortId": "46c4f853-fb64-406d-b52b-8e5b548f3422",
+        "courseId": "4f22d7f8-92de-4a07-ac92-d6b48660dcf2",
+        "code": "be6edfb5756b4ec9909185b9b5110190",
+        "title": "Test Course",
+        "instructors": [],
+        "enrollmentId": null
+      },
+      {
+        "cohortId": "f7b99011-5a1a-494f-bc69-8460265bd390",
+        "courseId": "42b79352-5e5f-4830-8041-faed1a381b66",
+        "code": "859198a207c54ca7b149af0cad7e1019",
+        "title": "Test Course",
+        "instructors": [],
+        "enrollmentId": null
+      }
+    ],
+    "studentNotes": null,
+    "reason": null,
+    "updatedAt": "2026-12-15T18:33:02.9626346+00:00",
+    "reviewedAt": null,
+    "approvedAt": null,
+    "cancelledAt": null,
+    "received": 0,
+    "amountDue": 0,
+    "returnDue": 0,
+    "canCancel": true,
+    "canReconfirm": true,
+    "history": [
+      {
+        "previous": null,
+        "status": 0,
+        "at": "2026-12-15T18:33:02.9626346+00:00",
+        "reason": null
+      }
+    ],
+    "version": "AAAAAAAACGY="
+  }
+}

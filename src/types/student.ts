@@ -22,7 +22,7 @@ export interface StudentEnrollmentDto {
   cohortId: string;
   cohortCode: string | null;
   courseId: string;
-  planId: string;
+  planId: string | null;
   planName: string | null;
   status: EnrollmentStatus;
   totalAmount: number;

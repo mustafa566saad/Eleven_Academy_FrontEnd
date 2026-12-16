@@ -45,6 +45,7 @@ export function PortalShell({ children }: { children: ReactNode }) {
     useAuth();
   const pathname = usePathname();
   const router = useRouter();
+  const admissions = useTranslations("admissions");
   const tNav = useTranslations("nav");
   const tStudent = useTranslations("portal.student");
   const tInstructor = useTranslations("portal.instructor");
@@ -64,7 +65,8 @@ export function PortalShell({ children }: { children: ReactNode }) {
     function handleKey(event: KeyboardEvent) {
       if (event.key === "Escape") setSidebarOpen(false);
       if (event.key !== "Tab") return;
-      const controls = closeButton.current?.closest("aside")
+      const controls = closeButton.current
+        ?.closest("aside")
         ?.querySelectorAll<HTMLElement>("a[href], button:not(:disabled)");
       if (!controls?.length) return;
       const first = controls[0];
@@ -133,6 +135,12 @@ export function PortalShell({ children }: { children: ReactNode }) {
       label: tStudent("dashboard"),
       icon: LayoutDashboard,
       visible: isStudent,
+    },
+    {
+      href: "/student/enrollment-requests",
+      label: admissions("myRequests"),
+      icon: FileText,
+      visible: hasRole(ROLES.STUDENT),
     },
     {
       href: "/student/enrollments",
@@ -210,6 +218,30 @@ export function PortalShell({ children }: { children: ReactNode }) {
       visible: hasPermission(PERMISSIONS.PRICING_READ),
     },
     {
+      href: "/admin/promotions",
+      label: admissions("promotions"),
+      icon: Tag,
+      visible: hasAnyPermission([
+        PERMISSIONS.PRICING_READ,
+        PERMISSIONS.PRICING_WRITE,
+      ]),
+    },
+    {
+      href: "/admin/enrollment-requests",
+      label: admissions("admissions"),
+      icon: FileText,
+      visible: hasAnyPermission([
+        PERMISSIONS.ADMISSIONS_READ,
+        PERMISSIONS.ADMISSIONS_REPORTS,
+      ]),
+    },
+    {
+      href: "/admin/notifications",
+      label: tStudent("notifications"),
+      icon: Bell,
+      visible: isAdmin,
+    },
+    {
       href: "/admin/enrollments",
       label: tAdmin("enrollments"),
       icon: CreditCard,
@@ -264,7 +296,7 @@ export function PortalShell({ children }: { children: ReactNode }) {
           "fixed inset-y-0 start-0 z-40 flex w-64 flex-col border-e border-eleven-teal/60 bg-eleven-obsidian text-eleven-alabaster transition-transform lg:static lg:translate-x-0",
           sidebarOpen
             ? "translate-x-0"
-            : "max-lg:invisible max-lg:-translate-x-full max-lg:rtl:translate-x-full"
+            : "max-lg:invisible max-lg:-translate-x-full max-lg:rtl:translate-x-full",
         )}
       >
         <div className="flex h-16 items-center justify-between border-b border-eleven-teal/50 px-4">
@@ -305,7 +337,7 @@ export function PortalShell({ children }: { children: ReactNode }) {
                   "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
                   active
                     ? "bg-eleven-mint/15 text-eleven-mint"
-                    : "text-eleven-silver hover:bg-white/5 hover:text-white"
+                    : "text-eleven-silver hover:bg-white/5 hover:text-white",
                 )}
               >
                 <Icon className="h-4 w-4 shrink-0" />
@@ -321,7 +353,9 @@ export function PortalShell({ children }: { children: ReactNode }) {
               <p className="truncate text-sm font-semibold text-white">
                 {user.firstName} {user.lastName}
               </p>
-              <p className="truncate text-xs text-eleven-silver">{user.email}</p>
+              <p className="truncate text-xs text-eleven-silver">
+                {user.email}
+              </p>
             </div>
           )}
           <button

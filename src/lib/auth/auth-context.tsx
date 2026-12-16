@@ -16,6 +16,7 @@ import { useRouter } from "@/i18n/navigation";
 import {
   apiClient,
   refreshAccessToken,
+  setSessionRefreshHandler,
   setApiClientLocale,
   setSessionExpiredHandler,
 } from "@/lib/api/client";
@@ -71,6 +72,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [locale, queryClient]);
 
   useEffect(() => {
+    setSessionRefreshHandler(setUser);
     setSessionExpiredHandler(() => {
       queryClient.clear();
       setUser(null);
@@ -120,6 +122,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
       setSessionExpiredHandler(null);
+      setSessionRefreshHandler(null);
       window.removeEventListener("storage", handleStorageSync);
     };
   }, [router, queryClient]);
@@ -129,14 +132,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const res = await apiClient.post<AuthResponseDto>(
         "/Auth/login",
         payload,
-        { skipAuth: true }
+        { skipAuth: true },
       );
       queryClient.clear();
       tokenStore.setSession(res);
       setUser(res.user);
       return res;
     },
-    [queryClient]
+    [queryClient],
   );
 
   const loginWithGoogle = useCallback(
@@ -144,14 +147,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const res = await apiClient.post<AuthResponseDto>(
         "/Auth/google",
         payload,
-        { skipAuth: true }
+        { skipAuth: true },
       );
       queryClient.clear();
       tokenStore.setSession(res);
       setUser(res.user);
       return res;
     },
-    [queryClient]
+    [queryClient],
   );
 
   const register = useCallback(
@@ -159,14 +162,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const res = await apiClient.post<AuthResponseDto>(
         "/Auth/register",
         payload,
-        { skipAuth: true }
+        { skipAuth: true },
       );
       queryClient.clear();
       tokenStore.setSession(res);
       setUser(res.user);
       return res;
     },
-    [queryClient]
+    [queryClient],
   );
 
   const logout = useCallback(async () => {
@@ -176,7 +179,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await apiClient.post(
           "/Auth/logout",
           { refreshToken },
-          { responseType: "void" }
+          { responseType: "void" },
         );
       }
     } catch {
@@ -203,7 +206,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       hasAllPermissions: (ps) => hasAllPermissions(user, ps),
       hasRole: (r) => hasRole(user, r),
     }),
-    [user, isLoading, login, loginWithGoogle, register, logout]
+    [user, isLoading, login, loginWithGoogle, register, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

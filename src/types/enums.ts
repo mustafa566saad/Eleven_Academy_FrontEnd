@@ -43,39 +43,39 @@ export enum AttendanceStatus {
 }
 
 export enum EnrollmentStatus {
-  Active = 0,
-  Suspended = 1,
-  Completed = 2,
-  Cancelled = 3,
+  Active,
+  Suspended,
+  Completed,
+  Cancelled,
 }
 
 export enum EnrollmentAction {
-  Activate = 0,
-  Suspend = 1,
+  Suspend = 0,
+  Reactivate = 1,
   Complete = 2,
   Cancel = 3,
 }
 
 export enum InstallmentStatus {
-  Pending = 0,
-  PartiallyPaid = 1,
-  Paid = 2,
-  Overdue = 3,
+  Pending,
+  Paid,
+  Overdue,
+  Waived,
 }
 
 export enum PaymentMethod {
-  Cash = 0,
-  Transfer = 1,
+  Cash,
+  Gateway,
 }
 
 export enum PaymentStatus {
-  Completed = 0,
-  Refunded = 1,
+  Completed,
+  Refunded,
 }
 
 export enum PricingPlanType {
   Full = 1,
-  Installment = 2,
+  Monthly = 2,
 }
 
 export enum DiscountType {
@@ -84,10 +84,11 @@ export enum DiscountType {
 }
 
 export enum DiscountScope {
-  Global = 1,
+  All = 1,
   Course = 2,
-  Cohort = 3,
+  Plan = 3,
   Package = 4,
+  Cohort = 5,
 }
 
 export enum StackingPolicy {
@@ -102,16 +103,51 @@ export enum AnnouncementAudienceType {
 }
 
 export enum NotificationType {
-  Announcement = 0,
-  Payment = 1,
-  Assignment = 2,
-  Attendance = 3,
-  Evaluation = 4,
-  System = 5,
+  AnnouncementPublished = 0,
+  EvaluationPublished = 1,
+  AssignmentCreated = 2,
+  SubmissionGraded = 3,
+  InstallmentDueSoon = 4,
+  InstallmentOverdue = 5,
+  Admission = 6,
 }
 
 export enum AuditAction {
   Created = 0,
   Updated = 1,
   Deleted = 2,
+}
+
+export enum DiscountRejectionReason {
+  Inactive = 1,
+  CouponRequired = 2,
+  CodeMismatch = 3,
+  NotStarted = 4,
+  Expired = 5,
+  GlobalLimitReached = 6,
+  UserLimitReached = 7,
+  NotStackable = 8,
+}
+
+export enum EnrollmentRequestStatus {
+  Pending,
+  Approved,
+  Rejected,
+  Waitlisted,
+  Cancelled,
+  Expired,
+  Enrolled,
+}
+
+export enum RequestKind {
+  Course,
+  Package,
+  Trial,
+}
+
+export enum RedemptionStatus {
+  Redeemed,
+  Reserved,
+  Released,
+  Reversed,
 }

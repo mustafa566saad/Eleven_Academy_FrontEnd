@@ -8,6 +8,13 @@ export const ROLES = {
 } as const;
 
 export const PERMISSIONS = {
+  ADMISSIONS_READ: "admissions.read",
+  ADMISSIONS_APPROVE: "admissions.approve",
+  ADMISSIONS_REJECT: "admissions.reject",
+  ADMISSIONS_WAITLIST: "admissions.waitlist",
+  ADMISSIONS_CANCEL: "admissions.cancel",
+  ADMISSIONS_REPORTS: "admissions.reports",
+  PRICING_REPORTS: "pricing.reports",
   USERS_READ: "users.read",
   USERS_WRITE: "users.write",
   USERS_DELETE: "users.delete",
@@ -60,8 +67,7 @@ export const PERMISSIONS = {
 } as const;
 
 export type PermissionCode =
-  | (typeof PERMISSIONS)[keyof typeof PERMISSIONS]
-  | (string & {});
+  (typeof PERMISSIONS)[keyof typeof PERMISSIONS] | (string & {});
 
 export function isSuperAdmin(user: UserDto | null | undefined): boolean {
   return Boolean(user?.roles?.includes(ROLES.SUPER_ADMIN));
@@ -69,7 +75,7 @@ export function isSuperAdmin(user: UserDto | null | undefined): boolean {
 
 export function hasRole(
   user: UserDto | null | undefined,
-  role: string
+  role: string,
 ): boolean {
   if (!user) return false;
   return user.roles.includes(role);
@@ -77,7 +83,7 @@ export function hasRole(
 
 export function hasPermission(
   user: UserDto | null | undefined,
-  permission: PermissionCode
+  permission: PermissionCode,
 ): boolean {
   if (!user) return false;
   if (isSuperAdmin(user)) return true;
@@ -86,7 +92,7 @@ export function hasPermission(
 
 export function hasAnyPermission(
   user: UserDto | null | undefined,
-  permissions: PermissionCode[]
+  permissions: PermissionCode[],
 ): boolean {
   if (!user) return false;
   if (isSuperAdmin(user)) return true;
@@ -95,7 +101,7 @@ export function hasAnyPermission(
 
 export function hasAllPermissions(
   user: UserDto | null | undefined,
-  permissions: PermissionCode[]
+  permissions: PermissionCode[],
 ): boolean {
   if (!user) return false;
   if (isSuperAdmin(user)) return true;

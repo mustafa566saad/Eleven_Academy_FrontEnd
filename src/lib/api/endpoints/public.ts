@@ -138,7 +138,7 @@ export const getPublicCourseBySlugOrId = cache(async function getPublicCourseByS
     page: 1,
     pageSize: 1,
   });
-  const matched = list.items[0];
+  const matched = list?.items?.[0];
   if (!matched) return null;
 
   return getPublicCourseById(locale, matched.id);

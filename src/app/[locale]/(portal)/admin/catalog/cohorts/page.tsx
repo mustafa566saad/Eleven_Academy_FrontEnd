@@ -1,5 +1,6 @@
 "use client";
 
+import { Trial } from "@/components/admissions/trial";
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
@@ -41,7 +42,7 @@ export default function AdminCohortsPage() {
   // Session form
   const [sessionTitle, setSessionTitle] = useState("");
   const [sessionType, setSessionType] = useState<SessionType>(
-    SessionType.InPerson
+    SessionType.InPerson,
   );
   const [startsAt, setStartsAt] = useState("");
   const [endsAt, setEndsAt] = useState("");
@@ -81,7 +82,9 @@ export default function AdminCohortsPage() {
       setCode("");
       setErrorBanner(null);
       void queryClient.invalidateQueries({ queryKey: ["admin", "cohorts"] });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.admin.dashboard() });
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.admin.dashboard(),
+      });
       void queryClient.invalidateQueries({
         queryKey: ["instructor", "available-cohorts"],
       });
@@ -93,7 +96,9 @@ export default function AdminCohortsPage() {
     mutationFn: (id: string) => deleteAdminCohort(id),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["admin", "cohorts"] });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.admin.dashboard() });
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.admin.dashboard(),
+      });
       void queryClient.invalidateQueries({
         queryKey: ["instructor", "available-cohorts"],
       });
@@ -141,8 +146,13 @@ export default function AdminCohortsPage() {
       setErrorBanner("Cohort end date must be on or after the start date.");
       return;
     }
-    if (capacity.trim() && (!Number.isInteger(Number(capacity)) || Number(capacity) < 1)) {
-      setErrorBanner("Capacity must be a positive integer or left blank for unlimited.");
+    if (
+      capacity.trim() &&
+      (!Number.isInteger(Number(capacity)) || Number(capacity) < 1)
+    ) {
+      setErrorBanner(
+        "Capacity must be a positive integer or left blank for unlimited.",
+      );
       return;
     }
     setErrorBanner(null);
@@ -151,7 +161,8 @@ export default function AdminCohortsPage() {
 
   function handleCreateSession(e: FormEvent) {
     e.preventDefault();
-    if (!selectedCohortId || !sessionTitle.trim() || !startsAt || !endsAt) return;
+    if (!selectedCohortId || !sessionTitle.trim() || !startsAt || !endsAt)
+      return;
     if (new Date(endsAt).getTime() <= new Date(startsAt).getTime()) {
       setErrorBanner("Session end time must be after start time.");
       return;
@@ -172,8 +183,14 @@ export default function AdminCohortsPage() {
             variant="primary"
             onClick={() => setShowCohortForm((s) => !s)}
           >
-            {showCohortForm ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-            <span>{showCohortForm ? tCommon("cancel") : t("createCohort")}</span>
+            {showCohortForm ? (
+              <X className="h-4 w-4" />
+            ) : (
+              <Plus className="h-4 w-4" />
+            )}
+            <span>
+              {showCohortForm ? tCommon("cancel") : t("createCohort")}
+            </span>
           </Button>
         </PermissionGate>
       </div>
@@ -280,6 +297,7 @@ export default function AdminCohortsPage() {
                 {formatCairoDate(c.endDate, locale)} · {c.enrolledCount}/
                 {c.capacity ?? "∞"}
               </p>
+              <Trial group={c} />
             </div>
           ))}
         </div>

@@ -2,15 +2,15 @@ import type {
   AnnouncementAudienceType,
   AuditAction,
   CohortStatus,
-  DiscountScope,
-  DiscountType,
   EnrollmentAction,
   EnrollmentStatus,
   PricingPlanType,
   SessionType,
-  StackingPolicy,
 } from "./enums";
-import type { CourseTranslationDto, InstructorTranslationDto } from "./admin-translations";
+import type {
+  CourseTranslationDto,
+  InstructorTranslationDto,
+} from "./admin-translations";
 
 /* ---------------- Dashboard & Reports ---------------- */
 
@@ -155,6 +155,8 @@ export interface CreateInstructorRequest {
 }
 
 export interface AdminCohortDto {
+  isTrial: boolean;
+  reservedSeats: number;
   id: string;
   courseId: string;
   code: string | null;
@@ -231,38 +233,11 @@ export interface CreatePricingPlanRequest {
   isActive: boolean;
 }
 
-export interface AdminDiscountDto {
-  id: string;
-  code: string | null;
-  name: string | null;
-  type: DiscountType;
-  value: number;
-  scope: DiscountScope;
-  globalLimit: number | null;
-  usageCount: number;
-  isActive: boolean;
-  stacking: StackingPolicy;
-}
-
-export interface CreateDiscountRequest {
-  code?: string | null;
-  name: string;
-  type: DiscountType;
-  value: number;
-  scope: DiscountScope;
-  globalLimit?: number | null;
-  isActive: boolean;
-  stacking: StackingPolicy;
-}
-
-export interface PriceBreakdown {
-  subtotal: number;
-  discountTotal: number;
-  total: number;
-  planType: PricingPlanType;
-  installments: number[] | null;
-  currency: string | null;
-}
+export type {
+  AdminDiscountDto,
+  CreateDiscountRequest,
+  PriceBreakdown,
+} from "./admissions";
 
 /* ---------------- Enrollments & Payments ---------------- */
 
@@ -273,7 +248,7 @@ export interface AdminEnrollmentSummaryDto {
   studentEmail: string | null;
   cohortId: string;
   cohortCode: string | null;
-  planId: string;
+  planId: string | null;
   planName: string | null;
   status: EnrollmentStatus;
   totalAmount: number;
@@ -296,11 +271,7 @@ export interface ChangeEnrollmentStatusRequest {
   reason?: string | null;
 }
 
-export interface RecordPaymentRequest {
-  amount: number;
-  notes?: string | null;
-  clientRequestId?: string | null;
-}
+export type { RecordPaymentRequest } from "./admissions";
 
 /* ---------------- CMS: Site Settings, FAQ, Testimonials, Gallery ---------------- */
 

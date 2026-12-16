@@ -1,3 +1,9 @@
+import type {
+  EnrollmentDetailDto,
+  RecordCashPaymentResult,
+  RefundPaymentResult,
+  CalculatePriceRequest,
+} from "@/types/admissions";
 import { apiClient } from "@/lib/api/client";
 import type { PagedResult } from "@/types/api";
 import type { AuditAction } from "@/types/enums";
@@ -109,7 +115,7 @@ export function createAdminRole(payload: {
 
 export function updateAdminRole(
   id: string,
-  payload: { description?: string | null; permissions: string[] }
+  payload: { description?: string | null; permissions: string[] },
 ) {
   return apiClient.put<RoleDto>(`/admin/roles/${id}`, payload);
 }
@@ -132,7 +138,7 @@ export function createAdminCourse(payload: CreateCourseRequest) {
 
 export function updateAdminCourse(
   id: string,
-  payload: CreateCourseRequest & { displayOrder: number }
+  payload: CreateCourseRequest & { displayOrder: number },
 ) {
   return apiClient.put<AdminCourseDto>(`/admin/courses/${id}`, payload);
 }
@@ -149,11 +155,11 @@ export function listCourseRubrics(courseId: string) {
 
 export function createCourseRubric(
   courseId: string,
-  payload: CreateRubricRequest
+  payload: CreateRubricRequest,
 ) {
   return apiClient.post<RubricResponse>(
     `/admin/courses/${courseId}/rubrics`,
-    payload
+    payload,
   );
 }
 
@@ -167,23 +173,23 @@ export function deleteAdminRubric(id: string) {
 
 export function listRubricCriteria(rubricId: string) {
   return apiClient.get<CriterionResponse[]>(
-    `/admin/rubrics/${rubricId}/criteria`
+    `/admin/rubrics/${rubricId}/criteria`,
   );
 }
 
 export function createRubricCriterion(
   rubricId: string,
-  payload: CreateCriterionRequest
+  payload: CreateCriterionRequest,
 ) {
   return apiClient.post<CriterionResponse>(
     `/admin/rubrics/${rubricId}/criteria`,
-    payload
+    payload,
   );
 }
 
 export function updateAdminCriterion(
   id: string,
-  payload: UpdateCriterionRequest
+  payload: UpdateCriterionRequest,
 ) {
   return apiClient.put<CriterionResponse>(`/admin/criteria/${id}`, payload);
 }
@@ -197,7 +203,7 @@ export function uploadCourseThumbnail(courseId: string, file: File) {
   formData.append("File", file);
   return apiClient.upload<AdminCourseDto>(
     `/admin/courses/${courseId}/thumbnail`,
-    formData
+    formData,
   );
 }
 
@@ -226,7 +232,7 @@ export function uploadInstructorPhoto(id: string, file: File) {
   formData.append("File", file);
   return apiClient.upload<AdminInstructorDto>(
     `/admin/instructors/${id}/photo`,
-    formData
+    formData,
   );
 }
 
@@ -248,17 +254,17 @@ export function deleteAdminCohort(id: string) {
 
 export function listCohortSessions(cohortId: string) {
   return apiClient.get<AdminSessionDto[]>(
-    `/admin/cohorts/${cohortId}/sessions`
+    `/admin/cohorts/${cohortId}/sessions`,
   );
 }
 
 export function createCohortSession(
   cohortId: string,
-  payload: CreateSessionRequest
+  payload: CreateSessionRequest,
 ) {
   return apiClient.post<AdminSessionDto>(
     `/admin/cohorts/${cohortId}/sessions`,
-    payload
+    payload,
   );
 }
 
@@ -271,7 +277,7 @@ export function deleteAdminSession(id: string) {
 export function listAdminPricingPlans(page = 1, pageSize = 30) {
   return apiClient.get<PagedResult<AdminPricingPlanDto>>(
     "/admin/pricing/plans",
-    { params: { page, pageSize } }
+    { params: { page, pageSize } },
   );
 }
 
@@ -282,7 +288,7 @@ export function createAdminPricingPlan(payload: CreatePricingPlanRequest) {
 export function listAdminDiscounts(page = 1, pageSize = 30) {
   return apiClient.get<PagedResult<AdminDiscountDto>>(
     "/admin/pricing/discounts",
-    { params: { page, pageSize } }
+    { params: { page, pageSize } },
   );
 }
 
@@ -290,10 +296,7 @@ export function createAdminDiscount(payload: CreateDiscountRequest) {
   return apiClient.post<AdminDiscountDto>("/admin/pricing/discounts", payload);
 }
 
-export function calculatePricePreview(payload: {
-  planId: string;
-  couponCodes?: string[];
-}) {
+export function calculatePricePreview(payload: CalculatePriceRequest) {
   return apiClient.post<PriceBreakdown>("/admin/pricing/calculate", payload);
 }
 
@@ -302,30 +305,36 @@ export function calculatePricePreview(payload: {
 export function listAdminEnrollments(page = 1, pageSize = 20) {
   return apiClient.get<PagedResult<AdminEnrollmentSummaryDto>>(
     "/admin/enrollments",
-    { params: { page, pageSize } }
+    { params: { page, pageSize } },
   );
 }
 
 export function createAdminEnrollment(payload: CreateEnrollmentRequest) {
-  return apiClient.post("/admin/enrollments", payload);
+  return apiClient.post<EnrollmentDetailDto>("/admin/enrollments", payload);
 }
 
 export function changeEnrollmentStatus(
   id: string,
-  payload: ChangeEnrollmentStatusRequest
+  payload: ChangeEnrollmentStatusRequest,
 ) {
   return apiClient.patch(`/admin/enrollments/${id}/status`, payload);
 }
 
 export function recordCashPayment(
   enrollmentId: string,
-  payload: RecordPaymentRequest
+  payload: RecordPaymentRequest,
 ) {
-  return apiClient.post(`/admin/enrollments/${enrollmentId}/payments`, payload);
+  return apiClient.post<RecordCashPaymentResult>(
+    `/admin/enrollments/${enrollmentId}/payments`,
+    payload,
+  );
 }
 
 export function refundPayment(paymentId: string, reason: string) {
-  return apiClient.post(`/admin/payments/${paymentId}/refund`, { reason });
+  return apiClient.post<RefundPaymentResult>(
+    `/admin/payments/${paymentId}/refund`,
+    { reason },
+  );
 }
 
 /* ---------------- CMS ---------------- */
@@ -350,11 +359,11 @@ export function updateAdminSiteSetting(
     value?: string | null;
     description?: string | null;
     translations: SiteSettingTranslationDto[];
-  }
+  },
 ) {
   return apiClient.put<SiteSettingDto>(
     `/admin/site-settings/${encodeURIComponent(key)}`,
-    payload
+    payload,
   );
 }
 
@@ -408,7 +417,7 @@ export function deleteAdminGalleryImage(id: string) {
 export function listAdminAnnouncements(page = 1, pageSize = 20) {
   return apiClient.get<PagedResult<AnnouncementResponse>>(
     "/admin/announcements",
-    { params: { page, pageSize } }
+    { params: { page, pageSize } },
   );
 }
 
@@ -418,7 +427,7 @@ export function createAdminAnnouncement(payload: CreateAnnouncementRequest) {
 
 export function publishAdminAnnouncement(id: string) {
   return apiClient.post<PublishAnnouncementResponse>(
-    `/admin/announcements/${id}/publish`
+    `/admin/announcements/${id}/publish`,
   );
 }
 

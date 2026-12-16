@@ -37,7 +37,7 @@ const nextConfig: NextConfig = {
     const backendBase = (
       process.env.BACKEND_API_URL ||
       process.env.NEXT_PUBLIC_API_BASE_URL ||
-      "http://elevenacademy.runasp.net"
+      "https://elevenacademy.runasp.net"
     ).replace(/\/+$/, "");
 
     return [

@@ -5,7 +5,7 @@ import { tokenStore } from "@/lib/auth/token-store";
 const RAW_BASE_URL =
   process.env.BACKEND_API_URL?.replace(/\/+$/, "") ||
   process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, "") ||
-  "http://elevenacademy.runasp.net";
+  "https://elevenacademy.runasp.net";
 
 export const API_BASE_URL = RAW_BASE_URL;
 export const API_V1_PREFIX = `${API_BASE_URL}/api/v1`;

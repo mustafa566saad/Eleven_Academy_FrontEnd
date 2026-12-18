@@ -67,12 +67,6 @@ export function HeroStage({
         className="cyber-grid-bg pointer-events-none absolute inset-0 opacity-30 [mask-image:radial-gradient(ellipse_75%_65%_at_65%_40%,#000_25%,transparent_100%)]"
       />
 
-      {/* Restrained Ambient Lighting Behind Brand Emblem */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-24 end-0 h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle,rgba(0,254,162,0.14)_0%,rgba(5,150,105,0.05)_48%,transparent_72%)] blur-3xl"
-      />
-
       <div className="relative mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-14 lg:px-8 lg:py-24">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
           {/* Start Column: Editorial Copy & Actions */}
@@ -142,64 +136,31 @@ export function HeroStage({
             </m.div>
           </div>
 
-          {/* End Column: Commanding Large Brand Showcase */}
+          {/* Brand emblem and wordmark */}
           <m.div
             initial={{ opacity: 0, scale: 0.94, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ duration: 0.75, delay: 0.12, ease: EXPO_EASE }}
             style={{ y: emblemY }}
-            className="flex items-center justify-center lg:col-span-5 lg:justify-end"
+            className="flex flex-col items-center gap-4 lg:col-span-5 lg:gap-6 lg:py-6"
           >
-            <div className="relative flex w-full max-w-72 flex-col items-center justify-center sm:max-w-[400px] lg:max-w-[420px]">
-              {/* Architectural Corner Frame */}
+            <div className="relative isolate w-52 sm:w-72 lg:w-80">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-2 rounded-3xl border border-eleven-teal/35 bg-gradient-to-b from-[#11181d]/80 via-[#0c1216]/60 to-transparent"
+                className="pointer-events-none absolute -inset-x-[60%] -inset-y-[45%] -z-10 -rotate-12 bg-[radial-gradient(ellipse_43%_46%_at_56%_46%,rgba(0,254,162,0.22),rgba(5,150,105,0.10)_50%,transparent_100%)] rtl:rotate-12 rtl:-scale-x-100"
               />
-              {/* Precision Corner Ticks */}
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute start-2 top-2 h-6 w-6 rounded-ss-3xl border-s-2 border-t-2 border-eleven-mint/70"
+              <BrandLogo
+                variant="hero-mark"
+                className="hero-emblem-float h-auto w-full"
+                priority
               />
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute end-2 bottom-2 h-6 w-6 rounded-ee-3xl border-b-2 border-e-2 border-eleven-mint/70"
-              />
-
-              {/* Subtle Soft Backlight */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-10 rounded-full bg-[radial-gradient(circle,rgba(0,254,162,0.16)_0%,transparent_68%)] blur-2xl"
-              />
-
-              {/* Large Crisp Cyber-Quills Emblem */}
-              <div className="relative z-10 flex flex-col items-center px-6 py-8 sm:px-10 sm:py-12">
-                <div className="hero-emblem-float">
-                  <BrandLogo
-                    variant="hero-mark"
-                    className="h-40 w-40 drop-shadow-[0_18px_36px_rgba(0,0,0,0.65)] sm:h-64 sm:w-64 lg:h-72 lg:w-72"
-                    priority
-                  />
-                </div>
-
-                {/* Understated Brand Wordmark Strip */}
-                <div className="mt-6 flex items-center gap-3">
-                  <span
-                    aria-hidden="true"
-                    className="h-px w-8 bg-eleven-teal/80"
-                  />
-                  <BrandLogo
-                    variant="wordmark-dark"
-                    className="h-6 w-auto opacity-95"
-                    priority
-                  />
-                  <span
-                    aria-hidden="true"
-                    className="h-px w-8 bg-eleven-teal/80"
-                  />
-                </div>
-              </div>
             </div>
+            {/* Crop the transparent margins of the square wordmark asset. */}
+            <BrandLogo
+              variant="wordmark-dark"
+              className="h-12 w-48 object-cover sm:h-16 sm:w-64"
+              priority
+            />
           </m.div>
         </div>
 

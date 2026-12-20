@@ -22,9 +22,8 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { isRtlLocale, type AppLocale } from "@/i18n/routing";
 import { useAuth } from "@/lib/auth/auth-context";
 import { getDefaultPortalPath } from "@/lib/auth/rbac";
-import { applyValidationErrorsToForm, formatApiError } from "@/lib/api/errors";
+import { applyValidationErrorsToForm } from "@/lib/api/errors";
 import { AuthModeTabs } from "@/components/auth/auth-mode-tabs";
-import { GoogleAuthButton } from "@/components/auth/google-auth-button";
 
 const EXPO_EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -39,7 +38,7 @@ export default function LoginPage() {
   const rtl = isRtlLocale(locale);
   const ArrowIcon = rtl ? ArrowLeft : ArrowRight;
 
-  const { login, loginWithGoogle } = useAuth();
+  const { login } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirect = searchParams.get("redirect");
@@ -97,16 +96,6 @@ export default function LoginPage() {
     }
   }
 
-  async function handleGoogleCredential(idToken: string) {
-    setServerError(null);
-    try {
-      const res = await loginWithGoogle({ idToken });
-      redirectAfterAuth(res.user);
-    } catch (err) {
-      setServerError(formatApiError(err));
-    }
-  }
-
   return (
     <div className="text-start">
       <AuthModeTabs active="login" returnTo={enrollment} />
@@ -136,28 +125,7 @@ export default function LoginPage() {
         </m.div>
       )}
 
-      {/* Prominent One-Click Google Sign-In */}
-      <m.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, delay: 0.06, ease: EXPO_EASE }}
-      >
-        <GoogleAuthButton
-          mode="signin"
-          onCredential={handleGoogleCredential}
-          onError={(msg) => setServerError(msg)}
-          disabled={isSubmitting}
-        />
-      </m.div>
-
-      <div className="my-5 flex items-center gap-3">
-        <span className="h-px flex-1 bg-eleven-teal/40" aria-hidden="true" />
-        <span className="text-xs font-medium text-eleven-silver/75">
-          {t("orWithEmail")}
-        </span>
-        <span className="h-px flex-1 bg-eleven-teal/40" aria-hidden="true" />
-      </div>
-
+      {/* Google Sign-In UI hidden; GoogleAuthButton & useAuth().loginWithGoogle remain available to re-enable later */}
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         <m.div
           initial={{ opacity: 0, y: 10 }}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 import { m, useScroll, useTransform } from "framer-motion";
 import {
   ArrowLeft,
@@ -20,13 +20,13 @@ const EXPO_EASE = [0.22, 1, 0.36, 1] as const;
 interface HeroStageProps {
   rtl: boolean;
   badge: string;
-  title: string;
+  title: ReactNode;
   subtitle: string;
   primaryCta: string;
   secondaryCta: string;
-  statCohort: string;
+  statCohort: ReactNode;
   statRatio: string;
-  statModel: string;
+  statModel: ReactNode;
 }
 
 export function HeroStage({
@@ -89,7 +89,7 @@ export function HeroStage({
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.65, delay: 0.08, ease: EXPO_EASE }}
-              className="mt-6 text-3xl font-extrabold leading-[1.18] tracking-tight text-white sm:text-5xl lg:text-[3.35rem]"
+              className="mt-6 text-balance text-3xl font-extrabold leading-[1.18] tracking-tight text-white sm:text-5xl lg:text-[3.35rem]"
             >
               {title}
             </m.h1>
@@ -128,7 +128,7 @@ export function HeroStage({
               <m.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
                 <Link
                   href={portalHref}
-                  className="inline-flex h-12 items-center rounded-xl border border-eleven-teal bg-[#11181d] px-6 text-base font-semibold text-eleven-alabaster transition hover:border-eleven-mint hover:text-eleven-mint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-eleven-mint"
+                  className="inline-flex h-12 items-center rounded-xl border border-eleven-teal bg-[#11181d] px-6 text-base font-semibold text-eleven-alabaster transition hover:border-eleven-amber hover:text-eleven-amber focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-eleven-mint"
                 >
                   {secondaryCta}
                 </Link>
@@ -173,19 +173,19 @@ export function HeroStage({
         >
           {[
             { icon: Users, label: statCohort },
-            { icon: Award, label: statRatio },
+            { icon: Award, featured: true, label: statRatio },
             { icon: Wallet, label: statModel },
           ].map((stat, idx) => {
             const Icon = stat.icon;
             return (
               <div
-                key={stat.label}
+                key={idx}
                 className={`flex items-center gap-3.5 text-start ${
                   idx === 0 ? "sm:pe-6" : idx === 1 ? "sm:px-6" : "sm:ps-6"
                 }`}
               >
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-eleven-teal/60 bg-[#11181d] text-eleven-mint">
-                  <Icon className="h-4 w-4" aria-hidden="true" />
+                  <Icon className={stat.featured ? "size-4 text-eleven-amber" : "size-4"} aria-hidden="true" />
                 </div>
                 <span className="text-sm font-medium text-eleven-alabaster">
                   {stat.label}

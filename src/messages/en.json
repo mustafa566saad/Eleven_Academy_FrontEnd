@@ -181,15 +181,16 @@
     "hero": {
       "badge": "Gleem, Alexandria",
       "title": "Don't Just Code.. Level Up to Software Engineering & Robotics.",
+      "titleAccent": "Level Up",
       "subtitle": "In-person small studio cohorts (5–10 learners) led by vetted mentors turning kids, teens, and adults into real builders.",
       "primaryCta": "Explore Courses",
       "secondaryCta": "Student Portal",
-      "statCohort": "5–10 learners per studio",
+      "statCohort": "<accent>5–10</accent> learners per studio",
       "statRatio": "Dedicated mentor per group",
-      "statModel": "1,000 EGP / month"
+      "statModel": "<accent>1,000</accent> EGP / month"
     },
     "tracks": {
-      "heading": "Eleven Academy Faculties",
+      "heading": "Eleven Academy <accent>Faculties</accent>",
       "subheading": "Four modular tracks engineered to take builders from fundamentals to live Demo Day capstones.",
       "codeTitle": "Eleven Code",
       "codeDesc": "AI-Native programming and software engineering from Scratch and Python to full-stack web applications.",
@@ -205,7 +206,7 @@
       "foundersTiers": "Mini Founders (13–17) • Startup Incubator (18+)"
     },
     "featuredCourses": {
-      "heading": "Available Courses",
+      "heading": "<accent>Available</accent> Courses",
       "subheading": "Browse published in-person programs open for enrollment at Gleem.",
       "emptyTitle": "New cohorts are opening soon",
       "emptyDesc": "Create your portal account or visit Gleem to reserve a seat in our upcoming free bootcamps.",
@@ -234,7 +235,7 @@
       "subheading": "Clear answers on enrollment, campus structure, and monthly installments."
     },
     "cta": {
-      "heading": "Ready to Level Up to Eleven?",
+      "heading": "Ready to <accent>Level Up</accent> to Eleven?",
       "subheading": "Book a Gleem tour or create your portal account to enroll in the next cohort.",
       "primary": "Create Student Account",
       "secondary": "View Packages & Pricing"

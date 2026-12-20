@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { PortalLink } from "@/components/public/portal-link";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import {
@@ -26,6 +27,10 @@ import {
   getSiteSettings,
   getTestimonials,
 } from "@/lib/api/endpoints/public";
+
+function accent(text: ReactNode) {
+  return <span className="text-eleven-amber">{text}</span>;
+}
 
 export default async function HomePage({
   params,
@@ -76,6 +81,8 @@ export default async function HomePage({
   const ArrowIcon = rtl ? ArrowLeft : ArrowRight;
 
   const heroTitle = settings["hero.title"] || tHero("title");
+  const phrase = tHero("titleAccent");
+  const phraseIndex = heroTitle.indexOf(phrase);
   const heroSubtitle = settings["hero.subtitle"] || tHero("subtitle");
 
   const faculties = [
@@ -123,13 +130,19 @@ export default async function HomePage({
       <HeroStage
         rtl={rtl}
         badge={tHero("badge")}
-        title={heroTitle}
+        title={phraseIndex < 0 ? heroTitle : (
+          <>
+            {heroTitle.slice(0, phraseIndex)}
+            <span className="whitespace-nowrap text-eleven-amber">{phrase}</span>
+            {heroTitle.slice(phraseIndex + phrase.length)}
+          </>
+        )}
         subtitle={heroSubtitle}
         primaryCta={tHero("primaryCta")}
         secondaryCta={tHero("secondaryCta")}
-        statCohort={tHero("statCohort")}
+        statCohort={tHero.rich("statCohort", { accent })}
         statRatio={tHero("statRatio")}
-        statModel={tHero("statModel")}
+        statModel={tHero.rich("statModel", { accent })}
       />
 
       {/* 2. Four Modular Faculties with Track-Colored Interactive Spotlights */}
@@ -137,7 +150,7 @@ export default async function HomePage({
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal className="max-w-2xl text-start">
             <h2 className="text-2xl font-bold text-white sm:text-3xl">
-              {tTracks("heading")}
+              {tTracks.rich("heading", { accent })}
             </h2>
             <p className="mt-3 text-base leading-relaxed text-eleven-silver">
               {tTracks("subheading")}
@@ -180,7 +193,7 @@ export default async function HomePage({
           <Reveal className="flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-2xl text-start">
               <h2 className="text-2xl font-bold text-white sm:text-3xl">
-                {tCourses("heading")}
+                {tCourses.rich("heading", { accent })}
               </h2>
               <p className="mt-2 text-base text-eleven-silver">
                 {tCourses("subheading")}
@@ -331,7 +344,7 @@ export default async function HomePage({
         />
         <Reveal className="relative mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
           <h2 className="text-2xl font-extrabold text-white sm:text-4xl">
-            {tCta("heading")}
+            {tCta.rich("heading", { accent })}
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-base text-eleven-silver">
             {tCta("subheading")}

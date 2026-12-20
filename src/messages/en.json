@@ -62,10 +62,13 @@
     "resetHelp": "Open the link in your email or enter the reset code from the message.",
     "resetLink": "Request a new reset link",
     "loginTitle": "Sign In",
+    "loginTitleAccent": "Sign In",
     "loginSubtitle": "Access your Eleven Academy campus portal",
     "registerTitle": "Create Student Account",
+    "registerTitleAccent": "Student Account",
     "registerSubtitle": "Register your account to join Gleem tracks and cohorts",
     "confirmEmailTitle": "Confirm Your Email",
+    "confirmEmailTitleAccent": "Email",
     "confirmEmailChecking": "Verifying your confirmation link...",
     "confirmEmailSuccess": "Your email address is confirmed. You can sign in now.",
     "confirmEmailMissing": "This confirmation link is incomplete or expired. Request a fresh link below.",
@@ -73,10 +76,12 @@
     "resendConfirmationButton": "Send confirmation link",
     "resendConfirmationSent": "If an account exists for that email, a new confirmation link has been sent.",
     "forgotPasswordTitle": "Reset Your Password",
+    "forgotPasswordTitleAccent": "Password",
     "forgotPasswordSubtitle": "Enter your account email and we will send password reset instructions.",
     "forgotPasswordButton": "Send reset link",
     "forgotPasswordSent": "Password reset instructions have been sent to your email address.",
     "resetPasswordTitle": "Set a New Password",
+    "resetPasswordTitleAccent": "New Password",
     "resetPasswordSubtitle": "Choose a strong new password for your Eleven Academy account.",
     "resetPasswordButton": "Save new password",
     "resetPasswordSuccess": "Your password has been updated. You can now sign in.",
@@ -242,6 +247,7 @@
     },
     "coursesPage": {
       "title": "Courses & Studio Programs",
+      "titleAccent": "Courses",
       "subtitle": "Structured in-person tracks designed for measurable progression across every age tier.",
       "searchPlaceholder": "Search by course title or track...",
       "selectedInstructor": "Selected mentor",
@@ -259,6 +265,7 @@
     },
     "instructorsPage": {
       "title": "Mentors & Instructors",
+      "titleAccent": "Mentors",
       "subtitle": "Vetted software engineers, robotics specialists, and track leads guiding every hands-on studio.",
       "emptyTitle": "Mentor directory is being updated",
       "emptyDesc": "Published mentor profiles will appear here as cohorts launch.",
@@ -266,6 +273,7 @@
     },
     "packagesPage": {
       "title": "Packages & Pricing",
+      "titleAccent": "Pricing",
       "subtitle": "Flexible year-round monthly model with zero upfront registration fee (4 in-person 2-hour sessions/month, printed workbook, and full Eleven Portal access).",
       "perMonth": "/ month",
       "freeLabel": "100% Free",
@@ -309,6 +317,7 @@
   },
   "instructor": {
     "hubTitle": "Instructor & Mentor Portal",
+    "hubTitleAccent": "Instructor",
     "hubSubtitle": "Manage assigned cohorts, record session attendance, upload materials, and grade student submissions.",
     "quickOpenTitle": "Open Cohort Workspace by ID",
     "cohortIdPlaceholder": "Enter cohort UUID...",
@@ -423,7 +432,7 @@
     }
   },
   "student": {
-    "welcome": "Welcome, {name}",
+    "welcome": "Welcome, <accent>{name}</accent>",
     "dashboardSubtitle": "Overview of your active enrollments, installment balance, upcoming sessions, and notifications.",
     "activeEnrollments": "Active Enrollments",
     "outstandingBalance": "Outstanding Balance",
@@ -527,6 +536,7 @@
   "admin": {
     "dashboard": {
       "title": "Analytics & Reports Dashboard",
+      "titleAccent": "Analytics",
       "activeStudents": "Active Students",
       "activeEnrollments": "Active Enrollments",
       "revenueCollected": "Revenue Collected",
@@ -832,6 +842,7 @@
     "join": "Join waiting list",
     "book": "Book free trial",
     "submit": "Request enrollment",
+    "submitAccent": "enrollment",
     "chooseGroup": "Choose a group",
     "full": "Full",
     "schedule": "Session schedule",

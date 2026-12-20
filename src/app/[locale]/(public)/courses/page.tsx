@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AccentText } from "@/components/shared/accent-text";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Search, X } from "lucide-react";
 import { Link } from "@/i18n/navigation";
@@ -65,7 +66,7 @@ export default async function CoursesPage({
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
         <Reveal className="max-w-3xl text-start">
           <h1 className="text-3xl font-extrabold text-white sm:text-4xl">
-            {t("title")}
+            <AccentText text={t("title")} phrase={t("titleAccent")} />
           </h1>
           <p className="mt-3 text-base text-eleven-silver">{t("subtitle")}</p>
         </Reveal>
@@ -160,7 +161,7 @@ export default async function CoursesPage({
                 {coursesPage.hasPreviousPage ? (
                   <Link
                     href={buildPageHref(currentPage - 1)}
-                    className="inline-flex h-11 items-center rounded-lg border border-eleven-teal px-4 text-sm font-semibold text-eleven-alabaster hover:border-eleven-mint hover:text-eleven-mint"
+                    className="inline-flex h-11 items-center rounded-lg border border-eleven-teal px-4 text-sm font-semibold text-eleven-alabaster hover:border-eleven-amber hover:text-eleven-amber"
                   >
                     {tCommon("previous")}
                   </Link>
@@ -180,7 +181,7 @@ export default async function CoursesPage({
                 {coursesPage.hasNextPage ? (
                   <Link
                     href={buildPageHref(currentPage + 1)}
-                    className="inline-flex h-11 items-center rounded-lg border border-eleven-teal px-4 text-sm font-semibold text-eleven-alabaster hover:border-eleven-mint hover:text-eleven-mint"
+                    className="inline-flex h-11 items-center rounded-lg border border-eleven-teal px-4 text-sm font-semibold text-eleven-alabaster hover:border-eleven-amber hover:text-eleven-amber"
                   >
                     {tCommon("next")}
                   </Link>

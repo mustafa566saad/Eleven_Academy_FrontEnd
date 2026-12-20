@@ -271,7 +271,7 @@ export function AuthShowcase({
       >
         {stats.map((stat) => (
           <div key={stat.label} className="text-start">
-            <p className="font-mono text-lg font-bold tracking-tight text-eleven-mint xl:text-xl">
+            <p className="font-mono text-lg font-bold tracking-tight text-eleven-amber xl:text-xl">
               {stat.value}
             </p>
             <p className="mt-1 text-xs text-eleven-silver">{stat.label}</p>

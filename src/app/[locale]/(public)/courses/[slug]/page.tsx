@@ -61,9 +61,9 @@ export default async function CourseDetailPage({
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-16">
           <Link
             href="/courses"
-            className="inline-flex items-center gap-2 text-sm font-medium text-eleven-silver transition hover:text-eleven-mint"
+            className="inline-flex items-center gap-2 text-sm font-medium text-eleven-silver transition hover:text-eleven-amber"
           >
-            <BackIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <BackIcon className="h-4 w-4 shrink-0 text-eleven-amber" aria-hidden="true" />
             <span>{t("backToCourses")}</span>
           </Link>
 
@@ -91,7 +91,7 @@ export default async function CourseDetailPage({
                 </Link>
                 <Link
                   href="/packages"
-                  className="inline-flex h-12 items-center justify-center rounded-xl border border-eleven-teal px-6 text-base font-semibold text-eleven-alabaster transition hover:border-eleven-mint hover:text-eleven-mint"
+                  className="inline-flex h-12 items-center justify-center rounded-xl border border-eleven-teal px-6 text-base font-semibold text-eleven-alabaster transition hover:border-eleven-amber hover:text-eleven-amber"
                 >
                   {t("pricingCta")}
                 </Link>
@@ -130,7 +130,7 @@ export default async function CourseDetailPage({
 
             {outcomes.length > 0 && (
               <section className="rounded-2xl border border-eleven-teal/60 bg-[#11181d] p-6 sm:p-8">
-                <h2 className="text-xl font-bold text-white">
+                <h2 className="text-xl font-bold text-eleven-amber">
                   {t("whatYouLearn")}
                 </h2>
                 <ul className="mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
@@ -190,12 +190,12 @@ export default async function CourseDetailPage({
                         <div className="min-w-0">
                           <Link
                             href={`/courses?instructorId=${inst.instructorId}`}
-                            className="block truncate font-semibold text-white hover:text-eleven-mint"
+                            className="block truncate font-semibold text-white hover:text-eleven-amber"
                           >
                             {inst.name}
                           </Link>
                           {inst.isPrimary && (
-                            <span className="mt-0.5 inline-block rounded bg-eleven-mint/15 px-2 py-0.5 text-xs font-medium text-eleven-mint">
+                            <span className="mt-0.5 inline-block rounded bg-eleven-amber/15 px-2 py-0.5 text-xs font-medium text-eleven-amber">
                               {t("primaryInstructor")}
                             </span>
                           )}

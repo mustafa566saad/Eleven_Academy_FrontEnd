@@ -77,7 +77,7 @@ export default function StudentAttendancePage() {
             <p className="text-xs text-muted-foreground">
               {tAtt("statuses.0")}
             </p>
-            <p className="mt-1 text-xl font-bold text-foreground tabular-nums">
+            <p className="mt-1 text-xl font-bold text-eleven-amber tabular-nums">
               {summary.present}
             </p>
           </div>

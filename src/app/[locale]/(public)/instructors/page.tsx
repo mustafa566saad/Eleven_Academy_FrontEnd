@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AccentText } from "@/components/shared/accent-text";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { RemoteImage } from "@/components/shared/remote-image";
 import { ArrowLeft, ArrowRight, UserRound } from "lucide-react";
@@ -54,7 +55,7 @@ export default async function InstructorsPage({
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
         <Reveal className="max-w-3xl text-start">
           <h1 className="text-3xl font-extrabold text-white sm:text-4xl">
-            {t("title")}
+            <AccentText text={t("title")} phrase={t("titleAccent")} />
           </h1>
           <p className="mt-3 text-base text-eleven-silver">{t("subtitle")}</p>
         </Reveal>
@@ -90,7 +91,7 @@ export default async function InstructorsPage({
                           {inst.name}
                         </h2>
                         {inst.specialization && (
-                          <p className="mt-0.5 text-sm font-medium text-eleven-mint">
+                          <p className="mt-0.5 text-sm font-medium text-eleven-amber">
                             {inst.specialization}
                           </p>
                         )}
@@ -140,7 +141,7 @@ export default async function InstructorsPage({
                     ? `/instructors?page=${currentPage - 1}`
                     : "/instructors"
                 }
-                className="inline-flex h-11 items-center rounded-lg border border-eleven-teal px-4 text-sm font-semibold text-eleven-alabaster hover:border-eleven-mint hover:text-eleven-mint"
+                className="inline-flex h-11 items-center rounded-lg border border-eleven-teal px-4 text-sm font-semibold text-eleven-alabaster hover:border-eleven-amber hover:text-eleven-amber"
               >
                 {tCommon("previous")}
               </Link>
@@ -158,7 +159,7 @@ export default async function InstructorsPage({
             {instructorsPage.hasNextPage ? (
               <Link
                 href={`/instructors?page=${currentPage + 1}`}
-                className="inline-flex h-11 items-center rounded-lg border border-eleven-teal px-4 text-sm font-semibold text-eleven-alabaster hover:border-eleven-mint hover:text-eleven-mint"
+                className="inline-flex h-11 items-center rounded-lg border border-eleven-teal px-4 text-sm font-semibold text-eleven-alabaster hover:border-eleven-amber hover:text-eleven-amber"
               >
                 {tCommon("next")}
               </Link>

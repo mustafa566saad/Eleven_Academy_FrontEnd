@@ -1,3 +1,4 @@
+import { AccentText } from "@/components/shared/accent-text";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import {
@@ -36,7 +37,7 @@ export default async function EnrollmentPage({
   return (
     <section className="mx-auto max-w-4xl space-y-6 px-4 py-12">
       <h1 className="text-3xl font-bold">
-        {t("submit")}
+        <AccentText text={t("submit")} phrase={t("submitAccent")} />
       </h1>
       {typeof course === "string" && course ? (
         <CourseBooking course={course} {...selection} />

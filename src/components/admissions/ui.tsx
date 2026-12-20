@@ -178,7 +178,7 @@ export function Pager({
         {t("prev")}
       </button>
       <span aria-live="polite">
-        {data.page} / {data.totalPages} · {data.totalCount} {t("results")}
+        <span className="text-eleven-amber">{data.page}</span> / {data.totalPages} · {data.totalCount} {t("results")}
       </span>
       <button
         type="button"
@@ -340,7 +340,7 @@ export function Summary({
         ))}
       <Fact label={t("savings")}>{price(q.discountTotal)}</Fact>
       <Fact label={t("total")}>
-        <span className="text-xl text-eleven-mint">{price(q.total)}</span>
+        <span className="text-xl text-eleven-amber">{price(q.total)}</span>
       </Fact>
       <Fact label={t("activation")}>{price(q.activationAmount)}</Fact>
       {q.schedule.length

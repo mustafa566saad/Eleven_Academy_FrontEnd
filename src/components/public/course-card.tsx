@@ -52,7 +52,7 @@ export function CourseCard({ course, locale, ctaLabel }: CourseCardProps) {
         </div>
 
         <div className="flex flex-1 flex-col p-5 text-start">
-          <h3 className="text-lg font-bold leading-snug text-white transition-colors group-hover:text-eleven-mint">
+          <h3 className="text-lg font-bold leading-snug text-white transition-colors group-hover:text-eleven-amber">
             <Link
               href={href}
               className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-eleven-mint rounded"

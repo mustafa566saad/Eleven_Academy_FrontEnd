@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { accent, AccentText } from "@/components/shared/accent-text";
 import { PortalLink } from "@/components/public/portal-link";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import {
@@ -27,10 +27,6 @@ import {
   getSiteSettings,
   getTestimonials,
 } from "@/lib/api/endpoints/public";
-
-function accent(text: ReactNode) {
-  return <span className="text-eleven-amber">{text}</span>;
-}
 
 export default async function HomePage({
   params,
@@ -81,8 +77,6 @@ export default async function HomePage({
   const ArrowIcon = rtl ? ArrowLeft : ArrowRight;
 
   const heroTitle = settings["hero.title"] || tHero("title");
-  const phrase = tHero("titleAccent");
-  const phraseIndex = heroTitle.indexOf(phrase);
   const heroSubtitle = settings["hero.subtitle"] || tHero("subtitle");
 
   const faculties = [
@@ -130,13 +124,7 @@ export default async function HomePage({
       <HeroStage
         rtl={rtl}
         badge={tHero("badge")}
-        title={phraseIndex < 0 ? heroTitle : (
-          <>
-            {heroTitle.slice(0, phraseIndex)}
-            <span className="whitespace-nowrap text-eleven-amber">{phrase}</span>
-            {heroTitle.slice(phraseIndex + phrase.length)}
-          </>
-        )}
+        title={<AccentText text={heroTitle} phrase={tHero("titleAccent")} />}
         subtitle={heroSubtitle}
         primaryCta={tHero("primaryCta")}
         secondaryCta={tHero("secondaryCta")}

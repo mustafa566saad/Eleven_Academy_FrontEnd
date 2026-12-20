@@ -1,5 +1,7 @@
 "use client";
 
+import { AccentText } from "@/components/shared/accent-text";
+
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -78,7 +80,7 @@ export default function ConfirmEmailPage() {
   return (
     <div className="text-start">
       <h1 className="text-2xl font-bold text-white">
-        {t("confirmEmailTitle")}
+        <AccentText text={t("confirmEmailTitle")} phrase={t("confirmEmailTitleAccent")} />
       </h1>
 
       {status === "checking" && (

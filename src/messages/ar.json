@@ -62,10 +62,13 @@
     "resetHelp": "افتح الرابط المرسل إلى بريدك أو أدخل رمز الاستعادة الموجود في الرسالة.",
     "resetLink": "طلب رابط استعادة جديد",
     "loginTitle": "تسجيل الدخول",
+    "loginTitleAccent": "الدخول",
     "loginSubtitle": "أدخل بيانات حسابك للوصول إلى بوابة أكاديمية إليفن",
     "registerTitle": "إنشاء حساب طالب جديد",
+    "registerTitleAccent": "حساب طالب",
     "registerSubtitle": "سجّل بياناتك للالتحاق ببرامج ومسارات أكاديمية إليفن في جليم",
     "confirmEmailTitle": "تأكيد البريد الإلكتروني",
+    "confirmEmailTitleAccent": "البريد الإلكتروني",
     "confirmEmailChecking": "جاري التحقق من رابط التأكيد...",
     "confirmEmailSuccess": "تم تأكيد بريدك الإلكتروني بنجاح. يمكنك تسجيل الدخول الآن.",
     "confirmEmailMissing": "رابط التأكيد غير مكتمل أو منتهي الصلاحية. يمكنك طلب رابط جديد أدناه.",
@@ -73,10 +76,12 @@
     "resendConfirmationButton": "إرسال رابط التأكيد",
     "resendConfirmationSent": "تم إرسال رابط تأكيد جديد إلى بريدك الإلكتروني إذا كان الحساب مسجلاً.",
     "forgotPasswordTitle": "استعادة كلمة المرور",
+    "forgotPasswordTitleAccent": "كلمة المرور",
     "forgotPasswordSubtitle": "أدخل بريدك الإلكتروني وسنرسل لك رابط إعادة تعيين كلمة المرور.",
     "forgotPasswordButton": "إرسال رابط الاستعادة",
     "forgotPasswordSent": "تم إرسال تعليمات استعادة كلمة المرور إلى بريدك الإلكتروني.",
     "resetPasswordTitle": "تعيين كلمة مرور جديدة",
+    "resetPasswordTitleAccent": "كلمة مرور",
     "resetPasswordSubtitle": "أدخل كلمة المرور الجديدة لحسابك في أكاديمية إليفن.",
     "resetPasswordButton": "حفظ كلمة المرور الجديدة",
     "resetPasswordSuccess": "تم تحديث كلمة المرور بنجاح. يمكنك تسجيل الدخول الآن.",
@@ -242,6 +247,7 @@
     },
     "coursesPage": {
       "title": "البرامج والدورات التدريبية",
+      "titleAccent": "البرامج",
       "subtitle": "برامج حضورية عملية مصممة بمستويات واضحة لكل فئة عمرية.",
       "searchPlaceholder": "ابحث باسم الدورة أو المسار...",
       "selectedInstructor": "المدرب المحدد",
@@ -259,6 +265,7 @@
     },
     "instructorsPage": {
       "title": "المدربون والموجهون",
+      "titleAccent": "المدربون",
       "subtitle": "فريق من مهندسي البرمجيات ومختصي الروبوتات والذكاء الاصطناعي لقيادة كل استوديو عملي.",
       "emptyTitle": "جاري تحديث دليل المدربين",
       "emptyDesc": "سيظهر الموجهون المعتمدون هنا فور نشر ملفاتهم التعريفية.",
@@ -266,6 +273,7 @@
     },
     "packagesPage": {
       "title": "الباقات والأسعار",
+      "titleAccent": "الأسعار",
       "subtitle": "نموذج اشتراك شهري مرن بدون رسوم تسجيل مسبقة (4 جلسات حضورية شهرياً × ساعتين لكل جلسة + كتاب مطبوع + وصول كامل لبوابة إليفن).",
       "perMonth": "/ شهرياً",
       "freeLabel": "مجاني 100%",
@@ -309,6 +317,7 @@
   },
   "instructor": {
     "hubTitle": "بوابة المدرب والموجه",
+    "hubTitleAccent": "المدرب",
     "hubSubtitle": "أدر دفعاتك التدريبية، سجّل الحضور، ارفع المواد التعليمية، وقيّم تسليمات الطلاب.",
     "quickOpenTitle": "فتح مساحة عمل دفعة بالمعرّف (Cohort ID)",
     "cohortIdPlaceholder": "أدخل UUID الدفعة...",
@@ -423,7 +432,7 @@
     }
   },
   "student": {
-    "welcome": "مرحباً، {name}",
+    "welcome": "مرحباً، <accent>{name}</accent>",
     "dashboardSubtitle": "ملخص تسجيلاتك النشطة، حالة الأقساط، الجلسات القادمة، والإشعارات.",
     "activeEnrollments": "التسجيلات النشطة",
     "outstandingBalance": "الرصيد المتبقي",
@@ -527,6 +536,7 @@
   "admin": {
     "dashboard": {
       "title": "لوحة التحليلات والتقارير",
+      "titleAccent": "التحليلات",
       "activeStudents": "الطلاب النشطون",
       "activeEnrollments": "التسجيلات النشطة",
       "revenueCollected": "الإيرادات المحصّلة",
@@ -832,6 +842,7 @@
     "join": "الانضمام لقائمة الانتظار",
     "book": "حجز تجربة مجانية",
     "submit": "طلب الالتحاق",
+    "submitAccent": "الالتحاق",
     "chooseGroup": "اختر المجموعة",
     "full": "مكتملة",
     "schedule": "جدول الحصص",

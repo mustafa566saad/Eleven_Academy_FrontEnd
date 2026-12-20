@@ -1,5 +1,7 @@
 "use client";
 
+import { AccentText } from "@/components/shared/accent-text";
+
 import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -116,7 +118,7 @@ export default function LoginPage() {
         className="mb-6"
       >
         <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-[1.75rem]">
-          {t("loginTitle")}
+          <AccentText text={t("loginTitle")} phrase={t("loginTitleAccent")} />
         </h1>
         <p className="mt-1.5 text-sm leading-relaxed text-eleven-silver">
           {t("loginSubtitle")}

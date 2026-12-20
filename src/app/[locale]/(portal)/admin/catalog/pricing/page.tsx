@@ -247,7 +247,7 @@ export default function AdminPricingPage() {
                     : "Full"}
                 </span>
               </div>
-              <span className="font-mono font-bold text-eleven-emerald tabular-nums">
+              <span className="font-mono font-bold text-eleven-amber tabular-nums">
                 {formatEGP(p.discountedPrice ?? p.price, locale)}
               </span>
             </div>

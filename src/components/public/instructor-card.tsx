@@ -40,7 +40,7 @@ export function InstructorCard({ instructor }: InstructorCardProps) {
         )}
       </div>
 
-      <h3 className="mt-4 text-lg font-bold text-white transition-colors duration-200 group-hover:text-eleven-mint">
+      <h3 className="mt-4 text-lg font-bold text-white transition-colors duration-200 group-hover:text-eleven-amber">
         {name}
       </h3>
 

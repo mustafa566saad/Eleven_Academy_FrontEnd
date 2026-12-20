@@ -281,7 +281,7 @@ export function Queue() {
                           ? t("conversion")
                           : t("s" + (i - 1))}
                     </span>
-                    <strong className="block text-xl text-eleven-mint">
+                    <strong className="block text-xl text-eleven-amber">
                       {stats.data[k]}
                       {i === 8 ? "%" : ""}
                     </strong>

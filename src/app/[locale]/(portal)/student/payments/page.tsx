@@ -48,7 +48,7 @@ export default function StudentPaymentsPage() {
                     <td className="px-4 py-3 text-xs tabular-nums">
                       {formatCairoDateTime(p.receivedAt, locale)}
                     </td>
-                    <td className="px-4 py-3 font-bold tabular-nums text-foreground">
+                    <td className="px-4 py-3 font-bold tabular-nums text-eleven-amber">
                       {formatEGP(p.amount, locale)}
                     </td>
                     <td className="px-4 py-3 text-xs text-muted-foreground">

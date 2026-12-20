@@ -1,5 +1,7 @@
 "use client";
 
+import { AccentText } from "@/components/shared/accent-text";
+
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -45,7 +47,7 @@ export default function ForgotPasswordPage() {
     <div className="text-start">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-white">
-          {t("forgotPasswordTitle")}
+          <AccentText text={t("forgotPasswordTitle")} phrase={t("forgotPasswordTitleAccent")} />
         </h1>
         <p className="mt-1 text-sm text-eleven-silver">
           {t("forgotPasswordSubtitle")}

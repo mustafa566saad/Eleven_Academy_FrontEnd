@@ -132,7 +132,7 @@ export default function StudentProgressPage() {
                     <h3 className="text-sm font-bold text-foreground">
                       {ev.rubricName}
                     </h3>
-                    <span className="font-mono text-sm font-extrabold text-eleven-emerald tabular-nums">
+                    <span className="font-mono text-sm font-extrabold text-eleven-amber tabular-nums">
                       {ev.overallPercentage !== null
                         ? `${ev.overallPercentage.toFixed(1)}%`
                         : "—"}

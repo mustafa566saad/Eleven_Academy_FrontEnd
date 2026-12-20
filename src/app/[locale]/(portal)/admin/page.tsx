@@ -1,5 +1,7 @@
 "use client";
 
+import { AccentText } from "@/components/shared/accent-text";
+
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
@@ -52,7 +54,7 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="space-y-6 text-start">
-      <h1 className="text-2xl font-bold text-foreground">{t("title")}</h1>
+      <h1 className="text-2xl font-bold text-foreground"><AccentText text={t("title")} phrase={t("titleAccent")} /></h1>
 
       {/* 5-Card KPI Strip (Density 8/10) */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -61,7 +63,7 @@ export default function AdminDashboardPage() {
             <span>{t("activeStudents")}</span>
             <Users className="h-4 w-4 text-eleven-emerald" aria-hidden="true" />
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-foreground tabular-nums">
+          <p className="mt-2 text-2xl font-extrabold text-eleven-amber tabular-nums">
             {data?.activeStudentCount ?? "—"}
           </p>
         </div>
@@ -71,7 +73,7 @@ export default function AdminDashboardPage() {
             <span>{t("activeEnrollments")}</span>
             <BookOpen className="h-4 w-4 text-track-ai" aria-hidden="true" />
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-foreground tabular-nums">
+          <p className="mt-2 text-2xl font-extrabold text-eleven-amber tabular-nums">
             {data?.activeEnrollmentCount ?? "—"}
           </p>
         </div>
@@ -94,7 +96,7 @@ export default function AdminDashboardPage() {
             <span>{t("outstandingBalance")}</span>
             <Wallet className="h-4 w-4 text-eleven-gold" aria-hidden="true" />
           </div>
-          <p className="mt-2 text-xl font-extrabold text-foreground tabular-nums">
+          <p className="mt-2 text-xl font-extrabold text-eleven-amber tabular-nums">
             {data ? formatEGP(data.outstandingBalance, locale) : "—"}
           </p>
         </div>

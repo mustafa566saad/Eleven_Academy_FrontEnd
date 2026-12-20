@@ -344,10 +344,10 @@ export function PortalShell({ children }: { children: ReactNode }) {
                   "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
                   active
                     ? "bg-eleven-mint/15 text-eleven-mint"
-                    : "text-eleven-silver hover:bg-white/5 hover:text-white",
+                    : "text-eleven-silver hover:bg-white/5 hover:text-eleven-amber",
                 )}
               >
-                <Icon className="h-4 w-4 shrink-0" />
+                <Icon className={cn("h-4 w-4 shrink-0", active && "text-eleven-amber")} />
                 <span>{item.label}</span>
               </Link>
             );
@@ -395,7 +395,7 @@ export function PortalShell({ children }: { children: ReactNode }) {
               href="/"
               className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-muted"
             >
-              <House className="size-4" aria-hidden />
+              <House className="size-4 text-eleven-amber" aria-hidden />
               {tNav("home")}
             </Link>
             <LocaleSwitcher />

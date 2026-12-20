@@ -1,5 +1,7 @@
 "use client";
 
+import { AccentText } from "@/components/shared/accent-text";
+
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -73,7 +75,7 @@ export default function ResetPasswordPage() {
     <div className="text-start">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-white">
-          {t("resetPasswordTitle")}
+          <AccentText text={t("resetPasswordTitle")} phrase={t("resetPasswordTitleAccent")} />
         </h1>
         <p className="mt-1 text-sm text-eleven-silver">
           {t("resetPasswordSubtitle")}

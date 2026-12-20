@@ -68,7 +68,7 @@ export function PublicHeader() {
                   "relative rounded-lg px-3.5 py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-eleven-mint",
                   active
                     ? "text-eleven-mint"
-                    : "text-eleven-silver hover:text-white"
+                    : "text-eleven-silver hover:text-eleven-amber"
                 )}
               >
                 {active && (
@@ -145,7 +145,7 @@ export function PublicHeader() {
                       "flex h-11 items-center rounded-lg px-3 text-base font-medium transition-colors",
                       active
                         ? "bg-eleven-mint/15 text-eleven-mint"
-                        : "text-eleven-silver hover:bg-white/5 hover:text-white"
+                        : "text-eleven-silver hover:bg-white/5 hover:text-eleven-amber"
                     )}
                   >
                     {item.label}

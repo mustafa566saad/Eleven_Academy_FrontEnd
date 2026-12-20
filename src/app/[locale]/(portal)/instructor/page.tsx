@@ -1,5 +1,7 @@
 "use client";
 
+import { AccentText } from "@/components/shared/accent-text";
+
 import { useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
@@ -81,7 +83,7 @@ export default function InstructorHubPage() {
   return (
     <div className="space-y-6 text-start">
       <div>
-        <h1 className="text-2xl font-bold text-foreground">{t("hubTitle")}</h1>
+        <h1 className="text-2xl font-bold text-foreground"><AccentText text={t("hubTitle")} phrase={t("hubTitleAccent")} /></h1>
         <p className="mt-1 text-sm text-muted-foreground">{t("hubSubtitle")}</p>
       </div>
 
@@ -141,7 +143,7 @@ export default function InstructorHubPage() {
                       <span className="font-mono text-sm font-bold text-eleven-emerald">
                         {cohort.code || cohort.id.slice(0, 8)}
                       </span>
-                      <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-foreground tabular-nums">
+                      <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-eleven-amber tabular-nums">
                         <Users className="h-3.5 w-3.5" aria-hidden="true" />
                         {cohort.enrolledCount}
                         {cohort.capacity ? ` / ${cohort.capacity}` : ""}

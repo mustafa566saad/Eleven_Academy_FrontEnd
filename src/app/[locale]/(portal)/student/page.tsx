@@ -1,5 +1,7 @@
 "use client";
 
+import { accent } from "@/components/shared/accent-text";
+
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -53,7 +55,7 @@ export default function StudentDashboardPage() {
     <div className="space-y-6 text-start">
       <div>
         <h1 className="text-2xl font-bold text-foreground">
-          {t("welcome", { name: user?.firstName || "Student" })}
+          {t.rich("welcome", { accent, name: user?.firstName || "Student" })}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {t("dashboardSubtitle")}
@@ -67,7 +69,7 @@ export default function StudentDashboardPage() {
             <span className="text-xs font-medium">{t("activeEnrollments")}</span>
             <BookOpen className="h-4 w-4 text-eleven-emerald" aria-hidden="true" />
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-foreground tabular-nums">
+          <p className="mt-2 text-2xl font-extrabold text-eleven-amber tabular-nums">
             {activeCount}
           </p>
         </div>
@@ -83,7 +85,7 @@ export default function StudentDashboardPage() {
               aria-hidden="true"
             />
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-foreground tabular-nums">
+          <p className="mt-2 text-2xl font-extrabold text-eleven-amber tabular-nums">
             {formatEGP(totalOutstanding, locale)}
           </p>
         </Link>
@@ -96,7 +98,7 @@ export default function StudentDashboardPage() {
             <span className="text-xs font-medium">{t("unreadNotifications")}</span>
             <Bell className="h-4 w-4 text-track-ai" aria-hidden="true" />
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-foreground tabular-nums">
+          <p className="mt-2 text-2xl font-extrabold text-eleven-amber tabular-nums">
             {unreadCount}
           </p>
         </Link>

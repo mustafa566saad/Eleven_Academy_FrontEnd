@@ -37,7 +37,7 @@ export function PaginationBar({
       >
         {tCommon("previous")}
       </Button>
-      <span className="text-muted-foreground tabular-nums">
+      <span className="text-eleven-amber tabular-nums">
         {tCommon("pageOf", { page, total: totalPages })}
       </span>
       <Button

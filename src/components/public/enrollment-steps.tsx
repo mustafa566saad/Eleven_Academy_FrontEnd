@@ -95,7 +95,7 @@ function PackageCard({ pkg }: { pkg: PublicPackage }) {
           </li>
         ))}
       </ul>
-      <strong className="block text-xl text-eleven-mint">
+      <strong className="block text-xl text-eleven-amber">
         {cash(pkg.price, pkg.currency)}
       </strong>
       <Link className={primary} href={"/enroll?packageId=" + pkg.id}>
@@ -276,7 +276,7 @@ export function EnrollmentSteps({
       {pkg && (
         <div className={card}>
           <h2 className={heading}>
-            {pkg.name} · {cash(pkg.price, pkg.currency)}
+            {pkg.name} · <span className="text-eleven-amber">{cash(pkg.price, pkg.currency)}</span>
           </h2>
           <p>{pkg.description}</p>
           <p className={hint}>{t("bundleHint")}</p>
@@ -340,7 +340,7 @@ export function EnrollmentSteps({
                       {p.discountedPrice != null && (
                         <del>{cash(p.price, p.currency)} </del>
                       )}
-                      <strong className="text-eleven-mint">
+                      <strong className="text-eleven-amber">
                         {cash(p.discountedPrice ?? p.price, p.currency)}
                       </strong>
                     </span>

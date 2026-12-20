@@ -1,5 +1,7 @@
 "use client";
 
+import { AccentText } from "@/components/shared/accent-text";
+
 import { Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -130,7 +132,7 @@ function RegisterForm() {
         className="mb-6"
       >
         <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-[1.75rem]">
-          {t("registerTitle")}
+          <AccentText text={t("registerTitle")} phrase={t("registerTitleAccent")} />
         </h1>
         <p className="mt-1.5 text-sm leading-relaxed text-eleven-silver">
           {t("registerSubtitle")}

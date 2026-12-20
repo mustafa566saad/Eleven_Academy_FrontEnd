@@ -11,7 +11,7 @@ const buttonVariants = cva(
           "bg-eleven-emerald text-white hover:bg-eleven-emerald/90 shadow-sm",
         mint: "bg-eleven-mint text-eleven-obsidian hover:bg-eleven-mint/90 shadow-sm",
         outline:
-          "border border-border bg-transparent hover:bg-muted text-foreground",
+          "border border-border bg-transparent hover:border-eleven-amber hover:text-eleven-amber text-foreground",
         ghost: "hover:bg-muted text-foreground",
         destructive:
           "bg-destructive text-destructive-foreground hover:bg-destructive/90",

@@ -270,7 +270,7 @@ test("course thumbnail waits for confirmation and supports retry", async ({ page
   await input.setInputFiles(file);
   const request = await pending;
   await expect(input).toBeDisabled();
-  await expect(page.getByRole("progressbar", { name: "Upload Thumbnail" })).toBeVisible();
+  await expect(page.getByRole("progressbar", { name: "Change Thumbnail" })).toBeVisible();
   await expect(page.getByText("Uploaded successfully 100%")).toHaveCount(0);
   await request.fulfill({ json: { thumbnailKey: "images/new.png" } });
   await expect(page.getByText("Uploaded successfully 100%")).toBeVisible();
@@ -289,7 +289,7 @@ test("mentor photo preview, upload and sidebar home in Arabic", async ({ page })
   await page.route("**/admin/instructors/mentor/photo*", (route) =>
     route.fulfill({ json: { photoKey: "images/profile.png" } }),
   );
-  await page.getByLabel("رفع صورة").setInputFiles({
+  await page.getByLabel("تغيير الصورة").setInputFiles({
     name: "profile.png", mimeType: "image/png", buffer: previewPng,
   });
   await expect(page.getByText(/تم الرفع بنجاح/)).toBeVisible();

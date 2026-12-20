@@ -32,7 +32,7 @@ export function AuthModeTabs({ active, returnTo }: AuthModeTabsProps) {
       ) : (
         <Link
           href={returnTo ? { pathname: "/login", query: { redirect: returnTo } } : "/login"}
-          className="rounded-lg px-3 py-2.5 text-center text-sm font-medium text-eleven-silver transition hover:text-white"
+          className="rounded-lg px-3 py-2.5 text-center text-sm font-medium text-eleven-silver transition hover:text-eleven-amber"
         >
           {t("tabLogin")}
         </Link>
@@ -53,7 +53,7 @@ export function AuthModeTabs({ active, returnTo }: AuthModeTabsProps) {
       ) : (
         <Link
           href={returnTo ? { pathname: "/register", query: { redirect: returnTo } } : "/register"}
-          className="rounded-lg px-3 py-2.5 text-center text-sm font-medium text-eleven-silver transition hover:text-white"
+          className="rounded-lg px-3 py-2.5 text-center text-sm font-medium text-eleven-silver transition hover:text-eleven-amber"
         >
           {t("tabRegister")}
         </Link>

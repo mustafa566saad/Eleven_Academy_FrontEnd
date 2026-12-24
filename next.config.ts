@@ -11,6 +11,28 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         headers: [
+          ...(isProduction ? [
+            { key: "Strict-Transport-Security", value: "max-age=2592000" },
+            {
+              key: "Content-Security-Policy",
+              value: [
+                "default-src 'self'",
+                "base-uri 'self'",
+                "object-src 'none'",
+                "frame-ancestors 'none'",
+                "form-action 'self' https://accounts.google.com",
+                "script-src 'self' 'unsafe-inline' https://accounts.google.com https://challenges.cloudflare.com",
+                "script-src-attr 'none'",
+                "style-src 'self' 'unsafe-inline' https://accounts.google.com https://fonts.googleapis.com",
+                "font-src 'self' data: https://fonts.gstatic.com",
+                "img-src 'self' data: blob: https:",
+                "connect-src 'self' https://accounts.google.com https://challenges.cloudflare.com",
+                "frame-src 'self' https://accounts.google.com https://challenges.cloudflare.com",
+                "worker-src 'self' blob:",
+                "upgrade-insecure-requests",
+              ].join("; "),
+            },
+          ] : []),
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },

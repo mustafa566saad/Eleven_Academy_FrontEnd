@@ -61,9 +61,9 @@ async function setup(page: Page, path: string, locale = "en", variant = "") {
       },
     },
   };
-  await page.route("**/api/v1/**", async (route) => {
+  await page.route(/\/api\/(v1|session)\//, async (route) => {
     const req = route.request(),
-      url = new URL(req.url()).pathname.replace("/api/v1", "");
+      url = new URL(req.url()).pathname.replace("/api/v1", "").replace("/api/session", "/Auth");
     const body = req.postDataJSON() ?? {};
     const send = (json: unknown, status = 200) =>
       route.fulfill({ status, json });
@@ -71,7 +71,6 @@ async function setup(page: Page, path: string, locale = "en", variant = "") {
       return send({
         user,
         accessToken: "fixture",
-        refreshToken: "fixture",
         expiresAt: new Date(Date.now() + 3600000).toISOString(),
       });
     if (req.method() !== "GET") events.push({ url, body });

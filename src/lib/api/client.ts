@@ -55,7 +55,10 @@ function buildUrl(
   locale?: "ar" | "en",
 ): string {
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-  const url = new URL(`${getEffectiveApiPrefix()}${normalizedPath}`);
+  const session = /^\/Auth\/(login|register|google|logout)$/.exec(normalizedPath);
+  const url = session && typeof window !== "undefined"
+    ? new URL("/api/session/" + session[1], window.location.origin)
+    : new URL(getEffectiveApiPrefix() + normalizedPath);
 
   const resolvedLocale = locale ?? currentClientLocale;
   url.searchParams.set("lang", resolvedLocale);
@@ -73,25 +76,24 @@ function buildUrl(
 
 /**
  * Single-flight queued refresh (with cross-tab Web Locks coordination when available):
- * concurrent 401 responses await the same POST /api/v1/Auth/refresh call so rotating
+ * concurrent 401 responses await the same POST /api/session/refresh call so rotating
  * refresh tokens are never reused twice across tabs.
  */
 async function performRefreshRequest(): Promise<AuthResponseDto | null> {
-  const refreshToken = tokenStore.getRefreshToken();
-  if (!refreshToken) {
+  if (!tokenStore.hasSession()) {
     tokenStore.clearSession();
     onSessionExpiredCallback?.();
     return null;
   }
 
   try {
-    const response = await fetch(`${getEffectiveApiPrefix()}/Auth/refresh`, {
+    const response = await fetch(`/api/session/refresh?lang=${currentClientLocale}`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "Accept-Language": currentClientLocale,
       },
-      body: JSON.stringify({ refreshToken }),
+      body: "{}",
     });
 
     if (!response.ok) {

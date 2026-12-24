@@ -1,4 +1,4 @@
-import type { AuthResponseDto, UserDto } from "@/types/auth";
+import type { AuthResponseDto } from "@/types/auth";
 
 const REFRESH_TOKEN_KEY = "eleven_refresh_token";
 const USER_CACHE_KEY = "eleven_user_cache";
@@ -24,7 +24,7 @@ function setSessionCookie(active: boolean) {
   if (!isBrowser()) return;
   const secureAttr = window.location.protocol === "https:" ? "; Secure" : "";
   if (active) {
-    document.cookie = `${SESSION_COOKIE_NAME}=1; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax${secureAttr}`;
+    document.cookie = `${SESSION_COOKIE_NAME}=2; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax${secureAttr}`;
   } else {
     document.cookie = `${SESSION_COOKIE_NAME}=; path=/; max-age=0; SameSite=Lax${secureAttr}`;
   }
@@ -40,23 +40,8 @@ export const tokenStore = {
     return Date.now() + bufferMs >= inMemoryExpiresAt;
   },
 
-  getRefreshToken(): string | null {
-    if (!isBrowser()) return null;
-    try {
-      return window.localStorage.getItem(REFRESH_TOKEN_KEY);
-    } catch {
-      return null;
-    }
-  },
-
-  getCachedUser(): UserDto | null {
-    if (!isBrowser()) return null;
-    try {
-      const raw = window.localStorage.getItem(USER_CACHE_KEY);
-      return raw ? (JSON.parse(raw) as UserDto) : null;
-    } catch {
-      return null;
-    }
+  hasSession(): boolean {
+    return isBrowser() && document.cookie.split("; ").includes(SESSION_COOKIE_NAME + "=2");
   },
 
   setSession(auth: AuthResponseDto): void {
@@ -67,8 +52,8 @@ export const tokenStore = {
 
     if (isBrowser()) {
       try {
-        window.localStorage.setItem(REFRESH_TOKEN_KEY, auth.refreshToken);
-        window.localStorage.setItem(USER_CACHE_KEY, JSON.stringify(auth.user));
+        window.localStorage.removeItem(REFRESH_TOKEN_KEY);
+        window.localStorage.setItem(USER_CACHE_KEY, "active");
       } catch {
         // storage unavailable
       }

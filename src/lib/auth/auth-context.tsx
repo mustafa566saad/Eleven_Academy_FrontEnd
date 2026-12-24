@@ -81,7 +81,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     function handleStorageSync(event: StorageEvent) {
       if (
-        (event.key === "eleven_refresh_token" && !event.newValue) ||
+        (event.key === "eleven_user_cache" && !event.newValue) ||
         event.key === null
       ) {
         tokenStore.clearSession();
@@ -94,20 +94,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     let active = true;
     async function hydrateSession() {
-      const cached = tokenStore.getCachedUser();
-      const hasRefresh = Boolean(tokenStore.getRefreshToken());
-
-      if (!hasRefresh) {
+      if (!tokenStore.hasSession()) {
         tokenStore.clearSession();
         if (active) {
           setUser(null);
           setIsLoading(false);
         }
         return;
-      }
-
-      if (cached && active) {
-        setUser(cached);
       }
 
       const refreshed = await refreshAccessToken();
@@ -173,13 +166,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const logout = useCallback(async () => {
-    const refreshToken = tokenStore.getRefreshToken();
     try {
-      if (refreshToken) {
+      if (tokenStore.hasSession()) {
         await apiClient.post(
           "/Auth/logout",
-          { refreshToken },
-          { responseType: "void" },
+          {},
+          { responseType: "void", skipAuth: true },
         );
       }
     } catch {

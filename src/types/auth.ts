@@ -14,11 +14,10 @@ export interface UserDto {
 }
 
 /**
- * Matches Eleven.Application.Identity.DTOs.AuthResponseDto
+ * Browser session response. The server keeps the refresh token.
  */
 export interface AuthResponseDto {
   accessToken: string;
-  refreshToken: string;
   expiresAt: string;
   user: UserDto;
 }
@@ -38,14 +37,6 @@ export interface RegisterRequest {
   firstName: string;
   lastName: string;
   phone?: string | null;
-}
-
-export interface RefreshTokenRequest {
-  refreshToken: string;
-}
-
-export interface LogoutRequest {
-  refreshToken: string;
 }
 
 export interface ForgotPasswordRequest {

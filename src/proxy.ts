@@ -31,7 +31,7 @@ export function proxy(request: NextRequest) {
   );
 
   if (isProtected) {
-    const hasSession = request.cookies.get(SESSION_COOKIE_NAME)?.value === "1";
+    const hasSession = request.cookies.get(SESSION_COOKIE_NAME)?.value === "2";
     if (!hasSession) {
       const loginUrl = new URL(`/${locale}/login`, request.url);
       loginUrl.searchParams.set("redirect", pathname);

@@ -28,6 +28,19 @@ test("session rejects foreign origins, unknown actions and missing cookies", asy
   assert.equal((await post("refresh")).status, 401);
 });
 
+test("session rejects upstream redirects without forwarding credentials or Location", async (t) => {
+  const upstream = t.mock.method(global, "fetch", async () =>
+    Response.redirect("https://other.example/", 307));
+  for (const action of ["login", "refresh", "logout"]) {
+    const res = await post(action, "__Host-eleven_refresh=private");
+    assert.equal(res.status, 502);
+    assert.equal(res.headers.has("location"), false);
+    assert.equal(res.headers.has("set-cookie"), action === "logout");
+  }
+  assert.equal(upstream.mock.callCount(), 3);
+  for (const call of upstream.mock.calls) assert.equal(call.arguments[1].redirect, "manual");
+});
+
 test("session keeps rotating refresh tokens server-side and clears on logout", async (t) => {
   let counter = 0;
   t.mock.method(global, "fetch", async (_, init) => {

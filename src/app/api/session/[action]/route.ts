@@ -35,10 +35,14 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const lang = url.searchParams.get("lang") === "en" ? "en" : "ar";
   try {
     const upstream = await fetch(`${backend}/api/v1/Auth/${action}?lang=${lang}`, {
-      method: "POST", cache: "no-store", redirect: "error",
+      method: "POST", cache: "no-store", redirect: "manual",
       headers: { "Content-Type": "application/json", "Accept-Language": lang },
       body: JSON.stringify(payload), signal: AbortSignal.timeout(15000),
     });
+    // Older Workers runtimes reject redirect: "error". Never forward credentials to a redirect.
+    if (upstream.status >= 300 && upstream.status < 400) {
+      return logout ? clear(error(502)) : error(502);
+    }
     if (upstream.status === 429) {
       const data = await upstream.json().catch(() => null);
       const res = NextResponse.json(data ?? { status: 429 }, { status: 429, headers });

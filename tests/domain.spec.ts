@@ -20,9 +20,10 @@ import {
   money,
 } from "../src/lib/admissions/domain";
 import { hasAllPermissions } from "../src/lib/auth/rbac";
-import { offer } from "./fixtures/admissions.json";
-import en from "../src/messages/en.json";
-import ar from "../src/messages/ar.json";
+import data from "./fixtures/admissions.json" with { type: "json" };
+import en from "../src/messages/en.json" with { type: "json" };
+import ar from "../src/messages/ar.json" with { type: "json" };
+const { offer } = data;
 test("wire enum values", () =>
   expect([
     Scope.Plan,

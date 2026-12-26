@@ -1,6 +1,7 @@
 "use client";
 
 import { AccentText } from "@/components/shared/accent-text";
+import { useCooldown } from "@/components/auth/cooldown";
 
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -16,6 +17,7 @@ import { Button } from "@/components/ui/button";
 
 export default function ResetPasswordPage() {
   const t = useTranslations("auth");
+  const cooldown = useCooldown("auth-general");
   const searchParams = useSearchParams();
   const initialEmail = searchParams.get("email") ?? "";
   const initialToken = searchParams.get("token") ?? "";
@@ -100,7 +102,8 @@ export default function ResetPasswordPage() {
         </div>
       ) : (
         <>
-          {serverError && (
+          {cooldown.warning}
+          {serverError && !cooldown.blocked && (
             <div
               role="alert"
               className="mb-4 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200"
@@ -110,7 +113,7 @@ export default function ResetPasswordPage() {
           )}
 
           <form
-            onSubmit={handleSubmit(onSubmit)}
+            onSubmit={cooldown.guard(handleSubmit(onSubmit))}
             className="space-y-4"
             noValidate
           >
@@ -219,10 +222,10 @@ export default function ResetPasswordPage() {
               type="submit"
               variant="mint"
               size="lg"
-              disabled={isSubmitting}
+              disabled={isSubmitting || cooldown.blocked}
               className="w-full"
             >
-              {isSubmitting ? "..." : t("resetPasswordButton")}
+              {cooldown.label ?? (isSubmitting ? "..." : t("resetPasswordButton"))}
             </Button>
           </form>
 

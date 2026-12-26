@@ -24,6 +24,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const logout = action === "logout";
   const refresh = action === "refresh";
   const refreshToken = request.cookies.get(name)?.value;
+  if (logout && request.headers.get("X-Local-Logout") === "1") {
+    return clear(new NextResponse(null, { status: 204, headers }));
+  }
   if ((logout || refresh) && !refreshToken) {
     return logout ? clear(new NextResponse(null, { status: 204, headers })) : error(401);
   }
@@ -36,6 +39,13 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       headers: { "Content-Type": "application/json", "Accept-Language": lang },
       body: JSON.stringify(payload), signal: AbortSignal.timeout(15000),
     });
+    if (upstream.status === 429) {
+      const data = await upstream.json().catch(() => null);
+      const res = NextResponse.json(data ?? { status: 429 }, { status: 429, headers });
+      const retryAfter = upstream.headers.get("Retry-After");
+      if (retryAfter) res.headers.set("Retry-After", retryAfter);
+      return logout ? clear(res) : res;
+    }
     if (logout) return clear(new NextResponse(null, { status: upstream.status, headers }));
     if (!upstream.ok) {
       const data = await upstream.json().catch(() => null);

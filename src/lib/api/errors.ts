@@ -1,12 +1,15 @@
 import type { FieldValues, Path, UseFormSetError } from "react-hook-form";
 import type { ProblemDetails, ValidationProblemDetails } from "@/types/api";
+import { cooldownExpiry, retryExpiration, type AuthPolicy } from "@/lib/auth/rate-limit";
 
 export class ApiRequestError extends Error {
   public readonly status: number;
   public readonly problem: ValidationProblemDetails;
   public readonly errors: Record<string, string[]>;
+  public readonly retryAt?: number;
+  public readonly policy?: AuthPolicy;
 
-  constructor(status: number, problem: ValidationProblemDetails) {
+  constructor(status: number, problem: ValidationProblemDetails, retryAt?: number, policy?: AuthPolicy) {
     const message =
       problem.detail ||
       problem.title ||
@@ -16,6 +19,8 @@ export class ApiRequestError extends Error {
     this.status = status;
     this.problem = problem;
     this.errors = problem.errors ?? {};
+    this.retryAt = retryAt;
+    this.policy = policy;
   }
 
   get isValidationError(): boolean {
@@ -43,9 +48,19 @@ export function isApiRequestError(error: unknown): error is ApiRequestError {
   return error instanceof ApiRequestError;
 }
 
+export function isRateLimited(error: unknown): error is ApiRequestError & { status: 429 } {
+  return isApiRequestError(error) && error.status === 429;
+}
+
 export async function parseProblemDetails(
-  response: Response
+  response: Response,
+  policy?: AuthPolicy,
 ): Promise<ApiRequestError> {
+  let retryAt: number | undefined;
+  if (response.status === 429) {
+    retryAt = retryExpiration(response.headers.get("Retry-After"));
+    if (policy) cooldownExpiry(policy, retryAt);
+  }
   const contentType = response.headers.get("content-type") ?? "";
   let problem: ValidationProblemDetails = {
     status: response.status,
@@ -79,7 +94,7 @@ export async function parseProblemDetails(
     problem.detail = "A server error occurred. Please try again shortly.";
   }
 
-  return new ApiRequestError(response.status, problem);
+  return new ApiRequestError(response.status, problem, retryAt, policy);
 }
 
 /**
@@ -90,6 +105,8 @@ export function formatApiError(
   error: unknown,
   fallback = "An unexpected error occurred"
 ): string {
+  // SessionNotice owns this warning, even when several mutations fail together.
+  if (isRateLimited(error) && error.policy === "refresh") return "";
   if (!isApiRequestError(error)) {
     return error instanceof Error ? error.message : fallback;
   }
@@ -114,6 +131,7 @@ export function applyValidationErrorsToForm<TFieldValues extends FieldValues>(
   setError: UseFormSetError<TFieldValues>,
   hiddenFields: string[] = []
 ): string | null {
+  if (isRateLimited(error) && error.policy) return null;
   if (!isApiRequestError(error)) {
     return error instanceof Error ? error.message : "An unexpected error occurred";
   }

@@ -42,7 +42,7 @@ interface NavItem {
 }
 
 export function PortalShell({ children }: { children: ReactNode }) {
-  const { user, isLoading, logout, hasRole, hasPermission, hasAnyPermission } =
+  const { user, isLoading, sessionPaused, logout, hasRole, hasPermission, hasAnyPermission } =
     useAuth();
   const pathname = usePathname();
   const router = useRouter();
@@ -104,7 +104,7 @@ export function PortalShell({ children }: { children: ReactNode }) {
       (isInstructorRoute && !isInstructor && !isAdmin));
 
   useEffect(() => {
-    if (isLoading) return;
+    if (isLoading || sessionPaused) return;
     if (!user) {
       router.replace("/login");
       return;
@@ -112,7 +112,7 @@ export function PortalShell({ children }: { children: ReactNode }) {
     if (unauthorizedForRoute) {
       router.replace(getDefaultPortalPath(user));
     }
-  }, [isLoading, user, unauthorizedForRoute, router]);
+  }, [isLoading, sessionPaused, user, unauthorizedForRoute, router]);
 
   if (isLoading) {
     return (

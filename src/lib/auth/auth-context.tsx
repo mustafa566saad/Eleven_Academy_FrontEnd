@@ -11,7 +11,10 @@ import {
   type ReactNode,
 } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { useCooldown } from "@/components/auth/cooldown";
+import { Button } from "@/components/ui/button";
+import { isRateLimited } from "@/lib/api/errors";
 import { useRouter } from "@/i18n/navigation";
 import {
   apiClient,
@@ -40,6 +43,7 @@ interface AuthContextValue {
   user: UserDto | null;
   isAuthenticated: boolean;
   isLoading: boolean;
+  sessionPaused: boolean;
   login: (payload: LoginRequest) => Promise<AuthResponseDto>;
   loginWithGoogle: (payload: GoogleLoginRequest) => Promise<AuthResponseDto>;
   register: (payload: RegisterRequest) => Promise<AuthResponseDto>;
@@ -52,12 +56,51 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+function SessionNotice() {
+  const { user, sessionPaused, logout } = useAuth();
+  const cooldown = useCooldown("refresh");
+  const t = useTranslations();
+  const [pending, setPending] = useState(false);
+  const [failed, setFailed] = useState(false);
+  if (!user && !sessionPaused) return null;
+
+  async function retry() {
+    setPending(true);
+    setFailed(false);
+    try {
+      if (!(await refreshAccessToken())) setFailed(true);
+    } catch (error) {
+      if (!isRateLimited(error)) setFailed(true);
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <div className="mx-auto w-full max-w-lg">
+      {cooldown.warning}
+      {sessionPaused && (
+        <div className="flex flex-wrap items-center justify-center gap-3 p-4">
+          {failed && <p role="alert">{t("common.error")}</p>}
+          <Button variant="mint" disabled={pending || cooldown.blocked} onClick={retry}>
+            {cooldown.label ?? t(pending ? "common.loading" : "auth.rateLimit.retrySession")}
+          </Button>
+          <Button variant="outline" disabled={pending} onClick={logout}>{t("nav.logout")}</Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const locale = useLocale() as "ar" | "en";
   const router = useRouter();
   const queryClient = useQueryClient();
   const [user, setUser] = useState<UserDto | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [paused, setPaused] = useState(false);
+  const sessionPaused = paused && !user;
+  const loggingOut = useRef(false);
   const prevLocaleRef = useRef<"ar" | "en">(locale);
 
   // Sync apiClient locale synchronously before child queries mount
@@ -72,8 +115,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [locale, queryClient]);
 
   useEffect(() => {
-    setSessionRefreshHandler(setUser);
+    setSessionRefreshHandler((next) => {
+      setPaused(false);
+      setUser(next);
+    });
     setSessionExpiredHandler(() => {
+      setPaused(false);
       queryClient.clear();
       setUser(null);
       router.replace("/login");
@@ -85,6 +132,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         event.key === null
       ) {
         tokenStore.clearSession();
+        setPaused(false);
         queryClient.clear();
         setUser(null);
         router.replace("/login");
@@ -103,10 +151,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      const refreshed = await refreshAccessToken();
-      if (active) {
-        setUser(refreshed?.user ?? null);
-        setIsLoading(false);
+      try {
+        const refreshed = await refreshAccessToken();
+        if (active) setUser(refreshed?.user ?? null);
+      } catch (error) {
+        if (active && isRateLimited(error) && tokenStore.hasSession()) setPaused(true);
+      } finally {
+        if (active) setIsLoading(false);
       }
     }
 
@@ -166,6 +217,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const logout = useCallback(async () => {
+    if (loggingOut.current) return;
+    loggingOut.current = true;
     try {
       if (tokenStore.hasSession()) {
         await apiClient.post(
@@ -177,6 +230,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch {
       // Clear local session regardless of network errors
     } finally {
+      loggingOut.current = false;
+      setPaused(false);
       tokenStore.clearSession();
       queryClient.clear();
       setUser(null);
@@ -189,6 +244,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       isAuthenticated: Boolean(user),
       isLoading,
+      sessionPaused,
       login,
       loginWithGoogle,
       register,
@@ -198,10 +254,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       hasAllPermissions: (ps) => hasAllPermissions(user, ps),
       hasRole: (r) => hasRole(user, r),
     }),
-    [user, isLoading, login, loginWithGoogle, register, logout],
+    [user, isLoading, sessionPaused, login, loginWithGoogle, register, logout],
   );
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      <SessionNotice />
+      {children}
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuth(): AuthContextValue {

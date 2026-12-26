@@ -1,5 +1,6 @@
 import type { AuthResponseDto } from "@/types/auth";
-import { ApiRequestError, parseProblemDetails } from "./errors";
+import { ApiRequestError, isRateLimited, parseProblemDetails } from "./errors";
+import { authPolicy, cooldownExpiry } from "@/lib/auth/rate-limit";
 import { tokenStore } from "@/lib/auth/token-store";
 
 const RAW_BASE_URL =
@@ -55,7 +56,7 @@ function buildUrl(
   locale?: "ar" | "en",
 ): string {
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-  const session = /^\/Auth\/(login|register|google|logout)$/.exec(normalizedPath);
+  const session = /^\/Auth\/(login|register|google|logout|refresh)$/.exec(normalizedPath);
   const url = session && typeof window !== "undefined"
     ? new URL("/api/session/" + session[1], window.location.origin)
     : new URL(getEffectiveApiPrefix() + normalizedPath);
@@ -79,7 +80,7 @@ function buildUrl(
  * concurrent 401 responses await the same POST /api/session/refresh call so rotating
  * refresh tokens are never reused twice across tabs.
  */
-async function performRefreshRequest(): Promise<AuthResponseDto | null> {
+async function performRefreshRequest(signal: AbortSignal): Promise<AuthResponseDto | null> {
   if (!tokenStore.hasSession()) {
     tokenStore.clearSession();
     onSessionExpiredCallback?.();
@@ -87,33 +88,22 @@ async function performRefreshRequest(): Promise<AuthResponseDto | null> {
   }
 
   try {
-    const response = await fetch(`/api/session/refresh?lang=${currentClientLocale}`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Accept-Language": currentClientLocale,
-      },
-      body: "{}",
+    // Check the cooldown inside the lock too, in case another tab just received 429.
+    const data = await apiClient.post<AuthResponseDto>("/Auth/refresh", {}, {
+      skipAuth: true,
+      signal,
     });
-
-    if (!response.ok) {
-      // Only wipe session on explicit auth rejections, not transient 5xx outages
-      if (
-        response.status === 400 ||
-        response.status === 401 ||
-        response.status === 403
-      ) {
-        tokenStore.clearSession();
-        onSessionExpiredCallback?.();
-      }
-      return null;
-    }
-
-    const data = (await response.json()) as AuthResponseDto;
+    if (!tokenStore.hasSession()) return null;
     tokenStore.setSession(data);
     onSessionRefresh?.(data.user);
     return data;
-  } catch {
+  } catch (error) {
+    if (isRateLimited(error)) throw error;
+    // Only wipe session on explicit auth rejections, not transient 5xx outages
+    if (error instanceof ApiRequestError && [400, 401, 403].includes(error.status)) {
+      tokenStore.clearSession();
+      onSessionExpiredCallback?.();
+    }
     return null;
   }
 }
@@ -123,20 +113,24 @@ export async function refreshAccessToken(): Promise<AuthResponseDto | null> {
 
   refreshPromise = (async () => {
     try {
+      const signal = AbortSignal.timeout(20_000);
       if (
         typeof navigator !== "undefined" &&
         "locks" in navigator &&
         typeof navigator.locks?.request === "function"
       ) {
-        return await navigator.locks.request("eleven_auth_refresh", () =>
-          performRefreshRequest(),
+        return await navigator.locks.request("eleven_auth_refresh", { signal }, () =>
+          performRefreshRequest(signal),
         );
       }
-      return await performRefreshRequest();
-    } finally {
-      refreshPromise = null;
+      return await performRefreshRequest(signal);
+    } catch (error) {
+      if (isRateLimited(error)) throw error;
+      return null;
     }
-  })();
+  })().finally(() => {
+    refreshPromise = null;
+  });
 
   return refreshPromise;
 }
@@ -193,7 +187,10 @@ async function executeFetch(
           resolve(new Response([204, 205, 304].includes(xhr.status) ? null : xhr.responseText, {
             status: xhr.status,
             statusText: xhr.statusText,
-            headers: { "Content-Type": xhr.getResponseHeader("Content-Type") ?? "" },
+            headers: {
+              "Content-Type": xhr.getResponseHeader("Content-Type") ?? "",
+              "Retry-After": xhr.getResponseHeader("Retry-After") ?? "",
+            },
           }));
         };
         xhr.send(body);
@@ -219,24 +216,41 @@ export async function apiFetch<T>(
   options: ApiRequestOptions = {},
 ): Promise<T> {
   const url = buildUrl(path, options.params, options.locale);
-  const accessToken = options.skipAuth ? null : tokenStore.getAccessToken();
+  const policy = authPolicy(path);
+  if (policy) {
+    const retryAt = cooldownExpiry(policy);
+    if (retryAt && path === "/Auth/logout") {
+      // The same-origin route still needs to expire the HttpOnly cookie.
+      options = { ...options, headers: { ...options.headers, "X-Local-Logout": "1" } };
+    } else if (retryAt) {
+      throw new ApiRequestError(429, { status: 429 }, retryAt, policy);
+    }
+  }
+  const protectedRequest = !options.skipAuth && !policy && typeof window !== "undefined";
+  let accessToken = options.skipAuth ? null : tokenStore.getAccessToken();
+  const needsRefresh = protectedRequest && !accessToken && tokenStore.hasSession();
+  if (needsRefresh) {
+    await refreshAccessToken();
+    accessToken = tokenStore.getAccessToken();
+    if (!accessToken) throw new ApiRequestError(401, { status: 401 });
+  }
 
   let response = await executeFetch(url, options, accessToken);
 
   // On 401, attempt a single queued refresh and retry once
-  if (
-    response.status === 401 &&
-    !options.skipAuth &&
-    typeof window !== "undefined"
-  ) {
-    const refreshed = await refreshAccessToken();
-    if (refreshed?.accessToken) {
-      response = await executeFetch(url, options, refreshed.accessToken);
+  if (response.status === 401 && protectedRequest && !needsRefresh) {
+    // A delayed 401 may belong to a token already replaced by another request.
+    const current = tokenStore.getAccessToken();
+    const fresh = current && current !== accessToken
+      ? current
+      : (await refreshAccessToken()) && tokenStore.getAccessToken();
+    if (fresh && ["GET", "HEAD", "OPTIONS"].includes((options.method ?? "GET").toUpperCase())) {
+      response = await executeFetch(url, options, fresh);
     }
   }
 
   if (!response.ok) {
-    throw await parseProblemDetails(response);
+    throw await parseProblemDetails(response, policy);
   }
 
   // An upstream redirect can return a successful HTML page instead of an

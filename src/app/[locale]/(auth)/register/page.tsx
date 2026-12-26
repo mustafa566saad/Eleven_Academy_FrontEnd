@@ -1,6 +1,7 @@
 "use client";
 
 import { AccentText } from "@/components/shared/accent-text";
+import { useCooldown } from "@/components/auth/cooldown";
 
 import { Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -45,6 +46,7 @@ function RegisterForm() {
   const returnPath = useSearchParams().get("redirect");
   const enrollment = returnPath?.startsWith("/enroll?") ? returnPath : null;
   const t = useTranslations("auth");
+  const cooldown = useCooldown("auth-general");
   const locale = useLocale() as AppLocale;
   const rtl = isRtlLocale(locale);
   const ArrowIcon = rtl ? ArrowLeft : ArrowRight;
@@ -128,7 +130,8 @@ function RegisterForm() {
         </p>
       </m.div>
 
-      {serverError && (
+      {cooldown.warning}
+      {serverError && !cooldown.blocked && (
         <m.div
           initial={{ opacity: 0, y: -6 }}
           animate={{ opacity: 1, y: 0 }}
@@ -140,7 +143,7 @@ function RegisterForm() {
       )}
 
       {/* Google Sign-Up UI hidden; GoogleAuthButton & useAuth().loginWithGoogle remain available to re-enable later */}
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+      <form onSubmit={cooldown.guard(handleSubmit(onSubmit))} className="space-y-4" noValidate>
         <m.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -330,11 +333,11 @@ function RegisterForm() {
         >
           <button
             type="submit"
-            disabled={isSubmitting}
+            disabled={isSubmitting || cooldown.blocked}
             className="group relative inline-flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-eleven-mint px-6 text-base font-bold text-eleven-obsidian shadow-[0_8px_28px_rgba(0,254,162,0.22)] transition hover:bg-eleven-mint/95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-eleven-mint focus-visible:ring-offset-2 focus-visible:ring-offset-eleven-obsidian disabled:cursor-not-allowed disabled:opacity-60"
           >
             <span className="shimmer-sweep pointer-events-none absolute inset-0" />
-            {isSubmitting ? (
+            {cooldown.label ?? (isSubmitting ? (
               <Loader2
                 className="relative z-10 h-4 w-4 animate-spin"
                 aria-hidden="true"
@@ -347,7 +350,7 @@ function RegisterForm() {
                   aria-hidden="true"
                 />
               </>
-            )}
+            ))}
           </button>
         </m.div>
       </form>

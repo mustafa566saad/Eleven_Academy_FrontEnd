@@ -11,11 +11,14 @@ import { z } from "zod";
 import { CheckCircle2, AlertCircle } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { confirmEmail, resendConfirmation } from "@/lib/api/endpoints/auth";
-import { applyValidationErrorsToForm, isApiRequestError } from "@/lib/api/errors";
+import { applyValidationErrorsToForm, isApiRequestError, isRateLimited } from "@/lib/api/errors";
+import { useCooldown } from "@/components/auth/cooldown";
 import { Button } from "@/components/ui/button";
 
 export default function ConfirmEmailPage() {
   const t = useTranslations("auth");
+  const cooldown = useCooldown("email-confirmation");
+  const [attempt, setAttempt] = useState(0);
   const resendSchema = z.object({
     email: z.string().email(t("validation.emailInvalid")),
   });
@@ -24,7 +27,7 @@ export default function ConfirmEmailPage() {
   const userId = searchParams.get("userId");
   const token = searchParams.get("token");
 
-  const [status, setStatus] = useState<"checking" | "success" | "error">(
+  const [status, setStatus] = useState<"checking" | "success" | "error" | "limited">(
     userId && token ? "checking" : "error"
   );
   const [errorMessage, setErrorMessage] = useState<string | null>(
@@ -52,6 +55,11 @@ export default function ConfirmEmailPage() {
         if (active) setStatus("success");
       } catch (err) {
         if (active) {
+          if (isRateLimited(err)) {
+            setStatus("limited");
+            setErrorMessage(null);
+            return;
+          }
           setStatus("error");
           setErrorMessage(
             isApiRequestError(err) ? err.message : t("confirmEmailMissing")
@@ -60,14 +68,16 @@ export default function ConfirmEmailPage() {
       }
     }
 
-    void verify();
+    // Skip the discarded effect during Strict Mode's mount check.
+    queueMicrotask(() => { if (active) void verify(); });
     return () => {
       active = false;
     };
-  }, [userId, token, t]);
+  }, [userId, token, t, attempt]);
 
   async function onResend(values: ResendFormValues) {
     setResendSent(false);
+    setErrorMessage(null);
     try {
       await resendConfirmation({ email: values.email.trim() });
       setResendSent(true);
@@ -108,18 +118,35 @@ export default function ConfirmEmailPage() {
         </div>
       )}
 
-      {status === "error" && (
+      {(status === "error" || status === "limited") && (
         <div className="mt-5 space-y-6">
-          <div
-            role="alert"
-            className="flex items-start gap-3 rounded-xl border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-200"
-          >
-            <AlertCircle
-              className="mt-0.5 h-5 w-5 shrink-0 text-red-400"
-              aria-hidden="true"
-            />
-            <p>{errorMessage || t("confirmEmailMissing")}</p>
-          </div>
+          {cooldown.warning}
+          {errorMessage && !cooldown.blocked && (
+            <div
+              role="alert"
+              className="flex items-start gap-3 rounded-xl border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-200"
+            >
+              <AlertCircle
+                className="mt-0.5 h-5 w-5 shrink-0 text-red-400"
+                aria-hidden="true"
+              />
+              <p>{errorMessage}</p>
+            </div>
+          )}
+          {status === "limited" && (
+            <Button
+              type="button"
+              variant="mint"
+              className="w-full"
+              disabled={cooldown.blocked || isSubmitting}
+              onClick={() => {
+                setStatus("checking");
+                setAttempt((value) => value + 1);
+              }}
+            >
+              {cooldown.label ?? t("rateLimit.retryConfirmation")}
+            </Button>
+          )}
 
           <div className="border-t border-eleven-teal/50 pt-5">
             <h2 className="text-sm font-semibold text-white">
@@ -132,7 +159,7 @@ export default function ConfirmEmailPage() {
               </p>
             ) : (
               <form
-                onSubmit={handleSubmit(onResend)}
+                onSubmit={cooldown.guard(handleSubmit(onResend))}
                 className="mt-3 space-y-3"
                 noValidate
               >
@@ -163,10 +190,10 @@ export default function ConfirmEmailPage() {
                   type="submit"
                   variant="mint"
                   size="lg"
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || cooldown.blocked}
                   className="w-full"
                 >
-                  {isSubmitting ? "..." : t("resendConfirmationButton")}
+                  {cooldown.label ?? (isSubmitting ? "..." : t("resendConfirmationButton"))}
                 </Button>
               </form>
             )}

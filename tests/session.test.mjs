@@ -49,3 +49,33 @@ test("session keeps rotating refresh tokens server-side and clears on logout", a
   }
   assert.equal(counter, 3);
 });
+
+test("session forwards 429 details and Retry-After, clearing the cookie only for logout", async (t) => {
+  const problem = { status: 429, title: "Too many requests", detail: "Wait." };
+  t.mock.method(global, "fetch", async () => Response.json(problem, {
+    status: 429, headers: { "retry-after": "15", "Content-Type": "application/problem+json" },
+  }));
+  for (const action of ["login", "register", "google", "refresh", "logout"]) {
+    const res = await post(action, "__Host-eleven_refresh=private");
+    assert.equal(res.status, 429);
+    assert.equal(res.headers.get("Retry-After"), "15");
+    assert.deepEqual(await res.json(), problem);
+    assert.equal(res.headers.has("set-cookie"), action === "logout");
+  }
+});
+
+test("local logout clears the refresh cookie without attempting revocation", async (t) => {
+  const upstream = t.mock.method(global, "fetch", async () => new Response(null));
+  const request = new NextRequest(origin + "/api/session/logout", {
+    method: "POST",
+    headers: {
+      origin, cookie: "__Host-eleven_refresh=private",
+      "content-type": "application/json", "X-Local-Logout": "1",
+    },
+    body: "{}",
+  });
+  const res = await route.POST(request, { params: Promise.resolve({ action: "logout" }) });
+  assert.equal(res.status, 204);
+  assert.match(res.headers.get("set-cookie"), /Max-Age=0/);
+  assert.equal(upstream.mock.callCount(), 0);
+});

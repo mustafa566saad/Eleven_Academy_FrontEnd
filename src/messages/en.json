@@ -56,6 +56,19 @@
     }
   },
   "auth": {
+    "rateLimit": {
+      "title": "Too many requests",
+      "login": "Too many login attempts.",
+      "forgotPassword": "Too many password reset requests.",
+      "refresh": "Your session can’t be refreshed right now.",
+      "emailConfirmation": "Too many email confirmation requests.",
+      "general": "Too many account requests.",
+      "retryAfter": "You can try again in <clock>{time}</clock>.",
+      "retryButton": "Try again in <clock>{time}</clock>",
+      "availableAgain": "You can try again now.",
+      "retrySession": "Refresh session",
+      "retryConfirmation": "Confirm email"
+    },
     "nameInvalid": "Enter a name using letters without numbers.",
     "phoneInvalid": "Enter a phone number with 7 to 15 digits or leave this field blank.",
     "resetCode": "Password reset code",

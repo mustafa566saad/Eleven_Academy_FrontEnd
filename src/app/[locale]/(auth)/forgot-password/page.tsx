@@ -1,6 +1,7 @@
 "use client";
 
 import { AccentText } from "@/components/shared/accent-text";
+import { useCooldown } from "@/components/auth/cooldown";
 
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -15,6 +16,7 @@ import { Button } from "@/components/ui/button";
 
 export default function ForgotPasswordPage() {
   const t = useTranslations("auth");
+  const cooldown = useCooldown("forgot-password");
   const forgotSchema = z.object({
     email: z.string().email(t("validation.emailInvalid")),
   });
@@ -72,7 +74,8 @@ export default function ForgotPasswordPage() {
         </div>
       ) : (
         <>
-          {serverError && (
+          {cooldown.warning}
+          {serverError && !cooldown.blocked && (
             <div
               role="alert"
               className="mb-4 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200"
@@ -82,7 +85,7 @@ export default function ForgotPasswordPage() {
           )}
 
           <form
-            onSubmit={handleSubmit(onSubmit)}
+            onSubmit={cooldown.guard(handleSubmit(onSubmit))}
             className="space-y-4"
             noValidate
           >
@@ -113,10 +116,10 @@ export default function ForgotPasswordPage() {
               type="submit"
               variant="mint"
               size="lg"
-              disabled={isSubmitting}
+              disabled={isSubmitting || cooldown.blocked}
               className="w-full"
             >
-              {isSubmitting ? "..." : t("forgotPasswordButton")}
+              {cooldown.label ?? (isSubmitting ? "..." : t("forgotPasswordButton"))}
             </Button>
           </form>
 

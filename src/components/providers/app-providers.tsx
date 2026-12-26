@@ -17,7 +17,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
             retry: (failureCount, error) => {
               if (
                 isApiRequestError(error) &&
-                [400, 401, 403, 404, 409].includes(error.status)
+                [400, 401, 403, 404, 409, 429].includes(error.status)
               ) {
                 return false;
               }

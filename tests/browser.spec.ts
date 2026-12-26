@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import data from "./fixtures/admissions.json";
+import data from "./fixtures/admissions.json" with { type: "json" };
 const enrollment = "/enroll?packageId=" + data.packages.items[0].id;
 const me = "/student/enrollment-requests",
   staff = "/admin/enrollment-requests",

@@ -32,11 +32,11 @@ function setSessionCookie(active: boolean) {
 
 export const tokenStore = {
   getAccessToken(): string | null {
-    return inMemoryAccessToken;
+    return this.isAccessTokenExpiringSoon(0) ? null : inMemoryAccessToken;
   },
 
   isAccessTokenExpiringSoon(bufferMs = 30_000): boolean {
-    if (!inMemoryAccessToken || !inMemoryExpiresAt) return true;
+    if (!inMemoryAccessToken || !inMemoryExpiresAt || !Number.isFinite(inMemoryExpiresAt)) return true;
     return Date.now() + bufferMs >= inMemoryExpiresAt;
   },
 

@@ -3,6 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Loader2 } from "lucide-react";
+import { useCooldown } from "./cooldown";
+import { cooldownExpiry } from "@/lib/auth/rate-limit";
+import { isRateLimited } from "@/lib/api/errors";
+import { Button } from "@/components/ui/button";
 
 interface GoogleCredentialResponse {
   credential?: string;
@@ -132,13 +136,28 @@ interface GoogleAuthButtonProps {
   disabled?: boolean;
 }
 
-export function GoogleAuthButton({
+export function GoogleAuthButton(props: GoogleAuthButtonProps) {
+  const cooldown = useCooldown("auth-general");
+  return (
+    <>
+      {cooldown.warning}
+      {cooldown.blocked ? (
+        <Button type="button" disabled className="w-full">{cooldown.label}</Button>
+      ) : (
+        <GoogleSignIn {...props} />
+      )}
+    </>
+  );
+}
+
+function GoogleSignIn({
   mode,
   onCredential,
   onError,
   disabled = false,
 }: GoogleAuthButtonProps) {
   const t = useTranslations("auth");
+  const exchanging = useRef(false);
   const locale = useLocale();
   const containerRef = useRef<HTMLDivElement>(null);
   const onCredentialRef = useRef(onCredential);
@@ -197,17 +216,20 @@ export function GoogleAuthButton({
           auto_select: false,
           cancel_on_tap_outside: true,
           callback: async (response: GoogleCredentialResponse) => {
+            if (cancelled || disabled || exchanging.current || cooldownExpiry("auth-general")) return;
             if (!response.credential) {
               onErrorRef.current?.(t("googleLoadError"));
               return;
             }
+            exchanging.current = true;
             setIsExchanging(true);
             try {
               await onCredentialRef.current(response.credential);
+            } catch (error) {
+              if (!isRateLimited(error)) onErrorRef.current?.(t("googleLoadError"));
             } finally {
-              if (!cancelled) {
-                setIsExchanging(false);
-              }
+              exchanging.current = false;
+              setIsExchanging(false);
             }
           },
         });
@@ -237,7 +259,7 @@ export function GoogleAuthButton({
       cancelled = true;
       resizeObserver?.disconnect();
     };
-  }, [clientId, locale, mode, t]);
+  }, [clientId, locale, mode, t, disabled]);
 
   // Fallback button when NEXT_PUBLIC_GOOGLE_CLIENT_ID is not yet set or script fails
   if (!clientId || scriptFailed) {
@@ -262,6 +284,7 @@ export function GoogleAuthButton({
     <div className="relative w-full">
       <div
         ref={containerRef}
+        inert={disabled || isExchanging}
         className={`flex min-h-[44px] w-full items-center justify-center overflow-hidden rounded-xl transition-opacity ${
           disabled || isExchanging ? "pointer-events-none opacity-45" : ""
         }`}

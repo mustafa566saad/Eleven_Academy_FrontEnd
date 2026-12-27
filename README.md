@@ -54,20 +54,7 @@ The App Router contains **6 public, 5 authentication and 30 portal page files** 
 
 I split the frontend into route groups, feature components and a shared API client. I kept a small server-side session layer for operations that need the refresh cookie.
 
-```mermaid
-flowchart TD
-  Visitor["Public catalog · English and Arabic"] --> UI["Next.js App Router"]
-  Portal["Student · Instructor · Admin"] --> UI
-  UI --> Forms["React Hook Form + Zod"]
-  UI --> Query["TanStack Query"]
-  Forms --> Client["Typed API client"]
-  Query --> Client
-  Client --> Session["/api/session/* · Next.js route handler"]
-  Client --> Rewrite["/api/v1/* · Same-origin rewrite"]
-  Session --> API["ASP.NET Core REST API"]
-  Rewrite --> API
-  Session <--> Cookie["HttpOnly refresh cookie"]
-```
+![Architecture of the bilingual Next.js frontend, shared API client, session handler and ASP.NET Core API](images/architecture.svg)
 
 **Request flow.** A browser request for a quote goes through the same-origin API rewrite. Login and refresh use the session route. That route keeps the refresh token in an HttpOnly cookie and returns the access token, expiration and user profile to the browser. The access token stays in memory.
 

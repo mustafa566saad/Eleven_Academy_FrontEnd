@@ -6,6 +6,7 @@ test("duplicate email, pending registration, resend timer and email correction",
   let attempts = 0;
   await page.route("**/api/session/register*", route => {
     expect(route.request().postDataJSON().address).toBe("شارع الاختبار، الإسكندرية");
+    expect(route.request().postDataJSON().phone).toBe("01012345678");
     return route.fulfill(
       ++attempts === 1
         ? { status: 409, json: { title: "Auth.EmailAlreadyExists" } }
@@ -24,6 +25,11 @@ test("duplicate email, pending registration, resend timer and email correction",
   await expect(page.locator("#address-error")).toContainText("Enter your address");
   expect(attempts).toBe(0);
   await page.locator("#address").fill("  شارع الاختبار، الإسكندرية  ");
+  await expect(page.locator('label[for="phone"]')).toHaveText("Mobile number *");
+  await page.locator('button[type="submit"]').click();
+  await expect(page.locator("#phone-error")).toContainText("Enter your mobile number");
+  expect(attempts).toBe(0);
+  await page.locator("#phone").fill("٠١٠١٢٣٤٥٦٧٨");
   await page.locator('button[type="submit"]').click();
   await expect(page.locator("#email-error")).toContainText("already registered");
   await page.locator("#email").fill(email);

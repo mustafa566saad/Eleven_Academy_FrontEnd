@@ -70,7 +70,8 @@
       "retryConfirmation": "Confirm email"
     },
     "nameInvalid": "Enter a name using letters without numbers.",
-    "phoneInvalid": "Enter a phone number with 7 to 15 digits or leave this field blank.",
+    "phoneRequired": "Enter your mobile number to complete registration.",
+    "phoneInvalid": "Enter a mobile number with 7 to 15 digits.",
     "resetCode": "Password reset code",
     "resetHelp": "Open the link in your email or enter the reset code from the message.",
     "resetLink": "Request a new reset link",
@@ -110,7 +111,7 @@
     "confirmPassword": "Confirm new password",
     "firstName": "First name",
     "lastName": "Last name",
-    "phone": "Phone number (optional)",
+    "phone": "Mobile number",
     "address": "Address",
     "addressPlaceholder": "Street, district, city",
     "addressRequired": "Enter your address to complete registration.",

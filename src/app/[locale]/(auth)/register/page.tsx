@@ -36,7 +36,7 @@ type RegisterFormValues = {
   firstName: string;
   lastName: string;
   email: string;
-  phone?: string;
+  phone: string;
   address: string;
   password: string;
 };
@@ -69,15 +69,13 @@ function RegisterForm() {
       firstName: name(t("validation.firstNameMin")),
       lastName: name(t("validation.lastNameMin")),
       email: z.string().trim().email(t("validation.emailInvalid")),
-      phone: z.string().trim()
+      phone: z.string().trim().min(1, t("phoneRequired")).max(50, t("phoneInvalid"))
         .transform((value) => value
           .replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
           .replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit))))
         .refine((value) => {
-          if (!value) return true;
           return /^\+?[\d ()-]+$/.test(value) && /^\d{7,15}$/.test(value.replace(/\D/g, ""));
-        }, t("phoneInvalid"))
-        .optional(),
+        }, t("phoneInvalid")),
       address: z.string().trim().min(1, t("addressRequired")).max(300, t("addressTooLong")),
       password: z.string().min(8, t("validation.passwordMinRegister")),
     });
@@ -108,7 +106,7 @@ function RegisterForm() {
         firstName: values.firstName.trim(),
         lastName: values.lastName.trim(),
         email: values.email.trim(),
-        phone: values.phone?.trim() || null,
+        phone: values.phone,
         address: values.address,
         password: values.password,
       });
@@ -265,7 +263,7 @@ function RegisterForm() {
             htmlFor="phone"
             className="mb-1.5 block text-sm font-medium text-eleven-alabaster"
           >
-            {t("phone")}
+            {t("phone")} <span aria-hidden="true">*</span>
           </label>
           <div className="relative">
             <Phone
@@ -275,6 +273,8 @@ function RegisterForm() {
             <input
               id="phone"
               type="tel"
+              required
+              maxLength={50}
               dir="ltr"
               autoComplete="tel"
               placeholder={t("phonePlaceholder")}

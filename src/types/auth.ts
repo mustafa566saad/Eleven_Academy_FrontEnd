@@ -36,7 +36,7 @@ export interface RegisterRequest {
   password: string;
   firstName: string;
   lastName: string;
-  phone?: string | null;
+  phone: string;
   address: string;
 }
 

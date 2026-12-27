@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { BrandLogo } from "@/components/shared/brand-logo";
 import { PublicHeader } from "@/components/public/public-header";
+import { SocialLinks } from "@/components/public/social-links";
 import { ScrollProgressBar } from "@/components/motion/scroll-progress-bar";
 
 export default async function PublicLayout({
@@ -60,8 +61,12 @@ export default async function PublicLayout({
             </nav>
           </div>
 
-          <div className="mt-8 border-t border-eleven-teal/40 pt-6 text-xs text-eleven-silver/70">
-            © {new Date().getFullYear()} Eleven Academy. All rights reserved.
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-5 border-t border-eleven-teal/40 pt-6 text-xs text-eleven-silver/70">
+            <div id="contact" tabIndex={-1} className="scroll-mt-20 rounded-xl p-2 target:ring-1 target:ring-eleven-mint/60">
+              <h2 className="mb-2 text-sm font-semibold text-eleven-mint">{tNav("contactUs")}</h2>
+              <SocialLinks />
+            </div>
+            <span>© {new Date().getFullYear()} Eleven Academy. All rights reserved.</span>
           </div>
         </div>
       </footer>

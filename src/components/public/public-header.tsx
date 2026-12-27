@@ -23,6 +23,7 @@ export function PublicHeader() {
     { href: "/courses", label: tNav("courses") },
     { href: "/packages", label: tNav("packages") },
     { href: "/instructors", label: tNav("instructors") },
+    { href: "#contact", label: tNav("contactUs") },
   ];
 
   const portalHref = getDefaultPortalPath(user);
@@ -52,16 +53,17 @@ export function PublicHeader() {
 
         <nav
           aria-label="Primary"
-          className="hidden md:flex items-center gap-1 text-sm font-medium"
+          className="hidden lg:flex items-center gap-1 text-sm font-medium"
         >
           {navLinks.map((item) => {
+            const NavLink = item.href === "#contact" ? "a" : Link;
             const active =
               item.href === "/"
                 ? pathname === "/"
                 : pathname === item.href ||
                   pathname.startsWith(`${item.href}/`);
             return (
-              <Link
+              <NavLink
                 key={item.href}
                 href={item.href}
                 className={cn(
@@ -79,12 +81,12 @@ export function PublicHeader() {
                   />
                 )}
                 {item.label}
-              </Link>
+              </NavLink>
             );
           })}
         </nav>
 
-        <div className="hidden md:flex items-center gap-3">
+        <div className="hidden lg:flex items-center gap-3">
           <LocaleSwitcher />
           <m.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
             <Link
@@ -97,7 +99,7 @@ export function PublicHeader() {
         </div>
 
         {/* Mobile controls (44x44px minimum touch target) */}
-        <div className="flex items-center gap-2 md:hidden">
+        <div className="flex items-center gap-2 lg:hidden">
           <LocaleSwitcher className="h-11 px-3" />
           <button
             type="button"
@@ -124,20 +126,21 @@ export function PublicHeader() {
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden border-t border-eleven-teal/60 bg-eleven-obsidian md:hidden"
+            className="overflow-hidden border-t border-eleven-teal/60 bg-eleven-obsidian lg:hidden"
           >
             <nav
               aria-label="Mobile Primary"
               className="flex flex-col gap-1 px-4 pb-6 pt-3"
             >
               {navLinks.map((item) => {
+                const NavLink = item.href === "#contact" ? "a" : Link;
                 const active =
                   item.href === "/"
                     ? pathname === "/"
                     : pathname === item.href ||
                       pathname.startsWith(`${item.href}/`);
                 return (
-                  <Link
+                  <NavLink
                     key={item.href}
                     href={item.href}
                     onClick={() => setMobileOpen(false)}
@@ -149,7 +152,7 @@ export function PublicHeader() {
                     )}
                   >
                     {item.label}
-                  </Link>
+                  </NavLink>
                 );
               })}
               <div className="mt-3 flex flex-col gap-2 border-t border-eleven-teal/50 pt-3">

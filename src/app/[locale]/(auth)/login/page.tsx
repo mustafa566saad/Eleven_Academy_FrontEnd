@@ -23,7 +23,8 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { isRtlLocale, type AppLocale } from "@/i18n/routing";
 import { useAuth } from "@/lib/auth/auth-context";
 import { getDefaultPortalPath } from "@/lib/auth/rbac";
-import { applyValidationErrorsToForm } from "@/lib/api/errors";
+import { applyValidationErrorsToForm, isApiRequestError } from "@/lib/api/errors";
+import { PendingEmail } from "@/components/auth/pending-email";
 import { AuthModeTabs } from "@/components/auth/auth-mode-tabs";
 
 const EXPO_EASE = [0.22, 1, 0.36, 1] as const;
@@ -46,12 +47,13 @@ export default function LoginPage() {
   const redirect = searchParams.get("redirect");
   const enrollment = redirect?.startsWith("/enroll?") ? redirect : null;
   const [serverError, setServerError] = useState<string | null>(null);
+  const [pendingEmail, setPendingEmail] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
 
   const loginSchema = useMemo(
     () =>
       z.object({
-        email: z.string().email(t("validation.emailInvalid")),
+        email: z.string().trim().email(t("validation.emailInvalid")),
         password: z.string().min(6, t("validation.passwordMinLogin")),
       }),
     [t],
@@ -93,9 +95,17 @@ export default function LoginPage() {
       });
       redirectAfterAuth(res.user);
     } catch (err) {
+      if (isApiRequestError(err) && err.problem.title === "Auth.EmailNotConfirmed") {
+        setPendingEmail(values.email);
+        return;
+      }
       const msg = applyValidationErrorsToForm(err, setError);
       if (msg) setServerError(msg);
     }
+  }
+
+  if (pendingEmail) {
+    return <PendingEmail email={pendingEmail} fromLogin onBack={() => setPendingEmail(null)} />;
   }
 
   return (

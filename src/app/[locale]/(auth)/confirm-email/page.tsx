@@ -13,11 +13,13 @@ import { Link } from "@/i18n/navigation";
 import { confirmEmail, resendConfirmation } from "@/lib/api/endpoints/auth";
 import { applyValidationErrorsToForm, isApiRequestError, isRateLimited } from "@/lib/api/errors";
 import { useCooldown } from "@/components/auth/cooldown";
+import { cooldownExpiry } from "@/lib/auth/rate-limit";
 import { Button } from "@/components/ui/button";
 
 export default function ConfirmEmailPage() {
   const t = useTranslations("auth");
   const cooldown = useCooldown("email-confirmation");
+  const resend = useCooldown("resend");
   const [attempt, setAttempt] = useState(0);
   const resendSchema = z.object({
     email: z.string().email(t("validation.emailInvalid")),
@@ -76,6 +78,7 @@ export default function ConfirmEmailPage() {
   }, [userId, token, t, attempt]);
 
   async function onResend(values: ResendFormValues) {
+    if (cooldownExpiry("resend")) return;
     setResendSent(false);
     setErrorMessage(null);
     try {
@@ -153,11 +156,11 @@ export default function ConfirmEmailPage() {
               {t("resendConfirmationTitle")}
             </h2>
 
-            {resendSent ? (
+            {resendSent && (
               <p className="mt-3 rounded-lg border border-eleven-mint/40 bg-eleven-mint/10 p-3 text-sm text-eleven-mint">
                 {t("resendConfirmationSent")}
               </p>
-            ) : (
+            )}
               <form
                 onSubmit={cooldown.guard(handleSubmit(onResend))}
                 className="mt-3 space-y-3"
@@ -190,13 +193,12 @@ export default function ConfirmEmailPage() {
                   type="submit"
                   variant="mint"
                   size="lg"
-                  disabled={isSubmitting || cooldown.blocked}
+                  disabled={isSubmitting || cooldown.blocked || resend.blocked}
                   className="w-full"
                 >
-                  {cooldown.label ?? (isSubmitting ? "..." : t("resendConfirmationButton"))}
+                  {cooldown.label ?? resend.label ?? (isSubmitting ? "..." : t("resendConfirmationButton"))}
                 </Button>
               </form>
-            )}
           </div>
 
           <p className="text-center text-sm text-eleven-silver">

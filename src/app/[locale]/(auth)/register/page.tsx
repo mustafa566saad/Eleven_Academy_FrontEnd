@@ -18,14 +18,16 @@ import {
   Loader2,
   Lock,
   Mail,
+  MapPin,
   Phone,
   User,
 } from "lucide-react";
-import { Link, useRouter } from "@/i18n/navigation";
+import { Link } from "@/i18n/navigation";
 import { isRtlLocale, type AppLocale } from "@/i18n/routing";
 import { useAuth } from "@/lib/auth/auth-context";
-import { getDefaultPortalPath } from "@/lib/auth/rbac";
-import { applyValidationErrorsToForm } from "@/lib/api/errors";
+import { PendingEmail } from "@/components/auth/pending-email";
+import { startResendCooldown } from "@/lib/auth/rate-limit";
+import { applyValidationErrorsToForm, isApiRequestError } from "@/lib/api/errors";
 import { AuthModeTabs } from "@/components/auth/auth-mode-tabs";
 
 const EXPO_EASE = [0.22, 1, 0.36, 1] as const;
@@ -35,6 +37,7 @@ type RegisterFormValues = {
   lastName: string;
   email: string;
   phone?: string;
+  address: string;
   password: string;
 };
 
@@ -52,7 +55,7 @@ function RegisterForm() {
   const ArrowIcon = rtl ? ArrowLeft : ArrowRight;
 
   const { register: registerAccount } = useAuth();
-  const router = useRouter();
+  const [pendingEmail, setPendingEmail] = useState<string | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -65,7 +68,7 @@ function RegisterForm() {
     return z.object({
       firstName: name(t("validation.firstNameMin")),
       lastName: name(t("validation.lastNameMin")),
-      email: z.string().email(t("validation.emailInvalid")),
+      email: z.string().trim().email(t("validation.emailInvalid")),
       phone: z.string().trim()
         .transform((value) => value
           .replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
@@ -75,6 +78,7 @@ function RegisterForm() {
           return /^\+?[\d ()-]+$/.test(value) && /^\d{7,15}$/.test(value.replace(/\D/g, ""));
         }, t("phoneInvalid"))
         .optional(),
+      address: z.string().trim().min(1, t("addressRequired")).max(300, t("addressTooLong")),
       password: z.string().min(8, t("validation.passwordMinRegister")),
     });
   }, [t]);
@@ -82,6 +86,7 @@ function RegisterForm() {
   const {
     register,
     handleSubmit,
+    resetField,
     setError,
     formState: { errors, isSubmitting },
   } = useForm<RegisterFormValues>({
@@ -91,6 +96,7 @@ function RegisterForm() {
       lastName: "",
       email: "",
       phone: "",
+      address: "",
       password: "",
     },
   });
@@ -98,18 +104,30 @@ function RegisterForm() {
   async function onSubmit(values: RegisterFormValues) {
     setServerError(null);
     try {
-      const res = await registerAccount({
+      await registerAccount({
         firstName: values.firstName.trim(),
         lastName: values.lastName.trim(),
         email: values.email.trim(),
         phone: values.phone?.trim() || null,
+        address: values.address,
         password: values.password,
       });
-      router.replace(enrollment ?? getDefaultPortalPath(res.user));
+      resetField("password");
+      setShowPassword(false);
+      startResendCooldown();
+      setPendingEmail(values.email);
     } catch (err) {
+      if (isApiRequestError(err) && err.status === 409) {
+        setError("email", { type: "duplicate", message: t("emailAlreadyExists") }, { shouldFocus: true });
+        return;
+      }
       const msg = applyValidationErrorsToForm(err, setError);
       if (msg) setServerError(msg);
     }
+  }
+
+  if (pendingEmail) {
+    return <PendingEmail email={pendingEmail} redirect={enrollment} onBack={() => setPendingEmail(null)} />;
   }
 
   return (
@@ -270,6 +288,33 @@ function RegisterForm() {
             <p id="phone-error" role="alert" className="mt-1 text-xs text-red-400">{errors.phone.message}</p>
           )}
         </m.div>
+
+        <div>
+          <label htmlFor="address" className="mb-1.5 block text-sm font-medium text-eleven-alabaster">
+            {t("address")} <span aria-hidden="true">*</span>
+          </label>
+          <div className="relative">
+            <MapPin
+              className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-eleven-silver/70"
+              aria-hidden="true"
+            />
+            <input
+              id="address"
+              type="text"
+              required
+              maxLength={300}
+              autoComplete="street-address"
+              placeholder={t("addressPlaceholder")}
+              {...register("address")}
+              aria-invalid={Boolean(errors.address)}
+              aria-describedby={errors.address ? "address-error" : undefined}
+              className="h-11 w-full rounded-xl border border-eleven-teal/70 bg-eleven-obsidian/90 pe-4 ps-10 text-sm text-white placeholder:text-eleven-silver/45 transition focus:border-eleven-mint focus:outline-none focus:ring-1 focus:ring-eleven-mint"
+            />
+          </div>
+          {errors.address && (
+            <p id="address-error" role="alert" className="mt-1 text-xs text-red-400">{errors.address.message}</p>
+          )}
+        </div>
 
         <m.div
           initial={{ opacity: 0, y: 10 }}

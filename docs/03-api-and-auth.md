@@ -61,7 +61,7 @@ interface PagedResult<T> {
 
 | Method | Endpoint | Payload / Query | Notes |
 |---|---|---|---|
-| `POST` | `/api/v1/Auth/register` | `{ email, password, firstName, lastName, phone? }` | Returns `AuthResponseDto` |
+| `POST` | `/api/v1/Auth/register` | `{ email, password, firstName, lastName, address, phone? }` | Address is required (1–300 characters). Returns `{ requiresEmailConfirmation: true }` without a session. Duplicate email returns 409. Login returns 403 `Auth.EmailNotConfirmed` until verification. |
 | `POST` | `/api/v1/Auth/login` | `{ email, password }` | Returns `AuthResponseDto` |
 | `POST` | `/api/v1/Auth/refresh` | `{ refreshToken }` | Rotates refresh token, returns `AuthResponseDto` |
 | `POST` | `/api/v1/Auth/logout` | `{ refreshToken }` | `204 No Content` |

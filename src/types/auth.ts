@@ -37,6 +37,7 @@ export interface RegisterRequest {
   firstName: string;
   lastName: string;
   phone?: string | null;
+  address: string;
 }
 
 export interface ForgotPasswordRequest {

@@ -16,6 +16,7 @@ const messages = {
   refresh: "refresh",
   "forgot-password": "forgotPassword",
   "email-confirmation": "emailConfirmation",
+  resend: "emailConfirmation",
   "auth-general": "general",
 } as const;
 

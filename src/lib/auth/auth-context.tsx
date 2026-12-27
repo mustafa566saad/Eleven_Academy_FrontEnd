@@ -46,7 +46,7 @@ interface AuthContextValue {
   sessionPaused: boolean;
   login: (payload: LoginRequest) => Promise<AuthResponseDto>;
   loginWithGoogle: (payload: GoogleLoginRequest) => Promise<AuthResponseDto>;
-  register: (payload: RegisterRequest) => Promise<AuthResponseDto>;
+  register: (payload: RegisterRequest) => Promise<void>;
   logout: () => Promise<void>;
   hasPermission: (permission: PermissionCode) => boolean;
   hasAnyPermission: (permissions: PermissionCode[]) => boolean;
@@ -203,17 +203,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const register = useCallback(
     async (payload: RegisterRequest) => {
-      const res = await apiClient.post<AuthResponseDto>(
-        "/Auth/register",
-        payload,
-        { skipAuth: true },
-      );
-      queryClient.clear();
-      tokenStore.setSession(res);
-      setUser(res.user);
-      return res;
+      await apiClient.post<void>("/Auth/register", payload, { skipAuth: true, responseType: "void" });
     },
-    [queryClient],
+    [],
   );
 
   const logout = useCallback(async () => {

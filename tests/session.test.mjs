@@ -22,6 +22,16 @@ function post(action, cookie = "", from = origin) {
   return route.POST(request, { params: Promise.resolve({ action }) });
 }
 
+test("registration only forwards pending status and never establishes a session", async (t) => {
+  const upstream = t.mock.method(global, "fetch", async () =>
+    Response.json({ requiresEmailConfirmation: true, refreshToken: "private", accessToken: "private" }));
+  const response = await post("register");
+  assert.deepEqual(await response.json(), { requiresEmailConfirmation: true });
+  assert.equal(response.headers.has("set-cookie"), false);
+  upstream.mock.mockImplementation(async () => Response.json({ user: {}, refreshToken: "old", accessToken: "old" }));
+  assert.equal((await post("register")).status, 502);
+});
+
 test("session rejects foreign origins, unknown actions and missing cookies", async () => {
   assert.equal((await post("login", "", "https://other.example")).status, 403);
   assert.equal((await post("unknown")).status, 404);

@@ -57,6 +57,11 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       return refresh && [400, 401, 403].includes(upstream.status) ? clear(res) : res;
     }
     const data = await upstream.json();
+    if (action === "register") {
+      return data?.requiresEmailConfirmation === true
+        ? NextResponse.json({ requiresEmailConfirmation: true }, { headers })
+        : error(502);
+    }
     if (!data.accessToken || !data.user || typeof data.refreshToken !== "string" || !data.refreshToken) {
       return error(502);
     }

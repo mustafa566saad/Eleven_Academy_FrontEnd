@@ -1,4 +1,4 @@
-const policies = ["login", "refresh", "forgot-password", "email-confirmation", "auth-general"] as const;
+const policies = ["login", "refresh", "forgot-password", "email-confirmation", "resend", "auth-general"] as const;
 export type AuthPolicy = (typeof policies)[number];
 
 export function authPolicy(path: string): AuthPolicy | undefined {
@@ -43,6 +43,11 @@ const expirations = new Map<AuthPolicy, number>();
 const snapshots = new Map<AuthPolicy, number>();
 const listeners = new Set<() => void>();
 let timer: number | undefined;
+
+// A resend delay must never block the verification link itself.
+export function startResendCooldown() {
+  cooldownExpiry("resend", Date.now() + 60_000);
+}
 
 // Read before writes and before sending requests, even if a storage event is still queued.
 function reconcile(policy: AuthPolicy, incoming = 0) {
